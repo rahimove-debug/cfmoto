@@ -157,6 +157,13 @@ for (const file of walk(dist).filter(file => /\.(html|js|txt)$/.test(file))) {
 for (const [language, copy] of Object.entries(locales)) {
   const menuFile = path.join(assets, copy.menu);
   let menu = read(menuFile);
+  // Imported campaign records may contain a duplicate listPrice:17900.
+  // Normalize only 800MT-X before rendering the home hero/cards and hydration.
+  const mtxRecord = menu.match(/\{slug:`800mt-x`,[^{}]+\}/)?.[0];
+  assert(mtxRecord && /price:17900(?:,|})/.test(mtxRecord), `${language} 800MT-X campaign price`);
+  const mtxCampaign = mtxRecord.replace(/,listPrice:\d+/g, '').replace('price:17900', 'price:17900,listPrice:19900');
+  menu = menu.replace(mtxRecord, mtxCampaign);
+  write(menuFile, menu);
   const ez4Record = menu.match(/\{slug:`zeeho-ez4`,[^{}]+\}/)?.[0];
   assert(ez4Record, `${language} EZ4 catalogue record`);
   if (!ez4Record.includes('financeEligible:true')) {

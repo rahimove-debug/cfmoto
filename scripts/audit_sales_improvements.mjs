@@ -56,6 +56,13 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
   assert.equal(descendants(mobileEntry, node => hasClass(node, 'home-mobile-whatsapp')).length, 0, `${locale} mobile intro WhatsApp row removed`);
   assert.equal(descendants(mobileEntry, node => hasClass(node, 'home-mobile-categories')).length, 0, `${locale} mobile category row removed`);
   const campaignModel = models.find(model => model.slug === '800mt-x');
+  assert.equal(campaignModel.price, 17900, `${locale} 800MT-X cash price`);
+  assert.equal(campaignModel.listPrice, 19900, `${locale} 800MT-X list price`);
+  const mtxCard = cards.find(card => text(card).includes('800MT-X'));
+  assert(text(mtxCard).includes('19,900') && text(mtxCard).includes('17,900'), `${locale} 800MT-X card prices`);
+  assert(text(mtxCard).includes('2,000'), `${locale} 800MT-X card savings`);
+  const mtxHero = descendants(hero, node => node.tag === 'a' && node.props?.href?.includes('/model/800mt-x'))[0];
+  assert(text(mtxHero).includes('19,900') && text(mtxHero).includes('17,900'), `${locale} 800MT-X hero prices`);
   const mobileCampaign = descendants(mobileEntry, node => hasClass(node, 'home-mobile-campaign'))[0];
   assert.equal(mobileCampaign.props.href, locale === 'az' ? '/model/800mt-x/' : '/ru/model/800mt-x/');
   assert(text(mobileCampaign).includes(new Intl.NumberFormat('en-US').format(campaignModel.price)), `${locale} mobile campaign price follows catalogue`);
