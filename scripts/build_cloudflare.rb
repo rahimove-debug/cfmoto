@@ -41,6 +41,9 @@ abort "800MT-X campaign update failed" unless system(RbConfig.ruby, campaign_800
 confirmed_model_prices = File.join(__dir__, "apply_confirmed_model_prices.rb")
 abort "Confirmed model price update failed" unless system(RbConfig.ruby, confirmed_model_prices)
 
+dual_prices = File.join(__dir__, "apply_250dual_prices.rb")
+abort "250DUAL catalogue pricing failed" unless system(RbConfig.ruby, dual_prices, "--catalog")
+
 cflite_250nk = File.join(__dir__, "apply_cflite_250nk.rb")
 abort "CFLITE 250NK update failed" unless system(RbConfig.ruby, cflite_250nk)
 
@@ -182,6 +185,7 @@ puts "Cloudflare bundle ready: #{html_count} HTML files in dist/"
 # imported catalog in the source snapshot for category/SEO generation.
 abort "November SR campaign failed" unless system("node", File.join(__dir__, "november_sr_campaign.mjs"))
 abort "Sales improvements failed" unless system("node", File.join(__dir__, "apply_sales_improvements.mjs"))
+abort "250DUAL variant pricing failed" unless system(RbConfig.ruby, dual_prices)
 abort "Sales regression audit failed" unless system("node", File.join(__dir__, "audit_sales_improvements.mjs"))
 
 # Sales rendering refreshes finance markup from the catalogue. Reassert the
