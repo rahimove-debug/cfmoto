@@ -233,6 +233,30 @@ def normalize_service_schedule!(content)
   content.gsub!(/#{base}(?: #{hours})*/, "#{SERVICE_BASE_COPY} #{SERVICE_HOURS_COPY}")
 end
 
+# CFMOTO's International 800MT / 800MT Explore brochures list 70 kW at
+# 9000 rpm and 77 Nm at 7500 rpm. The 800MT-X uses its own engine data.
+def apply_international_800mt_specs!(html, slug)
+  return unless %w[800mt-sport 800mt-explore 800mt-x].include?(slug)
+
+  html.gsub!("CFMOTO Global məhsul səhifəsində dərc olunmuş göstəricilər. Bazar, model ili və komplektasiyaya görə fərqlər ola bilər.",
+             "Azərbaycanda satılan International versiyanın texniki göstəriciləri.")
+  html.gsub!("Məlumatlar CFMOTO Global və rəsmi regional CFMOTO məhsul səhifələri əsasında təqdim olunur. Azərbaycan bazarı üzrə dəqiq komplektasiya üçün satış mütəxəssisimizlə əlaqə saxlayın.",
+             "Əlavə avadanlıq və sifariş edilən komplektasiya barədə məlumatı satış mütəxəssisindən ala bilərsiniz.")
+
+  return unless slug == "800mt-explore"
+
+  # Both the visible engine table and the interactive spec tabs use these
+  # strings; the dimensions are in the tab data only.
+  {
+    "67 kW / 9250 dövr/dəq" => "70 kW / 9000 dövr/dəq",
+    "75 Nm / 8000 dövr/dəq" => "77 Nm / 7500 dövr/dəq",
+    "2234 × 853 × 1475 mm" => "2234 × 853 × 1277 mm"
+  }.each do |previous, international|
+    html.gsub!(previous, international)
+    abort "#{slug}: missing International specification #{international}" unless html.include?(international)
+  end
+end
+
 def remove_unused_font_preloads!(content)
   content.gsub!(%r{<link\s+rel="preload"\s+href="/assets/_vinext_fonts/[^"]+"\s+as="font"\s+type="font/woff2"\s+crossorigin\s*/>\s*}i, "")
 end
@@ -1018,6 +1042,7 @@ html_paths.each do |path|
   )
   unless path == File.join(ROOT, "index.html")
     slug = File.basename(File.dirname(path))
+    apply_international_800mt_specs!(html, slug)
     localize_primary_model_image!(html, slug)
     ensure_clean_model_product_badge!(html, slug)
     unless STANDALONE_MODEL_SLUGS.include?(slug)
