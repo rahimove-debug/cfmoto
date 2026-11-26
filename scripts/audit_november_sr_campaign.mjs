@@ -18,6 +18,7 @@ for(const [locale,files] of Object.entries(manifest.locales)) {
     const row=[...comparison.matchAll(/<tr.*?<\/tr>/gs)].map(m=>m[0]).find(r=>r.includes(`/model/${c.slug}/`));
     assert(row.includes(ru?'12 месяцев без процентов':'12 ay faizsiz'));
     assert(row.includes(ru?'Сумма рассрочки':'Hissəli ödənişin cəmi'));
+    assert(row.includes('31.12.2026'));
 
     assert.equal(model.price,c.cash);assert.equal(model.listPrice,c.total);
     const props={model:c.name,price:c.cash,type:model.type,whatsapp:'https://wa.me/994512332484'};
@@ -25,7 +26,7 @@ for(const [locale,files] of Object.entries(manifest.locales)) {
     const result=plain(descendants(calculator,n=>klass(n,'model-calc-result'))[0]);
     assert(result.includes(c.monthly%1?c.monthly.toFixed(2):String(c.monthly)));
     assert(result.includes(ru?'12 месяцев без процентов':'12 ay faizsiz'));
-    assert(result.includes('30.11.2026'));
+    assert(result.includes('31.12.2026'));
     const slider=descendants(calculator,n=>n.tag==='input')[0];
     assert.equal(slider.props.disabled,true);assert.equal(slider.props.value,40);
     const months=descendants(calculator,n=>klass(n,'month-options'))[0];
@@ -35,9 +36,12 @@ for(const [locale,files] of Object.entries(manifest.locales)) {
       const related=[...html.matchAll(/<a\b[^>]*>.*?<\/a>/gs)].map(m=>m[0]).filter(a=>a.includes(`/model/${other.slug}\"`)||a.includes(`/model/${other.slug}/\"`));
       assert(related.some(a=>a.includes(new Intl.NumberFormat('en-US').format(other.cash))),`${locale} related-model cash price`);
     }
+    assert(html.includes(ru?'до 31 декабря':'31 dekabradək'));
+    const credit=read(prefix+'kredit/index.html');
+    assert(credit.includes(ru?'до 31 декабря':'31 dekabradək') && credit.includes('31.12.2026'));
     assert(html.includes(render(calculator)),`${locale}/${c.slug} SSR/client parity`);
     const schema=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(m=>JSON.parse(m[1])).find(s=>s['@type']==='Product');
-    assert.equal(schema.offers.price,c.cash);assert.equal(schema.offers.priceValidUntil,'2026-11-30');
+    assert.equal(schema.offers.price,c.cash);assert.equal(schema.offers.priceValidUntil,'2026-12-31');
     const rows=[...html.matchAll(/__VINEXT_RSC_CHUNKS__\.push\(("(?:\\.|[^"\\])*")\)/g)].flatMap(m=>JSON.parse(m[1]).split('\n'));
     let financeProps=0,hero=0;
     const visit=node=>{
@@ -54,7 +58,9 @@ for(const [locale,files] of Object.entries(manifest.locales)) {
     const homeTerm=descendants(home,n=>n.props?.id==='term')[0];
     assert.equal(homeDown.props.value,40);assert.equal(homeTerm.props.value,12);
     assert.equal(homeTerm.props.disabled,true);
-    assert(plain(descendants(home,n=>klass(n,'calc-result'))[0]).includes(c.monthly%1?c.monthly.toFixed(2):String(c.monthly)));
+    const homeResult=plain(descendants(home,n=>klass(n,'calc-result'))[0]);
+    assert(homeResult.includes(c.monthly%1?c.monthly.toFixed(2):String(c.monthly)));
+    assert(plain(home).includes('31.12.2026'));
     // The ordinary bank tab must continue charging its existing interest tiers.
     const bank=componentModule(path.join(root,'assets',files.finance),{},['bank',12,10]).default(props);
     assert.equal(descendants(bank,n=>n.tag==='input')[0].props.disabled,false);
@@ -64,4 +70,4 @@ for(const [locale,files] of Object.entries(manifest.locales)) {
 const report=JSON.parse(fs.readFileSync(path.resolve(root,'../work-configurator-improvements-report.json'),'utf8'));
 const config=read(report.bundle.replace(/^\//,''));
 for(const c of campaigns)assert(new RegExp(`"id":"${c.slug}"[^}]*"basePriceAzn":${c.cash}`).test(config),`${c.name} configurator cash price`);
-console.log('November SR audit passed: exact cash/credit amounts, 0%/12 months/40%, AZ/RU HTML/RSC parity, home selection, ordinary bank interest, configurator and offer expiry.');
+console.log('SR campaign audit passed: exact cash/credit amounts, 0%/12 months/40%, AZ/RU HTML/RSC parity, home selection, ordinary bank interest, configurator and offer expiry.');

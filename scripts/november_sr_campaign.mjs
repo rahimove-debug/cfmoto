@@ -1,4 +1,4 @@
-// Approved November offers: cash discount OR 40% down + 12 interest-free payments.
+// Approved SR offers: cash discount OR 40% down + 12 interest-free payments.
 // Run on the deployment tree before sales rendering/fingerprinting so HTML,
 // RSC, catalogues and interactive calculators all use the same offer.
 import fs from 'node:fs';
@@ -17,8 +17,8 @@ const once = (source, before, after) => {
   return source.replace(before, after);
 };
 export const campaignCopy = ru => ru
-  ? 'До 30.11.2026: 12 месяцев без процентов, первоначальный взнос 40%. Рассрочка рассчитывается от полной цены; скидка 1,000 AZN действует только при оплате наличными. Предложения не суммируются. На выбранные единицы в наличии, требуется одобрение.'
-  : '30.11.2026-dək: 12 ay faizsiz, 40% ilkin ödəniş. Hissəli ödəniş tam qiymətdən hesablanır; 1,000 AZN endirim yalnız nağd alış üçündür. Təkliflər birləşdirilmir. Seçilmiş stok üçün keçərlidir, kredit təsdiqi tələb olunur.';
+  ? 'До 31.12.2026: 12 месяцев без процентов, первоначальный взнос 40%. Рассрочка рассчитывается от полной цены; скидка 1,000 AZN действует только при оплате наличными. Предложения не суммируются. На выбранные единицы в наличии, требуется одобрение.'
+  : '31.12.2026-dək: 12 ay faizsiz, 40% ilkin ödəniş. Hissəli ödəniş tam qiymətdən hesablanır; 1,000 AZN endirim yalnız nağd alış üçündür. Təkliflər birləşdirilmir. Seçilmiş stok üçün keçərlidir, kredit təsdiqi tələb olunur.';
 
 export function campaignFinance(source, ru) {
   source = once(source, 'function o({model:e,price:t,type:n,whatsapp:o}){let s=', `function o({model:e,price:t,type:n,whatsapp:o}){const srPrice=${JSON.stringify(prices)}[e];let s=`);
@@ -56,14 +56,14 @@ const element = (tag, props) => ['$', tag, null, props];
 const toTree = node => Array.isArray(node) && node[0] === '$' ? {tag:node[1], props:{...node[3],children:toTree(node[3].children)}} : Array.isArray(node) ? node.map(toTree) : node;
 function priceBlock(c, ru) {
   return element('div', {className:'product-price is-campaign sr-november-offer', children:[
-    element('small',{children:ru?'Цена наличными · до 30 ноября':'Nağd qiymət · 30 noyabradək'}),
+    element('small',{children:ru?'Цена наличными · до 31 декабря':'Nağd qiymət · 31 dekabradək'}),
     element('del',{children:fmt(c.total)+' AZN'}),
     element('strong',{children:fmt(c.cash)+' AZN'}),
     element('span',{className:'campaign-saving',children:ru?'Скидка 1,000 AZN':'1,000 AZN endirim'}),
     element('p',{className:'sr-interest-free',children:ru?'или 12 месяцев без процентов':'və ya 12 ay faizsiz'}),
     element('p',{children:ru?`40% взнос: ${fmt(c.down)} AZN · ${fmt(c.monthly)} AZN × 12 мес.`:`40% ilkin: ${fmt(c.down)} AZN · ${fmt(c.monthly)} AZN × 12 ay`}),
     element('small',{children:(ru?'Общая сумма рассрочки: ':'Hissəli ödənişin ümumi məbləği: ')+fmt(c.total)+' AZN'}),
-    element('small',{className:'sr-offer-terms',children:ru?'До 30.11.2026. Предложения не суммируются. На выбранные единицы в наличии. Требуется одобрение. НДС включён.':'30.11.2026-dək. Təkliflər birləşdirilmir. Seçilmiş stok üçün keçərlidir. Kredit təsdiqi tələb olunur. ƏDV daxildir.'}),
+    element('small',{className:'sr-offer-terms',children:ru?'До 31.12.2026. Предложения не суммируются. На выбранные единицы в наличии. Требуется одобрение. НДС включён.':'31.12.2026-dək. Təkliflər birləşdirilmir. Seçilmiş stok üçün keçərlidir. Kredit təsdiqi tələb olunur. ƏDV daxildir.'}),
   ]});
 }
 function cashTokens(text,c) { return text.replaceAll(fmt(c.total),fmt(c.cash)).replace(new RegExp(`(?<!\\d)${c.total}(?!\\d)`,'g'),String(c.cash)); }
@@ -80,11 +80,11 @@ function transformNode(node,c,detail,ru) {
     try {const schema=JSON.parse(node.dangerouslySetInnerHTML.__html);transformNode(schema,c,false,ru);node.dangerouslySetInnerHTML.__html=JSON.stringify(schema);} catch {}
   }
   if (node['@type']==='Product' && (node.name===c.name||node.url?.includes(`/model/${c.slug}/`)) && node.offers) {
-    node.offers.price=c.cash;node.offers.priceValidUntil='2026-11-30';
+    node.offers.price=c.cash;node.offers.priceValidUntil='2026-12-31';
   }
   if(identify(node,c))for(const key of ['price','basePriceAzn'])if(node[key]!==undefined)node[key]=c.cash;
   for(const [key,value]of Object.entries(node)) {
-    if(detail&&typeof value==='string')node[key]=value.replaceAll('18 ayadək daxili hissəli ödəniş','12 ay faizsiz · 30 noyabradək').replaceAll('Рассрочка на срок до 18 месяцев','12 месяцев без процентов · до 30 ноября');
+    if(detail&&typeof value==='string')node[key]=value.replaceAll('18 ayadək daxili hissəli ödəniş','12 ay faizsiz · 31 dekabradək').replaceAll('Рассрочка на срок до 18 месяцев','12 месяцев без процентов · до 31 декабря');
     transformNode(node[key],c,detail,ru);
   }
 }
@@ -111,7 +111,7 @@ export function applyCampaignPrices(dist) {
             const price=element('p',{className:'campaign-menu-price',children:[element('del',{children:fmt(c.total)+' AZN'}),element('span',{children:fmt(c.cash)+(ru?' AZN · Акция':' AZN · Kampaniya')}),' ',element('b',{children:'↗︎'})]});
             updated=updated.replace(/<p\b[^>]*>.*?<\/p>/s,render(toTree(price)));
           }
-          if(tag==='tr')updated=updated.replace('18 ayadək','12 ay faizsiz · 30.11.2026-dək').replace(/(?:До|до) 18 (?:месяцев|мес\.)/g,'12 месяцев без процентов · до 30.11.2026')
+          if(tag==='tr')updated=updated.replace('18 ayadək','12 ay faizsiz · 31.12.2026-dək').replace(/(?:До|до) 18 (?:месяцев|мес\.)/g,'12 месяцев без процентов · до 31.12.2026')
             .replace(`<td>${fmt(c.cash)} AZN</td>`,`<td>${fmt(c.cash)} AZN · ${ru?'наличными':'nağd'}</td>`)
             .replace(`<td>40% · ${fmt(c.down)} AZN</td>`,`<td>40% · ${fmt(c.down)} AZN<small style="display:block">${ru?'Сумма рассрочки':'Hissəli ödənişin cəmi'}: ${fmt(c.total)} AZN</small></td>`);
           return updated;
@@ -119,7 +119,7 @@ export function applyCampaignPrices(dist) {
         source=source.replace(/<script type="application\/ld\+json">(.*?)<\/script>/gs,(match,json)=>{
           let node;try{node=JSON.parse(json);}catch{return match;}transformNode(node,c,false,ru);return `<script type="application/ld+json">${JSON.stringify(node)}</script>`;
         });
-        if(detail)source=source.replace(/<div class="product-price[^\"]*"[^>]*>.*?<\/div>/s,render(toTree(priceBlock(c,ru)))).replaceAll('18 ayadək daxili hissəli ödəniş','12 ay faizsiz · 30 noyabradək').replaceAll('Рассрочка на срок до 18 месяцев','12 месяцев без процентов · до 30 ноября');
+        if(detail)source=source.replace(/<div class="product-price[^\"]*"[^>]*>.*?<\/div>/s,render(toTree(priceBlock(c,ru)))).replaceAll('18 ayadək daxili hissəli ödəniş','12 ay faizsiz · 31 dekabradək').replaceAll('Рассрочка на срок до 18 месяцев','12 месяцев без процентов · до 31 декабря');
         source=source.replace(/(__VINEXT_RSC_CHUNKS__\.push\()("(?:\\.|[^"\\])*")(\))/g,(_,before,encoded,after)=>{
           const chunk=JSON.parse(encoded).split('\n').map(line=>{const m=line.match(/^([0-9a-f]+:)([\[{].*)$/);if(!m)return line;const node=JSON.parse(m[2]);transformNode(node,c,detail,ru);return m[1]+JSON.stringify(node);}).join('\n');
           return before+JSON.stringify(chunk).replaceAll('<','\\u003c')+after;
@@ -132,12 +132,12 @@ export function applyCampaignPrices(dist) {
     }
     if(file.endsWith('/kredit/index.html')) {
       const cards=campaigns.map(c=>`<h3>${c.name}</h3>${render(toTree(priceBlock(c,ru)))}`).join('');
-      source=source.replace('<div class="cta-box">',`<section class="prose sr-credit-campaign"><h2>${ru?'Ноябрь: наличными или без процентов':'Noyabr: nağd endirim və ya faizsiz ödəniş'}</h2>${cards}</section><div class="cta-box">`);
+      source=source.replace('<div class="cta-box">',`<section class="prose sr-credit-campaign"><h2>${ru?'Акция: скидка при оплате наличными или рассрочка без процентов':'Kampaniya: nağd endirim və ya faizsiz ödəniş'}</h2>${cards}</section><div class="cta-box">`);
     }
     if(/\/(?:model\/(?:675sr-r|750sr-s)|kredit)\/index\.html$/.test(file))source=source.replace('</head>','<link rel="stylesheet" href="/assets/sr-november-2026.css"/></head>');
     if(source!==original)fs.writeFileSync(file,source);
   }
   fs.writeFileSync(path.join(dist,'assets/sr-november-2026.css'),'.sr-november-offer{display:flex;flex-direction:column;align-items:flex-start;gap:7px}.sr-november-offer p{margin:0;font-size:16px;line-height:1.45}.sr-november-offer .sr-interest-free{font-size:21px;font-weight:700;margin-top:8px}.sr-november-offer .sr-offer-terms{max-width:510px;font-size:12px;line-height:1.5;opacity:.76;text-transform:none;letter-spacing:0}.sr-credit-campaign .sr-november-offer{margin-bottom:28px}.model-calculator input:disabled,#kredit-kalkulyator input:disabled{opacity:.5;cursor:default}');
-  console.log('November SR offers applied: 675SR-R 14,490 / 15,490; 750SR-S 15,900 / 16,900; 12 months at 0%, 40% down.');
+  console.log('SR offers through December 31 applied: 675SR-R 14,490 / 15,490; 750SR-S 15,900 / 16,900; 12 months at 0%, 40% down.');
 }
 if(process.argv[1]===fileURLToPath(import.meta.url))applyCampaignPrices(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../dist'));
