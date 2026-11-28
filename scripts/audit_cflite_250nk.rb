@@ -40,7 +40,7 @@ end
 required_images = {
   "models/cflite-250nk-zephyr-blue-v1.webp" => "9aeb763ebfd82739689593413e86e26f29ec10f123b2e1a34ada3743ef5c45aa",
   "models/cflite-250nk-bordeaux-red-v1.webp" => "9929123d18dcddb9b24b2339acc81a80423ff605080a937aacfb95750cb049cf",
-  "models/cards/cflite-250nk-v1.webp" => "f2cdb42642a7eac5260c6224b42d35c516282e27f352d52db1b29d3c0e565381",
+  "models/cards/cflite-250nk-zephyr-blue-v1.webp" => "f2cdb42642a7eac5260c6224b42d35c516282e27f352d52db1b29d3c0e565381",
   "gallery/cflite-250nk-1-v1.webp" => "ac6d82b36f5ec5eea9919949df474456e0e2ed585c9dd4630b4eecd4b3cebf38",
   "gallery/cflite-250nk-2-v1.webp" => "7767eba57a968a63992d362f529f75cef203db17a793261a5402709ddfe2fa10",
   "gallery/cflite-250nk-3-v1.webp" => "d2076b2513c78c192e4e071639373feeedaa5f808796fa60c6be995a8dbeedaf"
@@ -54,6 +54,21 @@ end
 catalogues = Dir.glob(File.join(ROOT, "assets", "ProductMegaMenu-*.js"))
 record_pattern = /slug:`250nk`,name:`CFLITE 250NK`,type:`[^`]+`,segment:`Naked`,engineClass:`[^`]+`,price:4790,image:`\/models\/cflite-250nk-zephyr-blue-v1\.webp`/
 errors << "CFLITE 250NK entry price is missing from the public catalogue" unless catalogues.any? { |path| File.read(path, encoding: "UTF-8").match?(record_pattern) }
+
+# The mega-menu and home cards request image.replace("/models/", "/models/cards/").
+# Check the file that rule produces, and that the retired card name is not served.
+catalogues.each do |path|
+  record = File.read(path, encoding: "UTF-8")[/\{slug:`250nk`,[^{}]*\}/]
+  image = record && record[/image:`([^`]+)`/, 1]
+  next unless image
+  card = image.sub("/models/", "/models/cards/")
+  errors << "#{File.basename(path)}: mega-menu card image is missing: #{card}" unless File.file?(File.join(ROOT, card.delete_prefix("/")))
+end
+retired_card = "/models/cards/cflite-250nk-v1.webp"
+retired_references = Dir.glob(File.join(ROOT, "**", "*.{html,js,json,txt}")).reject { |path| path.include?("/scripts/") || path.start_with?(File.join(ROOT, "dist") + "/") }.select do |path|
+  File.read(path, encoding: "UTF-8").include?(retired_card)
+end
+errors << "Retired CFLITE 250NK card path remains in #{retired_references.size} public files, e.g. #{retired_references.first.delete_prefix("#{ROOT}/")}" unless retired_references.empty?
 
 configurator = Dir.glob(File.join(ROOT, "aksesuar-konfiquratoru", "**", "page-*.js"))
 errors << "CFLITE 250NK entry price is missing from the configurator" unless configurator.any? do |path|

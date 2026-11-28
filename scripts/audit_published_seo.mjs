@@ -52,10 +52,25 @@ for (const file of htmlFiles) {
       assert(fs.existsSync(localFile(url)), `${relative}: broken local dependency ${url}`);
     }
   }
+  // A wrong image path renders as a broken picture without failing any other
+  // check (the CFLITE 250NK mega-menu card did). Require every local image.
+  for (const image of tags(html, 'img')) {
+    if (!image.src || !image.src.startsWith('/') || image.src.startsWith('//')) continue;
+    assert(fs.existsSync(localFile(image.src)), `${relative}: missing image ${image.src}`);
+  }
   for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>(.*?)<\/script>/gs)) {
     schemas.push([relative, JSON.parse(match[1])]);
   }
   pages.set(expected, { relative, links });
+}
+
+// After hydration the mega-menu and home cards request the path derived from
+// each catalogue record, so audit that rule against the published files too.
+for (const file of publicFiles.filter(item => /\/assets\/ProductMegaMenu-[^/]+\.js$/.test(item))) {
+  for (const [, slug, image] of read(file).matchAll(/slug:`([^`]+)`[^{}]*?image:`([^`]+)`/g)) {
+    const card = image.replace('/models/', '/models/cards/');
+    assert(fs.existsSync(localFile(card)), `${path.basename(file)}: ${slug} card image missing ${card}`);
+  }
 }
 
 const sitemap = read(path.join(dist, 'sitemap.xml'));
