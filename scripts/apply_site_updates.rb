@@ -273,8 +273,8 @@ def primary_model_image_source(slug)
 end
 
 def card_model_image_source(slug)
-  return "/models/cards/cflite-250nk-v1.webp" if slug == "250nk"
-
+  # Same rule as the catalogue bundles (image.replace(`/models/`,`/models/cards/`)),
+  # so server-rendered HTML and the hydrated mega-menu request one file.
   primary_model_image_source(slug).sub("/models/", "/models/cards/")
 end
 

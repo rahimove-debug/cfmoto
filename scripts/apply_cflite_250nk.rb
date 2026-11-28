@@ -13,9 +13,15 @@ MODEL_NAME = "CFLITE 250NK"
 ENTRY_PRICE = 4_790
 EFI_ABS_PRICE = 5_390
 STYLE_URL = "/assets/cflite-250nk-v1.css"
+# The catalogue bundles derive every mega-menu/home card thumbnail from the
+# primary image with image.replace("/models/", "/models/cards/"). The card file
+# therefore has to carry the same basename as the primary Zephyr Blue image;
+# the former cflite-250nk-v1.webp name made the menu request a missing file.
+CARD_IMAGE = "/models/cards/cflite-250nk-zephyr-blue-v1.webp"
 ASSET_REPLACEMENTS = {
   "/models/250nk.webp" => "/models/cflite-250nk-zephyr-blue-v1.webp",
-  "/models/cards/250nk.webp" => "/models/cards/cflite-250nk-v1.webp",
+  "/models/cards/250nk.webp" => CARD_IMAGE,
+  "/models/cards/cflite-250nk-v1.webp" => CARD_IMAGE,
   "/gallery/250nk-1.webp" => "/gallery/cflite-250nk-1-v1.webp",
   "/gallery/250nk-2.webp" => "/gallery/cflite-250nk-2-v1.webp",
   "/gallery/250nk-3.webp" => "/gallery/cflite-250nk-3-v1.webp"
