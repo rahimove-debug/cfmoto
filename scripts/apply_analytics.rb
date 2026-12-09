@@ -64,8 +64,11 @@ analytics = <<~HTML
     if(normalizedHref.startsWith('https://wa.me/')||normalizedHref.startsWith('https://api.wa.me/')){
       var calculator=!!link.closest('.calculator,.model-calculator,section.model-finance');
       var finance=declaredArea==='finance'||calculator;
-      send('whatsapp_click',{contact_area:declaredArea||(finance?'finance':'sales')});
-      if(finance)send('finance_lead_click',{lead_type:'whatsapp_offer'});
+      if(finance){
+        send('finance_lead_click',{contact_area:'finance',lead_type:'whatsapp_offer'});
+      }else{
+        send('whatsapp_click',{contact_area:declaredArea||'sales'});
+      }
       pixel(calculator?'Lead':'Contact');
       return;
     }
