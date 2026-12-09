@@ -25,8 +25,8 @@ AZ_SUMMARY = "CFLITE 250NK çevik şəhər idarəetməsi üçün hazırlanmış 
 RU_SUMMARY = "CFLITE 250NK — манёвренный naked-байк для города. В Азербайджане модель представлена в двух версиях: EFI + ABS и карбюраторной версии без ABS."
 RU_GENERATED_SUMMARY = "CFLITE 250NK çevik şəhər idarəetməsi üçün hazırlanmış naked modelidir. Азербайджанda iki versiya təqdim olunur: EFI + ABS və karburatorlu, ABS-siz versiya."
 
-AZ_FINANCE = "Daxili hissəli ödəniş və bank krediti seçimləri ilə ilkin hesablamanı burada aparın. Fərdi və hüquqi şəxslər üçün dəqiq təklif satış mütəxəssisi tərəfindən hazırlanır. Hesablayıcı başlanğıc qiymət olan Carb / ABS-siz versiya (4,790 AZN) üzrə açılır; EFI + ABS versiyası 5,390 AZN-dir."
-RU_FINANCE = "Рассчитайте предварительный платёж для внутренней рассрочки или банковского кредита. Точное предложение для физических и юридических лиц подготовит специалист по продажам. Калькулятор открывается с начальной ценой карбюраторной версии без ABS (4,790 AZN); версия EFI + ABS стоит 5,390 AZN."
+AZ_FINANCE = "Daxili hissəli ödəniş və bank krediti seçimləri ilə ilkin hesablamanı burada aparın. Fərdi və hüquqi şəxslər üçün dəqiq təklif satış mütəxəssisi tərəfindən hazırlanır."
+RU_FINANCE = "Рассчитайте предварительный платёж для внутренней рассрочки или банковского кредита. Точное предложение для физических и юридических лиц подготовит специалист по продажам."
 
 def replace_model_name(text)
   text
@@ -115,7 +115,6 @@ def transform_detail_strings(value, language)
       "250NK — это манёвренный naked-байк для города с энергичным характером." => summary,
       "CFLITE 250NK — манёвренный нейкед для города с энергичным дорожным характером." => summary,
       AZ_SUMMARY => summary,
-      AZ_FINANCE => finance,
       "Топливная система" => "Система питания",
       "Yanacaq sistemi" => "Система питания",
       "Режимы движения" => "Тормозная система",
@@ -160,19 +159,23 @@ def transform_detail_strings(value, language)
       updated = updated.gsub("ABS (yalnız EFI + ABS versiyasında)", "ABS (только в версии EFI + ABS)")
       updated = updated.gsub("37 мм teleskopik / mərkəzi monoshock", "37 мм телескопическая / центральный моноамортизатор")
     end
-    if language == :ru && (updated.start_with?("CFLITE 250NK çevik şəhər") || updated.include?("Hesablayıcı başlanğıc"))
-      updated = updated.include?("Hesablayıcı başlanğıc") ? finance : summary
-    elsif updated.start_with?("Daxili hissəli ödəniş və bank krediti seçimləri")
-      updated = finance
-    elsif updated.start_with?("Рассчитайте предварительный платёж")
-      updated = finance
-    end
+    updated = summary if language == :ru && updated.start_with?("CFLITE 250NK çevik şəhər")
     encode_whatsapp_spaces(updated)
   when Array
     value.map! { |child| transform_detail_strings(child, language) }
     value
   when Hash
     value.transform_values! { |child| transform_detail_strings(child, language) }
+    if value["className"] == "model-finance-intro"
+      paragraph = value.fetch("children").find { |child| child[1] == "p" && !child[3].key?("className") }
+      paragraph[3]["children"] = finance if paragraph
+    end
+    if value["model"] == MODEL_NAME && value.key?("price") && value.key?("whatsapp")
+      value["variants"] = [
+        { "id" => "carb", "label" => language == :ru ? "Карбюратор · без ABS" : "Karburator · ABS-siz", "price" => ENTRY_PRICE },
+        { "id" => "efi-abs", "label" => "EFI + ABS", "price" => EFI_ABS_PRICE }
+      ]
+    end
     if value["name"] == "Zephyr Blue" && value.key?("image")
       value["value"] = "#39a8c7"
       value["image"] = "/models/cflite-250nk-zephyr-blue-v1.webp"
@@ -297,9 +300,9 @@ def transform_detail_page!(html, language)
       '<div class="product-price cflite-price-range" aria-label="CFLITE 250NK qiyməti: 4,790–5,390 AZN"><small>Başlanğıc nağd qiymət</small><strong>4,790 AZN-dən</strong></div>' + variant_html(language))
   end
 
-  html = html.gsub(%r{<p>Daxili hissəli ödəniş və bank krediti seçimləri ilə ilkin hesablamanı burada aparın\..*?</p>}, "<p>#{AZ_FINANCE}</p>")
-  html = html.gsub(%r{<p>Рассчитайте предварительный платёж для внутренней рассрочки или банковского кредита\..*?</p>}, "<p>#{RU_FINANCE}</p>")
-  html = html.gsub(%r{<p>[^<]*(?:Hesablayıcı başlanğıc|Калькулятор открывается)[^<]*</p>}, "<p>#{finance}</p>")
+  html = html.sub(%r{(<div class="model-finance-intro">.*?</h2><p>).*?(</p>)}m) do
+    "#{Regexp.last_match(1)}#{finance}#{Regexp.last_match(2)}"
+  end
   html = html.gsub("151 kq", "158 kq").gsub("151 кг", "158 кг")
   html = html.gsub("37 mm USD / mərkəzi monoshock", "37 mm teleskopik / mərkəzi monoshock")
   html = html.gsub("37 мм USD / центральный моноамортизатор", "37 мм телескопическая / центральный моноамортизатор")

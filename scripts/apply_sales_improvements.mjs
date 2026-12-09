@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { componentModule, homeModule, render } from './sales_render.mjs';
+import { componentModule, homeModule, readModelFinanceVariants, render } from './sales_render.mjs';
 import { campaignFinance, campaignHome } from './november_sr_campaign.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,6 +22,33 @@ const replace = (source, from, to, label) => {
 };
 const walk = folder => fs.readdirSync(folder, { withFileTypes: true }).flatMap(item => item.isDirectory() ? walk(path.join(folder, item.name)) : path.join(folder, item.name));
 const originalModules = Object.fromEntries(fs.readdirSync(assets).filter(name => name.endsWith('.js')).map(name => [name, read(path.join(assets, name))]));
+
+function addFinanceVariantSelector(source, language) {
+  const label = JSON.stringify(language === 'ru' ? 'Версия' : 'Versiya');
+  source = replace(source, 'function o({model:e,price:t,type:n,whatsapp:o})',
+    'function o({model:e,price:basePrice,type:n,whatsapp:o,variants})', `${language} finance props`);
+  source = replace(source, ',m=srPrice?', `,
+    [variantIndex,setVariantIndex]=(0,r.useState)(0),
+    selectedVariant=variants?.[variantIndex],
+    t=selectedVariant?.price??basePrice,
+    m=srPrice?`, `${language} finance selected price`);
+  const paymentTabs = '(0,i.jsxs)(`div`,{className:`model-finance-tabs`,role:`tablist`';
+  const selector = `variants?.length>1&&(0,i.jsxs)(\`div\`,{
+    className:\`model-calc-field\`,
+    children:[
+      (0,i.jsx)(\`div\`,{className:\`model-calc-label\`,children:${label}}),
+      (0,i.jsx)(\`div\`,{
+        className:\`model-finance-tabs\`,role:\`group\`,"aria-label":${label},
+        children:variants.map((variant,index)=>(0,i.jsx)(\`button\`,{
+          type:\`button\`,"aria-pressed":index===variantIndex,className:index===variantIndex?\`active\`:\`\`,
+          onClick:()=>setVariantIndex(index),children:variant.label
+        },variant.id))
+      })
+    ]
+  }),`;
+  source = replace(source, paymentTabs, selector + paymentTabs, `${language} finance selector`);
+  return replace(source, '${e}', '${e}${selectedVariant ? ` (${selectedVariant.label})` : ``}', `${language} finance quote model`);
+}
 
 // The navigation/language controllers used to insert children before React
 // hydrated model pages. Author those same controls in both render sources.
@@ -180,6 +207,7 @@ for (const [language, copy] of Object.entries(locales)) {
   const summaryRows = `(0,i.jsxs)(\`strong\`,{children:[a(t),\` AZN\`]})]}),(0,i.jsxs)(\`div\`,{children:[(0,i.jsx)(\`small\`,{children:c===\`bank\`?\`${copy.bankSurchargeLabel}\`:\`${copy.surchargeLabel}\`}),(0,i.jsxs)(\`strong\`,{children:[a(y.financed-(t-y.downPayment)),\` AZN\`]})]}),(0,i.jsxs)(\`div\`,{className:\`finance-total\`,children:[(0,i.jsx)(\`small\`,{children:c===\`bank\`?\`${copy.bankTotalLabel}\`:\`${copy.totalLabel}\`}),(0,i.jsxs)(\`strong\`,{children:[a(y.downPayment+y.financed),\` AZN\`]})]})]})`;
   finance = replace(finance, summaryEnd, summaryRows, `${language} finance totals`);
   finance = campaignFinance(finance, language === 'ru');
+  finance = addFinanceVariantSelector(finance, language);
   write(financeFile, finance);
 
   // Keep all 50 models in the catalogue and mega-menu. The C6 preorder has no
@@ -254,9 +282,14 @@ for (const [language, copy] of Object.entries(locales)) {
     assert(model, `Missing ${language} ${slug} data`);
     const fragment = /<div class="model-calculator">.*?<small class="model-finance-note">.*?<\/small><\/div>/s;
     assert(fragment.test(html), `Missing ${language} ${slug} finance markup`);
+    const props = { model: model.name, price: model.price, type: model.type, whatsapp: 'https://wa.me/994512332484' };
+    if (slug === '250nk') {
+      props.variants = readModelFinanceVariants(html);
+      assert(props.variants?.length === 2, `Missing ${language} CFLITE 250NK finance variants in page data`);
+    }
     // Instantiate fresh hooks for every model so initial state is independent.
     const component = componentModule(financeFile).default;
-    const markup = render(component({ model: model.name, price: model.price, type: model.type, whatsapp: 'https://wa.me/994512332484' }));
+    const markup = render(component(props));
     html = html.replace(fragment, markup);
     html = modelHeader(html, language, slug);
     write(file, html);

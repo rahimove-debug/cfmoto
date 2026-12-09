@@ -24,6 +24,24 @@ pages.each do |locale, path|
   errors << "#{locale}: legacy colour remains" if html.include?("Athens Blue") || html.include?("Nebula Black") || html.include?("Ruby Red")
   errors << "#{locale}: variant stylesheet missing" unless html.include?("/assets/cflite-250nk-v1.css")
 
+  calculator = html[%r{<div class="model-calculator">.*?<small class="model-finance-note">.*?</small></div>}m]
+  buttons = calculator.to_s.scan(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]+)<\/button>/)
+  carb_label = locale == "RU" ? "Карбюратор · без ABS" : "Karburator · ABS-siz"
+  unless buttons == [["true", carb_label], ["false", "EFI + ABS"]]
+    errors << "#{locale}: finance selector is missing a variant or its default state"
+  end
+
+  rsc_rows = html.scan(/__VINEXT_RSC_CHUNKS__\.push\(("(?:\\.|[^"\\])*")\)/).flat_map do |(source)|
+    JSON.parse(source).lines
+  end
+  finance_row = rsc_rows.find { |row| row.include?('"className":"model-finance-section section"') }
+  finance_children = finance_row ? JSON.parse(finance_row.split(":", 2).last).dig(3, "children") : []
+  finance = finance_children.map { |child| child[3] }.compact.find { |props| props["variants"] }
+  expected_prices = [["carb", 4_790], ["efi-abs", 5_390]]
+  unless finance && finance["variants"].map { |variant| variant.values_at("id", "price") } == expected_prices
+    errors << "#{locale}: hydrated finance prices do not match the official variant prices"
+  end
+
   schema_source = html[%r{<script type="application/ld\+json">(.*?)</script>}m, 1]
   begin
     schema = JSON.parse(schema_source)

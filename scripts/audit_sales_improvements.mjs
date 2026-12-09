@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { componentModule, descendants, homeModule, render } from './sales_render.mjs';
+import { componentModule, descendants, homeModule, readModelFinanceVariants, readRscRows, render } from './sales_render.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -183,15 +183,43 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
 
   // Every React calculator must match its model, not just the selected examples.
   for (const model of models.filter(model => !['500sr', 'zeeho-ez4', 'cforce-c6-pro'].includes(model.slug))) {
-    const finance = componentModule(path.join(assets, files.finance)).default({ model: model.name, price: model.price, type: model.type, whatsapp: 'https://wa.me/994512332484' });
     const file = path.join(dist, locale === 'az' ? 'model' : 'ru/model', model.slug, 'index.html');
     const modelHtml = read(file);
+    const financeFile = path.join(assets, files.finance);
+    const props = { model: model.name, price: model.price, type: model.type, whatsapp: 'https://wa.me/994512332484' };
+    if (model.slug === '250nk') {
+      props.variants = readModelFinanceVariants(modelHtml);
+      const carbLabel = locale === 'az' ? 'Karburator · ABS-siz' : 'Карбюратор · без ABS';
+      assert.deepEqual(props.variants, [
+        { id: 'carb', label: carbLabel, price: 4790 },
+        { id: 'efi-abs', label: 'EFI + ABS', price: 5390 },
+      ], `${locale} CFLITE 250NK finance prices from page data`);
+      const cases = [
+        { states: ['internal', 12, 20, 0], label: carbLabel, cash: '4,790', down: '958', monthly: '367', total: '5,365' },
+        { states: ['internal', 12, 20, 1], label: 'EFI + ABS', cash: '5,390', down: '1,078', monthly: '413', total: '6,037' },
+        { states: ['bank', 36, 10, 1], label: 'EFI + ABS', cash: '5,390', down: '539', monthly: '166', total: '6,506' },
+      ];
+      for (const example of cases) {
+        const calculator = componentModule(financeFile, {}, example.states).default(props);
+        const byClass = name => descendants(calculator, node => hasClass(node, name))[0];
+        const buttons = descendants(calculator, node => node.tag === 'button' && 'aria-pressed' in node.props);
+        assert.deepEqual(buttons.map(text), [carbLabel, 'EFI + ABS']);
+        assert.deepEqual(buttons.filter(node => node.props['aria-pressed']).map(text), [example.label]);
+        assert(text(byClass('model-calc-head')).includes(`${example.cash} AZN`));
+        assert(text(byClass('model-calc-summary')).includes(`${example.down} AZN`));
+        assert(text(byClass('model-calc-result')).includes(`${example.monthly} AZN`));
+        assert(text(byClass('finance-total')).includes(`${example.total} AZN`));
+        const quote = descendants(calculator, node => node.tag === 'a')[0];
+        assert(new URL(quote.props.href).searchParams.get('text').includes(`CFLITE 250NK (${example.label})`));
+      }
+    }
+    const finance = componentModule(financeFile).default(props);
     assert(modelHtml.includes(render(finance)), `${locale} ${model.slug} finance HTML/client parity`);
     const header = modelHtml.match(/<header class="site-header detail-header">.*?<\/header>/s)?.[0];
     assert.equal(header?.match(/class="menu-button"/g)?.length, 1, 'Model menu button is server-rendered');
     assert.equal(header?.match(/class="language-switcher"/g)?.length, 1, 'Model language switcher is server-rendered');
     assert(!modelHtml.includes('<!-- CFMOTO:LANGUAGE:START -->'), 'No duplicate body switcher');
-    const rows = [...modelHtml.matchAll(/__VINEXT_RSC_CHUNKS__\.push\(("(?:\\.|[^"\\])*")\)/g)].flatMap(match => JSON.parse(match[1]).split('\n'));
+    const rows = readRscRows(modelHtml);
     const main = JSON.parse(rows.find(row => row.startsWith('1:')).slice(2));
     const rscHeader = main[3].children.find(node => node?.[1] === 'header');
     assert.equal(rscHeader[3].children.length, 4, 'Model header has identical hydrated controls');

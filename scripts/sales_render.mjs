@@ -68,6 +68,18 @@ export function descendants(node, predicate, found = []) {
   return found;
 }
 
+export function readRscRows(html) {
+  return [...html.matchAll(/__VINEXT_RSC_CHUNKS__\.push\(("(?:\\.|[^"\\])*")\)/g)]
+    .flatMap(match => JSON.parse(match[1]).split('\n'));
+}
+
+export function readModelFinanceVariants(html) {
+  const row = readRscRows(html).find(line => line.includes('"className":"model-finance-section section"'));
+  if (!row) return;
+  const section = JSON.parse(row.slice(row.indexOf(':') + 1));
+  return section[3].children.find(child => Array.isArray(child?.[3]?.variants))?.[3].variants;
+}
+
 export function homeModule(assets, pageFile, menuFile, states = []) {
   const menu = componentModule(`${assets}/${menuFile}`);
   const page = componentModule(`${assets}/${pageFile}`, { i: menu.default, a: menu.n, o: menu.t }, states);
