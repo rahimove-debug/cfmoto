@@ -23,6 +23,8 @@ pages.each do |locale, path|
   errors << "#{locale}: official Bordeaux Red colour missing" unless html.include?("Bordeaux Red") && html.include?("/models/cflite-250nk-bordeaux-red-v1.webp")
   errors << "#{locale}: legacy colour remains" if html.include?("Athens Blue") || html.include?("Nebula Black") || html.include?("Ruby Red")
   errors << "#{locale}: variant stylesheet missing" unless html.include?("/assets/cflite-250nk-v1.css")
+  menu_card = html[%r{<a\b(?=[^>]*\bclass="mega-model")(?=[^>]*\bhref="(?:/ru)?/model/250nk/")[^>]*>.*?</a>}m]
+  errors << "#{locale}: menu card must use the published 250nk WebP" unless menu_card&.include?('src="/models/cards/250nk.webp"')
 
   calculator = html[%r{<div class="model-calculator">.*?<small class="model-finance-note">.*?</small></div>}m]
   buttons = calculator.to_s.scan(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]+)<\/button>/)
@@ -58,7 +60,7 @@ end
 required_images = {
   "models/cflite-250nk-zephyr-blue-v1.webp" => "9aeb763ebfd82739689593413e86e26f29ec10f123b2e1a34ada3743ef5c45aa",
   "models/cflite-250nk-bordeaux-red-v1.webp" => "9929123d18dcddb9b24b2339acc81a80423ff605080a937aacfb95750cb049cf",
-  "models/cards/cflite-250nk-v1.webp" => "f2cdb42642a7eac5260c6224b42d35c516282e27f352d52db1b29d3c0e565381",
+  "models/cards/250nk.webp" => "f2cdb42642a7eac5260c6224b42d35c516282e27f352d52db1b29d3c0e565381",
   "gallery/cflite-250nk-1-v1.webp" => "ac6d82b36f5ec5eea9919949df474456e0e2ed585c9dd4630b4eecd4b3cebf38",
   "gallery/cflite-250nk-2-v1.webp" => "7767eba57a968a63992d362f529f75cef203db17a793261a5402709ddfe2fa10",
   "gallery/cflite-250nk-3-v1.webp" => "d2076b2513c78c192e4e071639373feeedaa5f808796fa60c6be995a8dbeedaf"

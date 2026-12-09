@@ -273,7 +273,7 @@ def primary_model_image_source(slug)
 end
 
 def card_model_image_source(slug)
-  return "/models/cards/cflite-250nk-v1.webp" if slug == "250nk"
+  return "/models/cards/250nk.webp" if slug == "250nk"
 
   primary_model_image_source(slug).sub("/models/", "/models/cards/")
 end
