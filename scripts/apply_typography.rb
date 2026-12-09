@@ -3,24 +3,22 @@
 
 ROOT = File.expand_path("..", __dir__)
 DIST = File.join(ROOT, "dist")
-STYLESHEET = "/assets/cfmoto-typography-v2.css"
+STYLESHEET = "/assets/cfmoto-typography-v3.css"
 LEGACY_STYLESHEETS = %w[
   /assets/cfmoto-typography-v1.css
   /assets/cfmoto-typography-v2.css
+  /assets/cfmoto-typography-v3.css
 ].freeze
 LINK = %(<link rel="stylesheet" href="#{STYLESHEET}"/>).freeze
-FONT_FILES = %w[
-  supreme-ll-light.woff2
-  supreme-ll-light-italic.woff2
-  supreme-ll-regular.woff2
-  supreme-ll-italic.woff2
-  supreme-ll-medium.woff2
-  supreme-ll-bold.woff2
-  supreme-ll-bold-flat.woff2
-  supreme-ll-bold-flat-italic.woff2
-  supreme-ll-black.woff2
-  supreme-ll-black-italic.woff2
-].freeze
+LATIN_FACES = %w[light regular medium bold bold-flat-italic black black-italic].freeze
+CYRILLIC_FILE = "arimo-cyrillic-v1.woff2"
+FONT_FILES = [*LATIN_FACES.map { |face| "supreme-ll-#{face}-latin-az-v1.woff2" }, CYRILLIC_FILE].freeze
+FONT_PRELOAD = %r{<link\b(?=[^>]*\bas="font")(?=[^>]*\bhref="/assets/fonts/(?:supreme-ll-[\w-]+-latin-az-v1|arimo-cyrillic-v1)\.woff2")[^>]*>}
+
+def preload_font(filename, media = nil)
+  media_attr = media ? %( media="#{media}") : ""
+  %(<link rel="preload" as="font" href="/assets/fonts/#{filename}" type="font/woff2" crossorigin="anonymous"#{media_attr}/>)
+end
 
 stylesheet_path = File.join(ROOT, STYLESHEET.delete_prefix("/"))
 abort "Missing corporate typography stylesheet" unless File.file?(stylesheet_path)
@@ -40,9 +38,13 @@ html_paths.each do |path|
   LEGACY_STYLESHEETS.each do |stylesheet|
     html.gsub!(%r{<link\s+rel="stylesheet"\s+href="#{Regexp.escape(stylesheet)}"\s*/?>}, "")
   end
+  html.gsub!(FONT_PRELOAD, "")
   abort "Missing </head> in #{path.delete_prefix("#{ROOT}/")}" unless html.include?("</head>")
 
-  html.sub!("</head>", "#{LINK}</head>")
+  ru = html.match?(/<html\b[^>]*\blang="ru"/)
+  preload = preload_font(ru ? CYRILLIC_FILE : "supreme-ll-light-latin-az-v1.woff2")
+  preload += preload_font("supreme-ll-bold-flat-italic-latin-az-v1.woff2", "(min-width: 581px)") if path == File.join(ROOT, "index.html")
+  html.sub!("</head>", "#{preload}#{LINK}</head>")
   applied_links = html.scan(%r{<link\s+rel="stylesheet"\s+href="#{Regexp.escape(STYLESHEET)}"\s*/?>}).size
   abort "Typography link was not applied exactly once" unless applied_links == 1
   File.write(path, html, encoding: "UTF-8")
@@ -56,12 +58,12 @@ configurator_payloads = Dir.glob(File.join(configurator_root, "**", "*"))
   .select { |path| File.file?(path) && %w[.html .txt .js .json].include?(File.extname(path)) }
 configurator_payloads.each do |path|
   content = File.binread(path)
-  updated = content.gsub("/assets/cfmoto-typography-v1.css", STYLESHEET)
+  updated = content.gsub(%r{/assets/cfmoto-typography-v[12]\.css}, STYLESHEET)
   File.binwrite(path, updated) unless updated == content
 end
 
 legacy_payloads = configurator_payloads.select do |path|
-  File.binread(path).include?("/assets/cfmoto-typography-v1.css")
+  File.binread(path).match?(%r{/assets/cfmoto-typography-v[12]\.css})
 end
 abort "Legacy configurator typography references remain: #{legacy_payloads.join(', ')}" unless legacy_payloads.empty?
 

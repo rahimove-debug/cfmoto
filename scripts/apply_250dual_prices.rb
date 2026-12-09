@@ -141,6 +141,10 @@ LOCALES.each do |relative, (carb, cash, finance_note, fuel_system)|
       if props["model"] == "CFMOTO 250DUAL" && props.key?("price")
         props["price"] = CARB_PRICE
       end
+      props.fetch("groups", []).each do |group|
+        spec = group.fetch("specs", []).find { |item| ["Yanacaq sistemi", "Топливная система"].include?(item["label"]) }
+        spec["value"] = fuel_system if spec
+      end
       props["children"] = fuel_system if node[1] == "strong" && props["children"] == "EFI"
       schema_code = props.dig("dangerouslySetInnerHTML", "__html")
       if node[1] == "script" && props["type"] == "application/ld+json" && schema_code

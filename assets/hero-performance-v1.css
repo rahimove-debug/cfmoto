@@ -3,8 +3,10 @@
   background-image: var(--hero-image);
 }
 
-@media (width <= 860px) {
-  .category-hero-panel:not(.active) {
-    background-image: none !important;
-  }
+.category-hero-panel:not(.active) {
+  background-image: none;
+}
+
+.category-panel.motorcycles {
+  background-image: var(--category-image, none);
 }

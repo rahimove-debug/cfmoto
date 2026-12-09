@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { componentModule, homeModule, readModelFinanceVariants, render } from './sales_render.mjs';
 import { campaignFinance, campaignHome } from './november_sr_campaign.mjs';
+import { patchClientImages, publishedImageUrls, writeClientMedia } from './site_media.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -22,6 +23,33 @@ const replace = (source, from, to, label) => {
 };
 const walk = folder => fs.readdirSync(folder, { withFileTypes: true }).flatMap(item => item.isDirectory() ? walk(path.join(folder, item.name)) : path.join(folder, item.name));
 const originalModules = Object.fromEntries(fs.readdirSync(assets).filter(name => name.endsWith('.js')).map(name => [name, read(path.join(assets, name))]));
+const englishTerms = JSON.stringify(['Sport Racing', 'Utility ATV', 'Cruiser', 'CFMOTO Azerbaijan']);
+const catalogue = componentModule(path.join(assets, 'ProductMegaMenu-CfmotoHomeNewsV6.js')).n;
+const cataloguePrices = new Map(catalogue.map(({ slug, price, listPrice }) => [slug, { price, listPrice }]));
+
+// The same imported catalog feeds the cards on each page and the comparators.
+// Make every active menu render 250NK from the existing, verified card asset.
+for (const name of Object.keys(originalModules).filter(name => name.startsWith('ProductMegaMenu-'))) {
+  const cardSource = 'src:e.image.replace(`/models/`,`/models/cards/`)';
+  const cardImage = 'src:e.slug===`250nk`?`/models/cards/250nk.webp`:e.image.replace(`/models/`,`/models/cards/`)';
+  let menu = replace(originalModules[name], cardSource, cardImage, name + ' card image');
+  menu = menu.replace(/\{slug:\x60([^\x60]+)\x60,[^{}]*\}/g, (record, slug) => {
+    const prices = cataloguePrices.get(slug);
+    assert(prices, `No catalogue prices for ${slug} in ${name}`);
+    const approved = `,price:${JSON.stringify(prices.price)}${prices.listPrice ? `,listPrice:${prices.listPrice}` : ''}`;
+    return record.replace(/,listPrice:\d+/g, '').replace(/,price:(?:null|[\d.e+-]+)/, () => approved);
+  });
+  menu = menu.replace(/(\.[a-z]+)\)\(\x60h3\x60,\{children:e\.name\}\)/, '$1)(`strong`,{className:`mega-model-name`,children:e.name})');
+  menu = menu.replace(/(\(0,(\w+)\.jsxs\)\(\x60span\x60,\{children:\[)e\.segment/, (_, prefix, jsx) =>
+    prefix + englishTerms + '.includes(e.segment)?' + jsx + '.jsx(`span`,{lang:`en`,children:e.segment}):e.segment');
+  write(path.join(assets, name), menu);
+}
+
+writeClientMedia(dist);
+for (const name of Object.keys(originalModules).filter(name => /^(ProductMegaMenu|page-Cfmoto|ModelColorSelector|ModelGallery|ModelSpecs)/.test(name))) {
+  const file = path.join(assets, name);
+  write(file, patchClientImages(publishedImageUrls(read(file))));
+}
 
 function addFinanceVariantSelector(source, language) {
   const label = JSON.stringify(language === 'ru' ? 'Версия' : 'Versiya');
@@ -184,13 +212,6 @@ for (const file of walk(dist).filter(file => /\.(html|js|txt)$/.test(file))) {
 for (const [language, copy] of Object.entries(locales)) {
   const menuFile = path.join(assets, copy.menu);
   let menu = read(menuFile);
-  // Imported campaign records may contain a duplicate listPrice:17900.
-  // Normalize only 800MT-X before rendering the home hero/cards and hydration.
-  const mtxRecord = menu.match(/\{slug:`800mt-x`,[^{}]+\}/)?.[0];
-  assert(mtxRecord && /price:17900(?:,|})/.test(mtxRecord), `${language} 800MT-X campaign price`);
-  const mtxCampaign = mtxRecord.replace(/,listPrice:\d+/g, '').replace('price:17900', 'price:17900,listPrice:19900');
-  menu = menu.replace(mtxRecord, mtxCampaign);
-  write(menuFile, menu);
   const ez4Record = menu.match(/\{slug:`zeeho-ez4`,[^{}]+\}/)?.[0];
   assert(ez4Record, `${language} EZ4 catalogue record`);
   if (!ez4Record.includes('financeEligible:true')) {
@@ -207,6 +228,13 @@ for (const [language, copy] of Object.entries(locales)) {
   const summaryRows = `(0,i.jsxs)(\`strong\`,{children:[a(t),\` AZN\`]})]}),(0,i.jsxs)(\`div\`,{children:[(0,i.jsx)(\`small\`,{children:c===\`bank\`?\`${copy.bankSurchargeLabel}\`:\`${copy.surchargeLabel}\`}),(0,i.jsxs)(\`strong\`,{children:[a(y.financed-(t-y.downPayment)),\` AZN\`]})]}),(0,i.jsxs)(\`div\`,{className:\`finance-total\`,children:[(0,i.jsx)(\`small\`,{children:c===\`bank\`?\`${copy.bankTotalLabel}\`:\`${copy.totalLabel}\`}),(0,i.jsxs)(\`strong\`,{children:[a(y.downPayment+y.financed),\` AZN\`]})]})]})`;
   finance = replace(finance, summaryEnd, summaryRows, `${language} finance totals`);
   finance = campaignFinance(finance, language === 'ru');
+  const monthlyAmount = '(srPrice&&c===`internal`?new Intl.NumberFormat(`en-US`,{minimumFractionDigits:y.monthly%1?2:0,maximumFractionDigits:2}).format(y.monthly):a(y.monthly))';
+  finance = language === 'ru'
+    ? replace(finance, '${u} мес.', '${u} мес., ориентировочный платёж: ${' + monthlyAmount + '} AZN в месяц.', 'Russian model quote')
+    : replace(finance, '${u} ay.', '${u} ay, təxmini aylıq ödəniş: ${' + monthlyAmount + '} AZN.', 'Azerbaijani model quote');
+  const interestDebt = language === 'ru' ? 'Долг с учётом процентов' : 'Faiz daxil borc';
+  const remainder = language === 'ru' ? 'Остаток долга' : 'Qalıq borc';
+  finance = replace(finance, ':`' + interestDebt + '`', ':srPrice?`' + remainder + '`:`' + interestDebt + '`', language + ' interest-free debt label');
   finance = addFinanceVariantSelector(finance, language);
   write(financeFile, finance);
 
@@ -216,6 +244,37 @@ for (const [language, copy] of Object.entries(locales)) {
   // standalone model page, so it is not passed through the React adapter.
   const pageFile = path.join(assets, copy.page);
   let page = read(pageFile);
+  page = replace(page, 'className:e?`main-nav is-open`:`main-nav`,', 'className:e?`main-nav is-open`:`main-nav`,id:`site-primary-navigation`,', language + ' homepage navigation ID');
+  page = replace(page, 'className:`menu-button`,onClick:', 'className:`menu-button`,"aria-controls":`site-primary-navigation`,onClick:', language + ' homepage menu control');
+  page = replace(page, '(0,c.jsx)(`h3`,{children:`45 AZN`})', '(0,c.jsx)(`strong`,{className:`service-price`,children:`45 AZN`})', language + ' service price semantics');
+  page = replace(page, 'className:`model-type`,children:e.segment', 'className:`model-type`,lang:' + englishTerms + '.includes(e.segment)?`en`:void 0,children:e.segment', language + ' model segment language');
+  page = page.replaceAll(',` CFMOTO Azerbaijan`', ',` `,(0,c.jsx)(`span`,{lang:`en`,children:`CFMOTO Azerbaijan`})');
+  page = page.replaceAll('children:`CFMOTO Azerbaijan`', 'lang:`en`,children:`CFMOTO Azerbaijan`').replaceAll('lang:`en`,lang:`en`,', 'lang:`en`,');
+  const suspensionPath = language === 'ru' ? '/ru/kalkulyator-podveski/' : '/asqi-kalkulyatoru/';
+  const suspensionLabel = language === 'ru' ? 'Подвеска' : 'Asqı';
+  const navCredit = `[\`${language === 'ru' ? 'Кредит' : 'Kredit'}\`,\`#kredit-kalkulyator\`]`;
+  page = replace(page, navCredit, `${navCredit},[\`${suspensionLabel}\`,\`${suspensionPath}\`]`, `${language} authored suspension link`);
+  if (language === 'ru') {
+    page = page.replaceAll('/aksesuar-konfiquratoru/', '/ru/konfigurator-aksessuarov/');
+    page = page.replaceAll('/xeberler/', '/ru/novosti/');
+    page = page.replace('l=[[`Аксессуары`', 'l=[[`Новости`,`/ru/novosti/`],[`Аксессуары`');
+  }
+  page = replace(page, 'style:{"--hero-image":`url(${e.image})`}', 'style:t?{"--hero-image":`url(${e.image})`}:void 0', `${language} inactive hero background`);
+  page = replace(page, 'return(0,c.jsxs)(`main`,', `const categoryImageRef=(0,s.useRef)(null);
+    const [categoryImageVisible,setCategoryImageVisible]=(0,s.useState)(false);
+    (0,s.useEffect)(()=>{
+      if(!categoryImageRef.current)return;
+      if(!('IntersectionObserver' in window)){setCategoryImageVisible(true);return;}
+      const observer=new IntersectionObserver(([entry])=>{
+        if(!entry.isIntersecting)return;
+        setCategoryImageVisible(true);
+        observer.disconnect();
+      });
+      observer.observe(categoryImageRef.current);
+      return ()=>observer.disconnect();
+    },[]);
+    return(0,c.jsxs)(\`main\`,`, `${language} lazy category image hook`);
+  page = replace(page, 'className:`category-panel motorcycles`,children:', 'className:`category-panel motorcycles`,ref:categoryImageRef,style:categoryImageVisible?{"--category-image":"url(/official-800mtx-hero-optimized-v1.webp)"}:void 0,children:', `${language} lazy category image`);
   const selection = `C=(0,s.useMemo)(()=>p===\`${copy.all}\`?a:a.filter(e=>e.type===p),[p])`;
   const selectionNew = `C=(0,s.useMemo)(()=>{const featured=${JSON.stringify(featured)},motorcyclePriority=${JSON.stringify(motorcyclePriority)},ordered=[...featured.map(slug=>a.find(model=>model.slug===slug)),...a.filter(model=>!featured.includes(model.slug))].filter(Boolean),isScooter=model=>model.segment===\`${copy.scooterSegment}\`;if(p===\`${copy.all}\`)return ordered.slice(0,8);if(p===\`${copy.scooter}\`)return ordered.filter(isScooter);if(p===\`${copy.motorcycle}\`){const motorcycles=ordered.filter(model=>model.type===\`${copy.motorcycle}\`&&!isScooter(model));return[...motorcyclePriority.map(slug=>motorcycles.find(model=>model.slug===slug)),...motorcycles.filter(model=>!motorcyclePriority.includes(model.slug))].filter(Boolean)}return ordered.filter(model=>model.type===p)},[p])`;
   page = replace(page, selection, selectionNew, `${language} catalog selection`);
@@ -243,6 +302,15 @@ for (const [language, copy] of Object.entries(locales)) {
   const topAnchor = '(0,c.jsx)(`span`,{className:`home-top-anchor`,id:`top`,"aria-hidden":`true`})';
   page = replace(page, heroSection, `${topAnchor},${mobileHomepageEntry(copy)},${desktopHero}`, `${language} mobile sales entry`);
   page = campaignHome(page, language === 'ru');
+  const homeDebt = language === 'ru' ? 'Долг с учётом процентов: ' : 'Faiz daxil borc: ';
+  const homeRemainder = language === 'ru' ? 'Остаток долга: ' : 'Qalıq borc: ';
+  page = replace(page, ':`' + homeDebt + '`', ':srOffer?`' + homeRemainder + '`:`' + homeDebt + '`', language + ' homepage interest-free debt label');
+  const monthlyQuote = '${srOffer?new Intl.NumberFormat(`en-US`,{minimumFractionDigits:P%1?2:0,maximumFractionDigits:2}).format(P):o(P)}';
+  const homeQuote = language === 'ru'
+    ? 'по ${_===`Банковский кредит`?`банковскому кредиту`:`рассрочке`} для ${T.name}. Первоначальный взнос: ${o(M)} AZN (${A}%), срок: ${j} мес., ориентировочный платёж: ' + monthlyQuote + ' AZN в месяц.'
+    : '${T.name} üçün ${_===`Bank krediti`?`bank krediti`:`daxili hissəli ödəniş`} barədə təklif almaq istəyirəm. İlkin ödəniş: ${o(M)} AZN (${A}%), müddət: ${j} ay, təxmini aylıq ödəniş: ' + monthlyQuote + ' AZN.';
+  const originalQuote = language === 'ru' ? 'по ${_.toLowerCase()} для ${h}.' : '${h} üçün ${_.toLowerCase()} barədə təklif almaq istəyirəm.';
+  page = replace(page, originalQuote, homeQuote, language + ' homepage finance quote');
   write(pageFile, page);
 
   const { tree, models } = homeModule(assets, copy.page, copy.menu);
@@ -353,7 +421,7 @@ for (const file of walk(dist).filter(file => /\.(html|txt)$/.test(file))) {
   let content = rewriteReferences(read(file));
   if (file.endsWith('.html')) {
     const mobileStylesheet = homepageFiles.has(file) ? '<link rel="stylesheet" href="/assets/mobile-home-sales-v1.css"/>' : '';
-    content = content.replace('</head>', `<link rel="stylesheet" href="/assets/sales-improvements-v1.css"/>${mobileStylesheet}</head>`);
+    content = content.replace('</head>', `<link rel="stylesheet" href="/assets/sales-improvements-v1.css"/>${mobileStylesheet}<link rel="stylesheet" href="/assets/audit-accessibility-v1.css"/></head>`);
   }
   write(file, content);
 }

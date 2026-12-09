@@ -12,7 +12,7 @@ HERO_STYLESHEET = "hero-performance-v1.css"
 COMMON_ADDONS = %w[
   mobile-model-names-v1.css
   language-v3.css
-  cfmoto-typography-v2.css
+  cfmoto-typography-v3.css
   ux-accessibility-v1.css
   accessory-entry-v1.css
 ].freeze
@@ -22,6 +22,7 @@ TRAILING_ADDONS = %w[
   confirmed-pricing-v2.css
   sales-improvements-v1.css
   mobile-home-sales-v1.css
+  audit-accessibility-v1.css
 ].freeze
 
 PAGES = {

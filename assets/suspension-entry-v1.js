@@ -41,6 +41,8 @@
   };
 
   const ensureAllEntries = () => {
+    // Vinext pages render this link in both their HTML and React tree.
+    if (Array.isArray(window.__VINEXT_RSC_CHUNKS__)) return;
     document.querySelectorAll(".site-header .main-nav").forEach(ensureEntry);
   };
 

@@ -58,7 +58,7 @@ end
 
 Dir.glob(File.join(ROOT, "aksesuar-konfiquratoru", "**", "*.{html,txt}"), File::FNM_EXTGLOB).each do |path|
   content = read(path)
-  errors << "#{path.delete_prefix("#{ROOT}/")}: direct Meta Pixel source remains outside GTM" if content.match?(/connect\.facebook\.net\/en_US\/fbevents\.js|fbq\('(?:init|track)'|facebook\.com\/tr\?id=1395135232664282/)
+  errors << "#{path.delete_prefix("#{ROOT}/")}: direct Meta Pixel setup remains outside GTM" if content.match?(/connect\.facebook\.net\/en_US\/fbevents\.js|fbq\('init'|fbq\('track','PageView'|facebook\.com\/tr\?id=1395135232664282/)
 end
 
 accessory_images = Dir.glob(File.join(ROOT, "accessories", "**", "*")).count { |path| File.file?(path) }

@@ -3,6 +3,10 @@
   if(!root)return;
 
   const price=Number(root.dataset.price);
+  const quote=root.closest("section").querySelector('a[href^="https://wa.me/"]');
+  const originalQuote=quote ? new URL(quote.href) : null;
+  const quoteText=originalQuote?.searchParams.get("text") || "";
+  const russian=document.documentElement.lang==="ru";
   const rateForMonths=months=>months<=6?.08:months<=12?.15:.23;
   const format=new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
   const down=root.querySelector("[data-down]");
@@ -43,6 +47,14 @@
     installmentTotalLabel.textContent=mode==="bank"?root.dataset.bankTotalLabel:root.dataset.internalTotalLabel;
     debtLabel.textContent=labels[mode];
     bankTermValue.textContent=bankTerm.value;
+    if(quote){
+      const details=russian
+        ? `Первоначальный взнос: ${format.format(paid)} AZN (${percent}%), срок: ${months} мес., ориентировочный платёж: ${format.format(debt/months)} AZN в месяц.`
+        : `İlkin ödəniş: ${format.format(paid)} AZN (${percent}%), müddət: ${months} ay, təxmini aylıq ödəniş: ${format.format(debt/months)} AZN.`;
+      originalQuote.searchParams.set("text", quoteText + " " + details);
+      quote.href=originalQuote.href;
+      quote.dataset.contactArea="finance";
+    }
   };
 
   modeButtons.forEach(button=>button.addEventListener("click",()=>{

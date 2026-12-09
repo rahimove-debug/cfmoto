@@ -78,11 +78,12 @@ for (const [url, page] of pages) {
   }
 }
 const configuratorUrl = `${origin}/aksesuar-konfiquratoru/`;
+const russianConfiguratorUrl = `${origin}/ru/konfigurator-aksessuarov/`;
 const configuratorAlternates = pages.get(configuratorUrl)?.links
   .filter(link => link.rel === 'alternate' && link.hreflang)
   .map(link => [link.hreflang, link.href]);
-assert.deepEqual(configuratorAlternates, [['az', configuratorUrl], ['x-default', configuratorUrl]],
-  'Configurator must publish only Azerbaijani self and x-default hreflang');
+assert.deepEqual(configuratorAlternates, [['az', configuratorUrl], ['ru', russianConfiguratorUrl], ['x-default', configuratorUrl]],
+  'Configurator must publish reciprocal AZ/RU and x-default hreflang');
 const robots = read(path.join(dist, 'robots.txt'));
 assert(!/^Disallow:\s*\/\s*$/m.test(robots), 'robots.txt blocks the entire site');
 assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`), 'robots.txt sitemap missing');

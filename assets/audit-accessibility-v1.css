@@ -1,0 +1,129 @@
+.mega-model .mega-model-name {
+  display: block;
+  overflow: hidden;
+  margin: 3px 12px 4px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.service-grid .service-price,
+.accent-card .service-price {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+}
+
+@media (max-width: 580px) {
+  .mega-model .mega-model-name {
+    min-height: 2.3em;
+    white-space: normal;
+    overflow: visible;
+    font-size: 13px;
+    line-height: 1.15;
+  }
+
+  .home-mobile-kicker,
+  .home-mobile-campaign small,
+  .home-mobile-taskbar :is(a, strong),
+  .mega-model :is(em, p),
+  .mega-model > span,
+  .mega-categories small,
+  .mega-series button,
+  .model-card :is(.badge, .model-type, small, .campaign-saving),
+  .model-hero-note,
+  .model-page :is(.spec-label, .spec-item span, .product-price small, .campaign-saving),
+  .model-page small,
+  .model-calc-head :is(small, span),
+  .model-color-heading strong,
+  .model-color-options button span,
+  .model-spec-note,
+  .related-card :is(span, p, del),
+  .product-price.is-campaign .campaign-saving,
+  .category-campaign-price small,
+  .category-model-card .visual span,
+  .model-family-filters button span,
+  .model-choice .model-title small,
+  .site-shell .mobile-site,
+  .accessory-main small,
+  .accessory-main em,
+  .map-art b,
+  .accessory-entry-kicker,
+  .category-copy a,
+  .topline,
+  .unified-topline {
+    font-size: 12px;
+  }
+
+  body :is(.calc-title small, .accessory-promo-steps small, .home-news-media span, .home-news-copy time,
+    .service-card .service-number, .service-card.accent-card > span, .showroom-grid small, footer small) {
+    font-size: 12px;
+  }
+
+  body :is(.product-copy .breadcrumb > *, .product-image-wrap .product-badge, .product-specs > div > span,
+    .model-feature-copy > span, .model-finance-benefits b, .model-gallery-grid button span,
+    .model-calculator .month-options button, .cflite-variant-head span, .c6-feature-lead-copy > span) {
+    font-size: 12px;
+  }
+
+  body :is(.content-hero .eyebrow, .info-card > span, .table-wrap th, .table-wrap td small,
+    .campaign-table-price del, .campaign-table-price small, .news-card-copy time, .news-meta > span,
+    .breadcrumbs > *, .hero-image .hero-stamp, .gallery-section .section-label, .gallery-grid figcaption,
+    .fact-row > span, .share > span, .share-links a, .compare-head > *) {
+    font-size: 12px;
+  }
+
+  body .cfsc-widget :is(.cfsc-label > span, .cfsc-eyebrow, .cfsc-load span, .cfsc-model-line span,
+    .cfsc-direction > *, .cfsc-axle h4 > span, .cfsc-axle dt, .cfsc-input-wrap b, .cfsc-safety > *) {
+    font-size: 12px;
+  }
+
+  body .site-shell :is(.nav-actions .mobile-wa, .intro-copy .eyebrow, .journey-steps span,
+    .journey-steps b, .section-label > span, .vehicle-type-filters button > *, .model-family-filters button b,
+    .model-rail .inquiry-badge, .accessory-item .accessory-number, .accessory-item .price-copy > *,
+    .simple-stage-heading :is(p, a, .eyebrow), .simple-package-heading .eyebrow, .simple-package-empty,
+    .fitment-note, .fitment-note > span, .bike-total-toggle :is(small, strong),
+    .panel-heading :is(.eyebrow, .panel-model-meta), .panel-model-tools > *,
+    .package-total :is(span, b, small), .quote-button > span, .footer-contact :is(a, small),
+    .footer > p, .quick-whatsapp > span),
+  body .configurator-seo > span,
+  body .configurator-seo nav a {
+    font-size: 12px;
+  }
+
+  .language-switcher > :is(a, span),
+  .site-header .language-switcher > :is(a, span),
+  .configurator-language,
+  .category-copy a,
+  footer a[href],
+  .mega-menu button,
+  .mega-categories a,
+  .model-subnav :is(a, button),
+  .model-color-options button,
+  .model-spec-tabs button,
+  .model-finance-tabs button,
+  .model-500sr-finance-tabs button,
+  .vehicle-type-filters > button,
+  .model-family-filters > button,
+  .model-calculator .month-options button,
+  .nav-actions .mobile-wa,
+  .configurator-seo nav a,
+  .journey-steps a,
+  .nav-actions .mobile-site,
+  #modeller.model-section .filter-row button {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+
+  footer a[href],
+  .category-copy a,
+  .model-subnav a,
+  .configurator-seo nav a {
+    display: inline-flex;
+    align-items: center;
+  }
+}

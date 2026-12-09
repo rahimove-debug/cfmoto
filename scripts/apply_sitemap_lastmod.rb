@@ -13,7 +13,7 @@ module SitemapLastmod
 
   module_function
 
-  def load_manifest(path = MANIFEST_PATH, today: Date.today)
+  def load_manifest(path = MANIFEST_PATH, today: Date.today, published: false)
     data = JSON.parse(File.read(path, encoding: "UTF-8"))
     raise "Unsupported sitemap lastmod manifest version" unless data["version"] == 1
     pages = data.fetch("pages")
@@ -21,6 +21,7 @@ module SitemapLastmod
 
     dates = {}
     pages.each_with_index do |entry, index|
+      next if entry["published_only"] && !published
       route = entry.fetch("path")
       value = entry.fetch("lastmod")
       raise "Manifest entry #{index + 1}: duplicate path #{route}" if dates.key?(route)
@@ -72,7 +73,7 @@ module SitemapLastmod
 
   def apply_file!(sitemap_path = SITEMAP_PATH, manifest_path = MANIFEST_PATH)
     xml = File.read(sitemap_path, encoding: "UTF-8")
-    dates = load_manifest(manifest_path)
+    dates = load_manifest(manifest_path, published: sitemap_path != SITEMAP_PATH)
     updated = apply(xml, dates)
     File.write(sitemap_path, updated, encoding: "UTF-8") if updated != xml
     [dates.size, updated]
@@ -80,6 +81,6 @@ module SitemapLastmod
 end
 
 if $PROGRAM_NAME == __FILE__
-  count, = SitemapLastmod.apply_file!
+  count, = SitemapLastmod.apply_file!(ARGV.fetch(0, SitemapLastmod::SITEMAP_PATH))
   puts "Sitemap lastmod applied to #{count} canonical URLs"
 end

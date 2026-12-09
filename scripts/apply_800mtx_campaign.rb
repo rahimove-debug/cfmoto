@@ -224,7 +224,10 @@ PUBLIC_TEXT_PATHS.each do |path|
     replacements += rendered + detail + rsc
   elsif path.include?("/assets/")
     content = content.gsub(/\{slug:`800mt-x`,[^{}]*\}/) do |record|
-      changed = replace_price_tokens(record)
+      # An imported record can contain multiple list prices. JavaScript takes
+      # the last one, so replace the whole price pair in this catalog record.
+      changed = record.gsub(/,listPrice:\d+|,campaign:![01]/, "")
+        .sub(/\bprice:\d+/, "price:17900,listPrice:19900,campaign:!0")
       replacements += record.scan(OLD_PRICE).size if changed != record
       changed
     end
@@ -252,11 +255,4 @@ abort "800MT-X model page was not updated" unless model_page.include?("17,900") 
 
 menu_bundles = Dir.glob(File.join(ROOT, "assets", "ProductMegaMenu-*.js"))
 abort "800MT-X catalogue price missing" unless menu_bundles.any? { |path| File.read(path, encoding: "UTF-8").match?(/slug:`800mt-x`[^{}]*price:17900/) }
-Dir.glob(File.join(ROOT, "assets", "*.js")).each do |path|
-  content = File.read(path, encoding: "UTF-8")
-  changed = content.gsub(/\{slug:`800mt-x`,[^{}]*\}/) do |record|
-    record.include?("listPrice:19900") ? record : record.sub("price:17900", "price:17900,listPrice:19900,campaign:!0")
-  end
-  File.write(path, changed, encoding: "UTF-8") if changed != content
-end
 puts "800MT-X cash campaign applied: 19,900 → 17,900 AZN (#{updated_prices} scoped values in #{updated_files} files)"

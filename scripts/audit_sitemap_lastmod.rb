@@ -4,10 +4,11 @@
 require_relative "apply_sitemap_lastmod"
 
 errors = []
+sitemap_path = ARGV.fetch(0, SitemapLastmod::SITEMAP_PATH)
+dates = SitemapLastmod.load_manifest(published: sitemap_path != SitemapLastmod::SITEMAP_PATH)
 
 begin
-  xml = File.read(SitemapLastmod::SITEMAP_PATH, encoding: "UTF-8")
-  dates = SitemapLastmod.load_manifest
+  xml = File.read(sitemap_path, encoding: "UTF-8")
   reapplied = SitemapLastmod.apply(xml, dates)
   errors << "Sitemap lastmod applicator is not idempotent" unless reapplied == xml
 
@@ -25,7 +26,7 @@ rescue StandardError => error
 end
 
 if errors.empty?
-  puts "Sitemap lastmod audit passed: #{SitemapLastmod.load_manifest.size} canonical URLs"
+  puts "Sitemap lastmod audit passed: #{dates.size} canonical URLs"
 else
   warn errors.map { |error| "- #{error}" }.join("\n")
   abort "Sitemap lastmod audit failed with #{errors.size} error(s)"

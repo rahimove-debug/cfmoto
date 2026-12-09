@@ -1,5 +1,6 @@
 (() => {
   const focusableSelector = "a[href],button:not([disabled]),summary,[tabindex]:not([tabindex='-1'])";
+  const wiredHeaders = new WeakSet();
 
   const ensureDetailMenuButton = (header) => {
     if (!header.classList.contains("detail-header") || header.querySelector(".menu-button")) return;
@@ -29,7 +30,7 @@
   };
 
   const wireHeader = (header) => {
-    if (header.dataset.unifiedNavigationWired === "true") return;
+    if (wiredHeaders.has(header)) return;
     ensureDetailMenuButton(header);
     moveLanguageSwitcher(header);
 
@@ -57,7 +58,7 @@
       });
     }
 
-    header.dataset.unifiedNavigationWired = "true";
+    wiredHeaders.add(header);
   };
 
   const start = () => {

@@ -228,7 +228,7 @@ end
   ["model", File.join("ru", "model")].each do |prefix|
     path = File.join(ROOT, prefix, slug, "index.html")
     html = read_utf8(path)
-    related = html[%r{<a href="/(?:ru/)?model/u10-xl-pro/" class="related-card">.*?</a>}m]
+    related = html[%r{<a\b(?=[^>]*href="/(?:ru/)?model/u10-xl-pro/")(?=[^>]*class="related-card")[^>]*>.*?</a>}m]
     errors << "#{path} U10 XL PRO related-card price is wrong" unless related&.include?("45,900 AZN")
   end
 end

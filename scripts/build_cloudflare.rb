@@ -18,8 +18,11 @@ files = %w[
   llms.txt
   sitemap.xml
   favicon.svg
+  apple-touch-icon.png
+  site.webmanifest
   cfmoto-logo-black.png
   official-800mtx-hero.webp
+  official-800mtx-hero-optimized-v1.webp
   official-800mtx-hero-mobile.jpg
 ]
 
@@ -186,12 +189,14 @@ puts "Cloudflare bundle ready: #{html_count} HTML files in dist/"
 abort "November SR campaign failed" unless system("node", File.join(__dir__, "november_sr_campaign.mjs"))
 abort "Sales improvements failed" unless system("node", File.join(__dir__, "apply_sales_improvements.mjs"))
 abort "250DUAL variant pricing failed" unless system(RbConfig.ruby, dual_prices)
-abort "Sales regression audit failed" unless system("node", File.join(__dir__, "audit_sales_improvements.mjs"))
 
 # Sales rendering refreshes finance markup from the catalogue. Reassert the
 # two-variant hero and localized product schema in the actual deploy output.
 abort "Published CFLITE 250NK update failed" unless system(RbConfig.ruby, cflite_250nk, DIST)
 abort "Published CFLITE 250NK audit failed" unless system(RbConfig.ruby, File.join(__dir__, "audit_cflite_250nk.rb"), DIST)
+model_hydration = File.join(__dir__, "apply_model_hydration.mjs")
+abort "Model hydration rendering failed" unless system("node", model_hydration)
+abort "Sales regression audit failed" unless system("node", File.join(__dir__, "audit_sales_improvements.mjs"))
 
 # Confirm the preorder campaign, localized page and PreOrder structured data in
 # the exact deployment tree after the catalogue rendering pass.
@@ -215,6 +220,12 @@ homepage_css_performance_audit = File.join(__dir__, "audit_homepage_css_performa
 abort "Homepage CSS performance audit failed" unless system(RbConfig.ruby, homepage_css_performance_audit, DIST)
 
 # Validate the files actually published, after every final-output transformation.
+abort "Published Russian pages failed" unless system("node", File.join(__dir__, "apply_published_localization.mjs"), DIST)
+abort "Published sitemap lastmod failed" unless system(RbConfig.ruby, sitemap_lastmod, File.join(DIST, "sitemap.xml"))
+abort "Published sitemap audit failed" unless system(RbConfig.ruby, sitemap_lastmod_audit, File.join(DIST, "sitemap.xml"))
+abort "Published metadata audit failed" unless system("node", File.join(__dir__, "apply_published_polish.mjs"), DIST)
+abort "Published media audit failed" unless system("node", File.join(__dir__, "apply_published_media.mjs"), DIST)
+abort "Published model hydration audit failed" unless system("node", model_hydration, "--audit")
 abort "Published SEO audit failed" unless system("node", File.join(__dir__, "audit_published_seo.mjs"))
 
 # Re-run against the exact deployment bundle after JavaScript fingerprinting
