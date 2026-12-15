@@ -10,6 +10,7 @@ import { campaignFinance, campaignHome } from './november_sr_campaign.mjs';
 import { patchClientImages, publishedImageUrls, writeClientMedia } from './site_media.mjs';
 import { contactProps, mobileCopy, newsWords } from './mobile_layout.mjs';
 import { addMobileModelHero, addStandaloneMobileModelHero } from './model_mobile.mjs';
+import { taskbarComponent } from './mobile_taskbar.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -150,11 +151,9 @@ const locales = {
       catalogEyebrow: 'MODEL SIRASI', title: 'Modelini seç.',
       summary: 'Motosiklet, skuter, ATV və buggy modellərini müqayisə et.',
       primary: 'Modellərə və qiymətlərə bax', whatsapp: 'WhatsApp-da təklif al',
-      whatsappText: 'Salam, CFMOTO modeli ilə maraqlanıram.',
       categoriesLabel: 'Məhsul kateqoriyaları',
       categories: [['Motosiklet', '/motosiklet/'], ['ATV', '/kvadrosikl/'], ['Buggy', '/buggy/']],
       campaign: 'KAMPANİYA', featured: 'SEÇİLMİŞ MODEL', campaignPath: '/model/800mt-x/',
-      taskbarLabel: 'Sürətli keçidlər', models: 'Modellər', credit: 'Kredit', taskWhatsapp: 'WhatsApp',
     },
   },
   ru: {
@@ -181,11 +180,9 @@ const locales = {
       catalogEyebrow: 'МОДЕЛЬНЫЙ РЯД', title: 'Выберите свою модель.',
       summary: 'Сравните мотоциклы, скутеры, квадроциклы и багги.',
       primary: 'Смотреть модели и цены', whatsapp: 'Получить предложение в WhatsApp',
-      whatsappText: 'Здравствуйте! Меня интересует модель CFMOTO.',
       categoriesLabel: 'Категории техники',
       categories: [['Мотоциклы', '/ru/motocikly/'], ['Квадроциклы', '/ru/kvadrocikly/'], ['Багги', '/ru/buggy/']],
       campaign: 'АКЦИЯ', featured: 'ВЫБРАННАЯ МОДЕЛЬ', campaignPath: '/ru/model/800mt-x/',
-      taskbarLabel: 'Быстрые действия', models: 'Модели', credit: 'Кредит', taskWhatsapp: 'WhatsApp',
     },
   },
 };
@@ -202,9 +199,8 @@ function bankTerm(text) {
 
 function mobileHomepageEntry(copy) {
   const mobile = copy.mobile;
-  const whatsapp = `https://wa.me/994512332484?text=${encodeURIComponent(mobile.whatsappText)}`;
   const campaignModel = 'a.find(model=>model.slug===`800mt-x`)';
-  return `(0,c.jsxs)(\`section\`,{className:\`home-mobile-entry\`,"aria-label":\`${mobile.aria}\`,children:[(0,c.jsxs)(\`a\`,{className:\`home-mobile-campaign\`,href:\`${mobile.campaignPath}\`,children:[(0,c.jsxs)(\`span\`,{children:[(0,c.jsx)(\`small\`,{children:${campaignModel}?.listPrice?\`${mobile.campaign}\`:\`${mobile.featured}\`}),(0,c.jsxs)(\`strong\`,{children:[${campaignModel}?.name??\`800MT-X\`,\` · \`,o(${campaignModel}?.price??0),\` AZN\`]})]}),(0,c.jsx)(\`b\`,{"aria-hidden":\`true\`,children:\`↗︎\`})]}),(0,c.jsxs)(\`div\`,{className:\`home-mobile-intro\`,children:[(0,c.jsx)(\`small\`,{className:\`home-mobile-kicker\`,children:\`${mobile.catalogEyebrow}\`}),(0,c.jsx)(\`span\`,{className:\`home-mobile-title\`,role:\`heading\`,"aria-level":1,children:\`${mobile.title}\`}),(0,c.jsx)(\`p\`,{children:\`${mobile.summary}\`})]})]}),(0,c.jsxs)(\`nav\`,{className:\`home-mobile-taskbar\`,"aria-label":\`${mobile.taskbarLabel}\`,children:[(0,c.jsxs)(\`a\`,{href:\`#modeller\`,children:[(0,c.jsx)(\`span\`,{"aria-hidden":\`true\`,children:\`▦\`}),(0,c.jsx)(\`strong\`,{children:\`${mobile.models}\`})]}),(0,c.jsxs)(\`a\`,{href:\`#kredit-kalkulyator\`,children:[(0,c.jsx)(\`span\`,{"aria-hidden":\`true\`,children:\`₼\`}),(0,c.jsx)(\`strong\`,{children:\`${mobile.credit}\`})]}),(0,c.jsxs)(\`a\`,{href:\`${whatsapp}\`,target:\`_blank\`,rel:\`noreferrer\`,"data-contact-area":\`sales\`,children:[(0,c.jsx)(\`span\`,{"aria-hidden":\`true\`,children:\`WA\`}),(0,c.jsx)(\`strong\`,{children:\`${mobile.taskWhatsapp}\`})]})]})`;
+  return `(0,c.jsxs)(\`section\`,{className:\`home-mobile-entry\`,"aria-label":\`${mobile.aria}\`,children:[(0,c.jsxs)(\`a\`,{className:\`home-mobile-campaign\`,href:\`${mobile.campaignPath}\`,children:[(0,c.jsxs)(\`span\`,{children:[(0,c.jsx)(\`small\`,{children:${campaignModel}?.listPrice?\`${mobile.campaign}\`:\`${mobile.featured}\`}),(0,c.jsxs)(\`strong\`,{children:[${campaignModel}?.name??\`800MT-X\`,\` · \`,o(${campaignModel}?.price??0),\` AZN\`]})]}),(0,c.jsx)(\`b\`,{"aria-hidden":\`true\`,children:\`↗︎\`})]}),(0,c.jsxs)(\`div\`,{className:\`home-mobile-intro\`,children:[(0,c.jsx)(\`small\`,{className:\`home-mobile-kicker\`,children:\`${mobile.catalogEyebrow}\`}),(0,c.jsx)(\`span\`,{className:\`home-mobile-title\`,role:\`heading\`,"aria-level":1,children:\`${mobile.title}\`}),(0,c.jsx)(\`p\`,{children:\`${mobile.summary}\`})]})]})`;
 }
 for (const file of walk(dist).filter(file => /\.(html|js|txt)$/.test(file))) {
   const original = read(file), updated = bankTerm(original);
@@ -340,7 +336,7 @@ for (const [language, copy] of Object.entries(locales)) {
   const heroSection = '(0,c.jsxs)(`section`,{className:`category-hero`,id:`top`';
   const desktopHero = '(0,c.jsxs)(`section`,{className:`category-hero`';
   const topAnchor = '(0,c.jsx)(`span`,{className:`home-top-anchor`,id:`top`,"aria-hidden":`true`})';
-  page = replace(page, heroSection, `${topAnchor},${mobileHomepageEntry(copy)},${desktopHero}`, `${language} mobile sales entry`);
+  page = replace(page, heroSection, `${topAnchor},${mobileHomepageEntry(copy)},${taskbarComponent(language, 'c', true)},${desktopHero}`, `${language} mobile sales entry`);
   page = campaignHome(page, language === 'ru');
   const homeDebt = language === 'ru' ? 'Долг с учётом процентов: ' : 'Faiz daxil borc: ';
   const homeRemainder = language === 'ru' ? 'Остаток долга: ' : 'Qalıq borc: ';

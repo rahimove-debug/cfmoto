@@ -68,8 +68,11 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
   assert(text(mobileCampaign).includes(new Intl.NumberFormat('en-US').format(campaignModel.price)), `${locale} mobile campaign price follows catalogue`);
   const taskbar = descendants(tree, node => hasClass(node, 'home-mobile-taskbar'))[0];
   assert(taskbar, `${locale} mobile taskbar`);
-  assert.deepEqual(descendants(taskbar, node => node.tag === 'a').map(link => link.props.href).slice(0, 2), ['#modeller', '#kredit-kalkulyator']);
-  const taskWhatsapp = descendants(taskbar, node => node.tag === 'a').at(-1);
+  const taskbarLinks = descendants(taskbar, node => node.tag === 'a');
+  assert.equal(taskbarLinks.length, 4, `${locale} quick actions`);
+  assert.deepEqual(taskbarLinks.map(link => link.props.href).slice(0, 3), ['#modeller', '#kredit-kalkulyator', 'tel:+994125709766']);
+  assert.equal(taskbarLinks[2].props['data-contact-area'], 'sales');
+  const taskWhatsapp = taskbarLinks.at(-1);
   assert(taskWhatsapp.props.href.startsWith('https://wa.me/994512332484?text='));
   assert.equal(taskWhatsapp.props['data-contact-area'], 'sales');
   const filterLabels = locale === 'az'
@@ -262,7 +265,8 @@ assert(mobileCss.includes('#modeller.model-section'));
 assert(!mobileCss.includes('.home-mobile-visual'));
 assert(!mobileCss.includes('url("/gallery/800mt-x-1.webp")'));
 assert(!mobileCss.includes('.home-mobile-categories'));
-assert(mobileCss.includes('.whatsapp'));
+const sharedMobileCss = read(path.join(assets, 'audit-accessibility-v2.css'));
+assert(sharedMobileCss.includes(':is(.quick-whatsapp,.whatsapp)'));
 const standaloneFinance = fs.readdirSync(assets).find(name => /^500sr-finance-v1-sales-[a-f0-9]{12}\.js$/.test(name));
 assert(standaloneFinance, 'Fingerprint for 500SR finance module');
 const standaloneFinanceSource = read(path.join(assets, standaloneFinance));

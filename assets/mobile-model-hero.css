@@ -139,16 +139,5 @@
   }
   .model-page .model-subnav > div > a { height: 47px; }
   .model-page #odenis { scroll-margin-top: 56px; }
-  .model-page .model-mobile-cta {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 80;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    background: #fff;
-  }
-  .model-page .model-mobile-cta > a { display: grid; place-items: center; text-align: center; font-size: 13px; }
-  .model-page .model-mobile-cta > a[href="#odenis"] { display: none; }
-  .model-page[data-model="cforce-c6-pro"] .model-mobile-cta { grid-template-columns: 1fr; }
 
 }

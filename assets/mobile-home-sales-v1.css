@@ -1,6 +1,5 @@
 /* Compact mobile entry: campaign first, then the model catalogue. */
-.home-mobile-entry,
-.home-mobile-taskbar {
+.home-mobile-entry {
   display: none;
 }
 
@@ -147,73 +146,16 @@
     font-weight: 400;
   }
 
-  .home-mobile-taskbar {
-    min-height: calc(62px + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid rgba(255, 255, 255, .14);
-    background: rgba(7, 12, 14, .98);
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 84;
-    box-shadow: 0 -8px 28px rgba(0, 0, 0, .24);
-  }
-
-  .home-mobile-taskbar a {
-    min-width: 0;
-    min-height: 62px;
-    color: rgba(255, 255, 255, .76);
-    display: grid;
-    place-items: center;
-    align-content: center;
-    gap: 3px;
-    font-size: 10px;
-    text-align: center;
-  }
-
-  .home-mobile-taskbar a:last-child {
-    color: #00efd1;
-  }
-
-  .home-mobile-taskbar span {
-    min-width: 24px;
-    height: 19px;
-    display: grid;
-    place-items: center;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .home-mobile-taskbar strong {
-    overflow: hidden;
-    font-size: 10px;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .home-mobile-entry :is(a):focus-visible,
-  #modeller.model-section .filter-row button:focus-visible,
-  .home-mobile-taskbar a:focus-visible {
+  #modeller.model-section .filter-row button:focus-visible {
     outline: 3px solid #00efd1;
     outline-offset: -3px;
   }
 
-  .whatsapp {
-    display: none !important;
-  }
-
-  footer {
-    padding-bottom: calc(92px + env(safe-area-inset-bottom));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-mobile-entry *,
-  .home-mobile-taskbar * {
+  .home-mobile-entry * {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
   }

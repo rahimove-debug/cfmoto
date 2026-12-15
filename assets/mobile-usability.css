@@ -1,5 +1,6 @@
 /* The mobile contact nodes are present in the server and client renders. */
 .mobile-nav-label, .mobile-menu-contact, .mobile-footer-contact, .mobile-only-footer { display: none !important; }
+.home-mobile-taskbar { display: none; }
 
 @media (max-width: 767px) {
   .model-card .badge {
@@ -120,8 +121,7 @@
     .news-footer-inner, .cfsc-help, .cfsc-weight-field > span, .cfsc-source, .cfsc-detail summary) { font-size: 13px; }
   .site-header .language-switcher > *, #modeller.model-section .filter-row button,
   .site-shell :is(.configurator-language, .simple-package-heading > b, .model-choice .choice-arrow,
-    .journey-steps *, .section-label > strong, .configurator-seo summary),
-  .home-mobile-taskbar :is(a, strong) { font-size: 13px; }
+    .journey-steps *, .section-label > strong, .configurator-seo summary) { font-size: 13px; }
   .site-shell .model-choice .model-title :is(small, strong), .home-mobile-campaign strong {
     white-space: normal; text-overflow: clip; overflow: visible;
   }
@@ -143,18 +143,65 @@
   .site-shell .bike-total-toggle input { min-inline-size: 44px; min-block-size: 44px; }
   .site-shell .bike-total-toggle { min-height: 44px; grid-template-columns: 44px minmax(0, 1fr) auto; cursor: pointer; }
   .site-shell .nav-actions { gap: 4px; }
-  .model-mobile-cta { height: auto; min-height: 58px; }
-  .model-mobile-cta a { min-height: 44px; }
   .table-wrap { max-width: 100%; }
   .section-head, .finance-intro, .news-card-copy, .headline-grid > * { min-width: 0; }
 
   /* Only the mobile off-road background waits for its category grid. */
   .category-grid:not(:has(.motorcycles[style])) .category-panel.offroad { background-image: none; }
 
-  /* The real chat launcher occupies a separate row above the active bottom bar.
-     Its in-flow host reserves the same space at the end of the document. */
-  #sz-chat[data-mobile-dock] { display: block; height: calc(48px + var(--chat-bottom, 0px)); }
-  html:has(#sz-chat[data-mobile-dock]) { scroll-padding-bottom: calc(56px + var(--chat-bottom, 0px)); }
-  body:has(#sz-chat[data-mobile-dock]) :is(.quick-whatsapp, .whatsapp),
-  body:has(.site-header .main-nav.is-open) :is(#sz-chat, .home-mobile-taskbar, .model-mobile-cta, .whatsapp) { display: none; }
+  html:has(.home-mobile-taskbar, .model-mobile-cta) {
+    --mobile-taskbar-space: calc(61px + env(safe-area-inset-bottom, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    scroll-padding-bottom: calc(8px + var(--mobile-taskbar-space));
+  }
+  body:has(.home-mobile-taskbar, .model-mobile-cta):not(:has(#sz-chat[data-mobile-dock]))::after {
+    content: "";
+    display: block;
+    height: var(--mobile-taskbar-space);
+  }
+  body :is(.home-mobile-taskbar, .model-page .model-mobile-cta) {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 84;
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    box-sizing: border-box;
+    height: var(--mobile-taskbar-space);
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid #465155;
+    background: #0a1316;
+    box-shadow: none;
+  }
+  body :is(.home-mobile-taskbar, .model-page .model-mobile-cta) > a {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 4px;
+    color: #edf3f4;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+  }
+  body :is(.home-mobile-taskbar, .model-page .model-mobile-cta) > a:last-child { color: #00efd1; background: transparent; }
+  body :is(.home-mobile-taskbar, .model-page .model-mobile-cta) > a:focus-visible { outline: 2px solid #00efd1; outline-offset: -3px; }
+  .taskbar-icon { display: flex; }
+  body .model-page .model-mobile-cta > a[href="#odenis"] { display: none; }
+
+  /* The chat host reserves the bar and launcher heights together when present. */
+  #sz-chat[data-mobile-dock] { display: block; height: calc(48px + var(--mobile-taskbar-space, env(safe-area-inset-bottom, 0px))); }
+  html:has(#sz-chat[data-mobile-dock]) { scroll-padding-bottom: calc(56px + var(--mobile-taskbar-space, env(safe-area-inset-bottom, 0px))); }
+  body:has(.home-mobile-taskbar, .model-mobile-cta, #sz-chat[data-mobile-dock]) :is(.quick-whatsapp, .whatsapp),
+  body:has(.site-header .main-nav.is-open, .site-shell [aria-modal="true"]) :is(#sz-chat, .home-mobile-taskbar, .model-page .model-mobile-cta) {
+    display: none;
+  }
 }

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { mobileNewsHeadings, staticMobileContacts } from './mobile_layout.mjs';
-import { bundleModelStyles, deferStaticFeaturePhotos } from './model_mobile.mjs';
+import { bundleAddonStyles, mobileNewsHeadings, staticMobileContacts } from './mobile_layout.mjs';
+import { decorateStaticModelTaskbar, deferStaticFeaturePhotos } from './model_mobile.mjs';
 import { applyMobileCatalog } from './catalog_mobile.mjs';
+import { applyMobileTaskbar } from './mobile_taskbar.mjs';
 
 const dist = path.resolve(process.argv[2]);
+const assets = path.join(dist, 'assets');
 const titles = {
   'aksesuar-konfiquratoru/index.html': 'CFMOTO Aksesuar Konfiquratoru | Moto, ATV, Buggy',
   'xeberler/cfmoto-675sr-r-2027-worldwcr-resmi-motosikleti/index.html': 'CFMOTO 675SR-R 2027-dən WorldWCR-in rəsmi motosikletidir',
@@ -35,8 +37,8 @@ for (const name of fs.readdirSync(dist, { recursive: true }).filter(file => file
   const links = '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/><link rel="manifest" href="/site.webmanifest"/>';
   html = html.replace('</head>', links + '</head>');
   if (/^(?:ru\/)?model\/[^/]+\/index\.html$/.test(name)) {
-    html = bundleModelStyles(html, path.join(dist, 'assets'));
-    if (!html.includes('__VINEXT_RSC_CHUNKS__')) html = deferStaticFeaturePhotos(html, dist);
+    html = bundleAddonStyles(html, assets, 'model', 'mobile-model-hero-v1.css');
+    if (!html.includes('__VINEXT_RSC_CHUNKS__')) html = decorateStaticModelTaskbar(deferStaticFeaturePhotos(html, dist));
     html = html.replace('</head>', '<script src="/assets/model-feature-images-v1.js" defer></script></head>');
   }
   // A desktop preload must not download alongside its mobile replacement.
@@ -61,6 +63,9 @@ for (const name of fs.readdirSync(dist, { recursive: true }).filter(file => file
     html = html.replace(/<h3>45 AZN<\/h3>/g, '<strong class="service-price">45 AZN</strong>');
     html = html.replace(/>(Sport Racing|Utility ATV|Cruiser|CFMOTO Azerbaijan)</g, '><span lang="en">$1</span><');
   }
-  fs.writeFileSync(filename, applyMobileCatalog(html, name, dist));
+  if (/^(?:aksesuar-konfiquratoru|ru\/konfigurator-aksessuarov)\/index\.html$/.test(name)) {
+    html = bundleAddonStyles(html, assets, 'configurator', 'audit-accessibility-v2.css');
+  }
+  fs.writeFileSync(filename, applyMobileTaskbar(applyMobileCatalog(html, name, dist), name));
 }
 console.log('Published metadata limits, Apple touch icon and web manifest verified');

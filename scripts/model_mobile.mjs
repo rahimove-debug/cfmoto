@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import { componentModule, descendants, render, updateRscElements } from './sales_render.mjs';
 import { mediaAt } from './site_media.mjs';
+import { taskbarIcon } from './mobile_taskbar.mjs';
 
 const element = (tag, props) => ['$', tag, null, props];
 const toTree = node => Array.isArray(node) && node[0] === '$'
@@ -48,6 +46,14 @@ function accessoryButton(slug, ru) {
 }
 
 const isAccessory = href => /konfiquratoru\/|konfigurator-aksessuarov\//.test(href || '');
+const actionIcon = href => taskbarIcon(isAccessory(href) ? 'accessory' : 'whatsapp');
+const cleanActionLabel = text => text.replace(/\s*↗\ufe0e?$/u, '');
+
+export function decorateStaticModelTaskbar(html) {
+  return html.replace(/<div class="model-mobile-cta\b[^"]*"[^>]*>.*?<\/div>/s, panel =>
+    panel.replace(/(<a\b[^>]*href="([^"]+)"[^>]*>)(.*?)(<\/a>)/gs, (link, open, href, label, close) =>
+      href === '#odenis' ? link : `${open}${render(actionIcon(href))}<span>${cleanActionLabel(label)}</span>${close}`));
+}
 
 export function deferredFeaturePhoto(props, width) {
   // Keep the normal resource available on desktop and when scripting is off.
@@ -93,6 +99,11 @@ export function addMobileModelHero(html, locale, slug, financeFile, props) {
       if (!node.children.some(child => isAccessory(child?.[3]?.href))) {
         node.children.unshift(accessoryButton(slug, ru));
       }
+      for (const [, childTag, , props] of node.children) {
+        if (childTag !== 'a' || props.href === '#odenis') continue;
+        const icon = actionIcon(props.href);
+        props.children = [element(icon.tag, icon.props), element('span', { children: cleanActionLabel(props.children) })];
+      }
     }
   });
   assert(hero && bar, `Missing mobile model layout for ${locale}/${slug}`);
@@ -122,31 +133,5 @@ export function addStandaloneMobileModelHero(html, locale, slug, financeFile, pr
     const offer = offerButton({ href: attribute('href').replaceAll('&amp;', '&'), target: attribute('target'),
       rel: attribute('rel'), 'data-contact-area': attribute('data-contact-area') }, ru);
     return panel.replace('</div>', addition + render(toTree(offer)) + '</div>');
-  });
-}
-
-export function bundleModelStyles(html, assets) {
-  return html.replace(/<head\b[^>]*>.*?<\/head>/s, head => {
-    // Keep Vinext's base CSS link so the browser can reuse it during hydration.
-    // The add-ons use the same asset directory and are applied in source order.
-    const links = [...head.matchAll(/<link rel="stylesheet" href="\/assets\/((?!index-Cfmoto)[\w.-]+\.css)(?:\?[^"]+)?"\s*\/?>/g)];
-    assert(links.some(link => link[1] === 'mobile-model-hero-v1.css'), 'Missing mobile model stylesheet');
-    const css = links.map(([, file]) => {
-      const source = fs.readFileSync(path.join(assets, file), 'utf8').replace(/^\uFEFF/, '');
-      assert(!/@(?:charset|import)\b/i.test(source), `Cannot safely bundle ${file}`);
-      return source.replace(/\/\*(?!!)[\s\S]*?\*\//g, '').trim();
-    }).join('\n')
-      .split(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g)
-      .map((part, index) => index % 2 ? part : part.replace(/\s+/g, ' ')
-        .replace(/\s*([{},;])\s*/g, '$1').replace(/:\s+/g, ':').replaceAll(';}', '}'))
-      .join('');
-    const revision = createHash('sha256').update(css).digest('hex').slice(0, 12);
-    const bundle = `model-addons-${revision}.css`;
-    const output = path.join(assets, bundle);
-    if (!fs.existsSync(output)) fs.writeFileSync(output, css);
-
-    head = head.replace(links[0][0], `<link rel="stylesheet" href="/assets/${bundle}" data-cfmoto-bundles="language-v3"/>`);
-    for (const [link] of links.slice(1)) head = head.replace(link, '');
-    return head;
   });
 }

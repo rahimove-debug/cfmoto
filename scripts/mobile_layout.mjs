@@ -1,15 +1,25 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
 // Shared by static HTML, the Vinext component export and the Next configurator.
 // All markup here is build-time copy. No customer input is interpolated.
 const instagram = '<a href="https://www.instagram.com/cfmoto_azerbaijan/" target="_blank" rel="noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a>';
 
+export const salesPhone = 'tel:+994125709766';
+export function salesWhatsApp(locale) {
+  const message = locale === 'ru' ? 'Здравствуйте! Меня интересует модель CFMOTO.' : 'Salam, CFMOTO modeli ilə maraqlanıram.';
+  return 'https://wa.me/994512332484?text=' + encodeURIComponent(message);
+}
+
 export function mobileCopy(locale) {
   const ru = locale === 'ru';
-  const phone = '<a href="tel:+994125709766" data-contact-area="sales">+994 12 570 97 66</a>';
+  const phone = `<a href="${salesPhone}" data-contact-area="sales">+994 12 570 97 66</a>`;
   const address = '<a href="https://maps.app.goo.gl/onFPjWTaXRN92rDfA" data-contact-area="sales" target="_blank" rel="noreferrer">'
     + (ru ? 'проспект Бабека, 188, Баку' : 'Babək prospekti 188, Bakı') + '</a>';
   const hours = '<span>' + (ru ? 'Ежедневно 10:00–19:00' : 'Hər gün 10:00–19:00') + '</span>';
-  const message = ru ? 'Здравствуйте! Меня интересует модель CFMOTO.' : 'Salam, CFMOTO modeli ilə maraqlanıram.';
-  const whatsapp = '<a data-contact-area="sales" href="https://wa.me/994512332484?text=' + encodeURIComponent(message) + '" target="_blank" rel="noreferrer">WhatsApp</a>';
+  const whatsapp = `<a data-contact-area="sales" href="${salesWhatsApp(locale)}" target="_blank" rel="noreferrer">WhatsApp</a>`;
   return {
     menu: phone + address,
     footer: phone + whatsapp + address + hours + instagram,
@@ -51,4 +61,30 @@ export function newsWords(text) {
 export function mobileNewsHeadings(html) {
   return html.replace(/(<h([123])\b[^>]*>)([\s\S]*?)(<\/h\2>)/g, (_, open, level, title, close) =>
     open + title.split(/(<[^>]+>)/).map((token, i) => i % 2 ? token : newsWords(token)).join('') + close);
+}
+
+export function bundleAddonStyles(html, assets, prefix, required) {
+  return html.replace(/<head\b[^>]*>.*?<\/head>/s, head => {
+    // Leave the framework CSS links intact for hydration. The add-ons use the
+    // same asset directory and are applied in source order.
+    const links = [...head.matchAll(/<link rel="stylesheet" href="\/assets\/((?!index-Cfmoto)[\w.-]+\.css)(?:\?[^"]+)?"\s*\/?>/g)];
+    assert(links.some(link => link[1] === required), `Missing ${required}`);
+    const css = links.map(([, file]) => {
+      const source = fs.readFileSync(path.join(assets, file), 'utf8').replace(/^\uFEFF/, '');
+      assert(!/@(?:charset|import)\b/i.test(source), `Cannot safely bundle ${file}`);
+      return source.replace(/\/\*(?!!)[\s\S]*?\*\//g, '').trim();
+    }).join('\n')
+      .split(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g)
+      .map((part, index) => index % 2 ? part : part.replace(/\s+/g, ' ')
+        .replace(/\s*([{},;])\s*/g, '$1').replace(/:\s+/g, ':').replaceAll(';}', '}'))
+      .join('');
+    const revision = createHash('sha256').update(css).digest('hex').slice(0, 12);
+    const bundle = `${prefix}-addons-${revision}.css`;
+    const output = path.join(assets, bundle);
+    if (!fs.existsSync(output)) fs.writeFileSync(output, css);
+
+    head = head.replace(links[0][0], `<link rel="stylesheet" href="/assets/${bundle}" data-cfmoto-bundles="language-v3"/>`);
+    for (const [link] of links.slice(1)) head = head.replace(link, '');
+    return head;
+  });
 }

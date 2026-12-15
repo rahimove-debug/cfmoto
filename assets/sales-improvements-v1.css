@@ -1,8 +1,7 @@
 /* Sales hierarchy, extending the established CFMOTO visual system. */
 .model-page .product-copy .hero-actions .button.primary,
 .model-page .model-calculator .button.primary,
-.model-page .model-subnav-cta,
-.model-page .model-mobile-cta a:last-child {
+.model-page .model-subnav-cta {
   background: linear-gradient(105deg, #00a8b8, #00dfc6);
   border-color: transparent;
   color: #071113;

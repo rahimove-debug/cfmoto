@@ -10,6 +10,7 @@ import {
 import { publishedImageUrls } from './site_media.mjs';
 import { russianProductDescription, russianProductName } from './catalog_ru_copy.mjs';
 import { contactProps, mobileCopy } from './mobile_layout.mjs';
+import { taskbarComponent } from './mobile_taskbar.mjs';
 
 const root = path.resolve(process.argv[2]);
 const origin = 'https://cfmoto.az';
@@ -66,8 +67,13 @@ function addConfiguratorLanguage(source, ru) {
   assert(source.includes(anchor), 'Missing configurator language control anchor');
   const footer = 'className:"footer-contact",children:[';
   assert(source.includes(footer), 'Missing configurator footer contacts');
-  const extras = contactProps('footer', mobileCopy(ru ? 'ru' : 'az').footerExtras);
-  return source.replace(anchor, anchor + control).replace(footer, footer + '(0,o.jsx)("div",' + JSON.stringify(extras) + '),');
+  const locale = ru ? 'ru' : 'az';
+  const extras = contactProps('footer', mobileCopy(locale).footerExtras);
+  const page = /(function em\(\)\{return)(\(0,o\.jsx\)\(s\.Suspense,.*?\))\}(?=function eu\(\))/s;
+  assert(page.test(source), 'Missing configurator page boundary');
+  return source.replace(anchor, anchor + control)
+    .replace(footer, footer + '(0,o.jsx)("div",' + JSON.stringify(extras) + '),')
+    .replace(page, (_, start, configurator) => `${start}(0,o.jsxs)(o.Fragment,{children:[${configurator},${taskbarComponent(locale, 'o')}]})}`);
 }
 
 const azShell = configureTitle(read(pageFile(configuratorPath))).replace(/,\[\\"\$\\",\\"link\\",\\"cfmoto-hreflang-(?:az|ru|x-default)\\",\{[^}]+\}\]/g, '');
