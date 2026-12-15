@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { mobileNewsHeadings, staticMobileContacts } from './mobile_layout.mjs';
 import { bundleModelStyles, deferStaticFeaturePhotos } from './model_mobile.mjs';
+import { applyMobileCatalog } from './catalog_mobile.mjs';
 
 const dist = path.resolve(process.argv[2]);
 const titles = {
@@ -60,6 +61,6 @@ for (const name of fs.readdirSync(dist, { recursive: true }).filter(file => file
     html = html.replace(/<h3>45 AZN<\/h3>/g, '<strong class="service-price">45 AZN</strong>');
     html = html.replace(/>(Sport Racing|Utility ATV|Cruiser|CFMOTO Azerbaijan)</g, '><span lang="en">$1</span><');
   }
-  fs.writeFileSync(filename, html);
+  fs.writeFileSync(filename, applyMobileCatalog(html, name, dist));
 }
 console.log('Published metadata limits, Apple touch icon and web manifest verified');
