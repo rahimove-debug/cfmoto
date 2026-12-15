@@ -18,7 +18,7 @@
 
     if (existing) {
       existing.setAttribute("href", entry.href);
-      existing.textContent = entry.label;
+      if (!existing.querySelector(".mobile-nav-label") && existing.textContent !== entry.label) existing.textContent = entry.label;
       existing.dataset.suspensionEntry = "true";
       return;
     }

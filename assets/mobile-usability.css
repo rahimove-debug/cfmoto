@@ -1,0 +1,160 @@
+/* The mobile contact nodes are present in the server and client renders. */
+.mobile-nav-label, .mobile-menu-contact, .mobile-footer-contact, .mobile-only-footer { display: none !important; }
+
+@media (max-width: 767px) {
+  .model-card .badge {
+    width: auto;
+    max-width: 100%;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  .site-header.detail-header { position: relative; inset: auto; }
+  .detail-header ~ .product-hero { padding-block-start: clamp(52px, 9vw, 77px); }
+  .home-top-anchor { position: absolute; inset: 0 auto auto 0; }
+
+  html:has(.site-header .main-nav.is-open),
+  html:has(.site-header .main-nav.is-open) body { overflow: hidden; }
+  .site-header:has(.main-nav.is-open) { z-index: 100; background: #071113; }
+  .site-header .menu-button {
+    min-width: 44px; min-height: 44px;
+    align-items: center; gap: 7px;
+    background: #071113;
+  }
+  .site-header .menu-button span { background: white; }
+  .site-header .menu-button[aria-expanded="true"] span:first-child { transform: translateY(4.5px) rotate(45deg); }
+  .site-header .menu-button[aria-expanded="true"] span:last-child { transform: translateY(-4.5px) rotate(-45deg); }
+  .site-header :is(.main-nav, .main-nav.detail-nav).is-open {
+    top: 100%;
+    height: var(--mobile-menu-height, calc(100dvh - 116px));
+    max-height: var(--mobile-menu-height, calc(100dvh - 116px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    background: white;
+    color: #202426;
+  }
+  .site-header .main-nav.is-open :is(.products-trigger, .wide-nav-label) { color: inherit; }
+  .wide-nav-label { display: none; }
+  .mobile-nav-label { display: inline !important; }
+  .mobile-menu-contact, .mobile-footer-contact { display: grid !important; gap: 0 12px; }
+  .mobile-menu-contact { border-top: 1px solid #dce2e2; margin-top: 8px; }
+  .mobile-menu-contact a, .mobile-footer-contact a { display: inline-flex; align-items: center; gap: 8px; color: inherit; }
+  .mobile-only-footer { display: block !important; }
+  footer { row-gap: 14px; }
+  footer > div:not(.mobile-footer-contact), footer.content-footer > div { row-gap: 0; column-gap: 16px; }
+  footer .mobile-footer-contact { font-size: 15px; line-height: 1.45; }
+  footer .mobile-footer-contact > span { align-self: center; padding-block: 6px; }
+  footer .mobile-footer-contact svg { width: 20px; height: 20px; flex: none; }
+  footer > div:not(.mobile-footer-contact) > a[href*="instagram.com"] { display: none; }
+  .news-footer > .mobile-footer-contact { width: var(--news-page); margin: 12px auto 0; }
+  .site-shell .footer-contact .mobile-footer-contact { order: 1; }
+  .site-shell .footer-contact, .news-footer .news-footer-inner { gap: 8px; }
+
+  #kredit.finance { grid-template-columns: minmax(0, 1fr); }
+  #kredit > .calculator { order: 0; min-width: 0; }
+  #kredit .finance-intro { display: grid; gap: 16px; }
+  #kredit .finance-intro > * { margin: 0; min-width: 0; }
+  #kredit .calc-title { flex-wrap: wrap; gap: 6px 12px; }
+  #kredit .calc-title small, #kredit :is(.calc-note, .calc-top-link) { color: #425256; }
+  #kredit label { color: #374548; }
+  #kredit .finance-intro a, #kredit .calc-top-link, .catalog-links a.button.ghost,
+  .prose a:not(.button), .accessory-promo-copy .text-link,
+  .category-model-copy a, .news-index-guide-copy a, .market-note a { color: #006575; }
+  :root { --news-cyan-dark: #006575; }
+  #kredit .calc-title small { background: transparent; }
+  .finance :is(.range-line strong, .calc-result, .finance-total) { color: #142528; }
+  body :is(h1, h2, h3, .home-mobile-title, .category-hero-title) { line-height: 1.12 !important; }
+  body :is(.home-news-copy h3, .news-card-copy h2, .article-head h1, .eicma-news h1) { font-size: 28px; line-height: 1.15 !important; }
+  .news-word { white-space: nowrap; }
+  .news-index-hero h1 { font-size: clamp(36px, 11vw, 59px); }
+  html:lang(ru) .content-hero h1 { font-size: clamp(34px, 10vw, 52px); overflow-wrap: anywhere; }
+  html:lang(ru) .model-overview-head h2 { font-size: clamp(30px, 8.4vw, 46px); overflow-wrap: anywhere; }
+  .model-overview-head > * { min-width: 0; }
+
+  /* Preserve the native range's value, keyboard, drag and focus behavior. */
+  body input[type="range"] {
+    appearance: none; -webkit-appearance: none;
+    width: 100%; min-width: 44px; height: 44px; min-height: 44px;
+    margin-inline: 0; padding: 0; background: transparent; cursor: pointer;
+  }
+  body input[type="range"]::-webkit-slider-runnable-track { height: 5px; border-radius: 5px; background: #768689; }
+  body input[type="range"]::-moz-range-track { height: 5px; border-radius: 5px; background: #768689; }
+  body input[type="range"]::-webkit-slider-thumb {
+    appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11.5px;
+    border: 2px solid white; border-radius: 50%; background: #006575; box-shadow: 0 0 0 1px #006575;
+  }
+  body input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box; width: 28px; height: 28px;
+    border: 2px solid white; border-radius: 50%; background: #006575; box-shadow: 0 0 0 1px #006575;
+  }
+  body input[type="range"]:focus-visible { outline: 2px solid #006575; outline-offset: 2px; }
+
+  /* Primary controls and content, including inline links in editorial copy. */
+  body :is(a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"]) {
+    min-inline-size: 44px; min-block-size: 44px;
+  }
+  body :is(.brand, .text-link, .service-card > a, .breadcrumb a, .breadcrumbs a,
+    .category-model-copy > a, .prose a, .table-wrap th a, .cfsc-source, .market-note a,
+    .story a, .news-index-guide a, .news-footer a, .model-tech p a,
+    .panel-model-tools a, .simple-stage-heading > a, .section-head > a) {
+    display: inline-flex; align-items: center;
+  }
+  body summary { align-content: center; }
+  body select:not([multiple]):not([size]) {
+    appearance: none; -webkit-appearance: none; height: 44px; min-height: 44px;
+    padding-inline-end: 32px; font-size: 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' stroke='%23425256' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  body :is(.button, .catalog-note, .model-info p, .finance-points, .model-price strong,
+    .category-model-copy p, .table-wrap td, .showroom-grid strong, .card-link,
+    .service-card > a, footer p, footer a, .model-choice .model-title strong,
+    .accessory-copy strong, .fitment-note, .configurator-seo > p, .cflite-variant p) { font-size: 15px; }
+  body :is(.topline, .unified-topline, .eyebrow, .badge, small, figcaption, .news-label,
+    .mode-switch button, .calculator label, .calc-top-link, .calc-result > span, .calc-result p,
+    .model-calc-label, .model-range-scale, .model-calc-result > span, .model-calc-result p,
+    .campaign-menu-price, .campaign-saving, .global-spec-tabs button, .model-finance-tabs button,
+    .model-price del, .category-campaign-price del, .product-price del,
+    .model-500sr-finance p, .model-500sr-note, .model-500sr-source, .model-500sr-finance-result small,
+    .c6-source, .ez4-model-source, .category-copy > span, .share-links button, .news-list-head > span,
+    .news-footer-inner, .cfsc-help, .cfsc-weight-field > span, .cfsc-source, .cfsc-detail summary) { font-size: 13px; }
+  .site-header .language-switcher > *, #modeller.model-section .filter-row button,
+  .site-shell :is(.configurator-language, .simple-package-heading > b, .model-choice .choice-arrow,
+    .journey-steps *, .section-label > strong, .configurator-seo summary),
+  .home-mobile-taskbar :is(a, strong) { font-size: 13px; }
+  .site-shell .model-choice .model-title :is(small, strong), .home-mobile-campaign strong {
+    white-space: normal; text-overflow: clip; overflow: visible;
+  }
+  .site-shell .accessory-main .accessory-copy :is(em, small, strong) {
+    display: block; overflow: visible; white-space: normal; overflow-wrap: anywhere; -webkit-line-clamp: unset;
+  }
+  .article-body a, .story-copy a, .market-note a, .news-main strong > a { display: inline-flex; align-items: center; }
+  .table-wrap td a { display: inline-flex; align-items: center; }
+  body .site-header .language-switcher > :is(a, span) { min-width: 44px; min-height: 44px; font-size: 13px; }
+  .model-page .model-subnav a, .model-page .model-tech strong, .model-page .model-calc-label > *,
+  .model-page .model-slider-note, .model-page :is(.model-500sr-banner-copy, .zeeho-ez4-banner-copy) > span,
+  body .is-campaign :is(del, .sr-offer-terms), body .cfsc-widget button span,
+  body .site-shell .bike-total-toggle > b, body .configurator-seo details > summary { font-size: 13px; }
+  .model-page .global-spec-list > div > span, .model-page .model-calc-summary strong,
+  body .eicma-news .eyebrow { font-size: 13px; }
+  .site-shell .model-choice { height: auto; }
+  .site-shell .accessory-item { grid-template-columns: minmax(0, 1fr) 44px; }
+  .site-shell .add-button { width: 44px; height: 44px; }
+  .site-shell .bike-total-toggle input { min-inline-size: 44px; min-block-size: 44px; }
+  .site-shell .bike-total-toggle { min-height: 44px; grid-template-columns: 44px minmax(0, 1fr) auto; cursor: pointer; }
+  .site-shell .nav-actions { gap: 4px; }
+  .model-mobile-cta { height: auto; min-height: 58px; }
+  .model-mobile-cta a { min-height: 44px; }
+  .table-wrap { max-width: 100%; }
+  .section-head, .finance-intro, .news-card-copy, .headline-grid > * { min-width: 0; }
+
+  /* Only the mobile off-road background waits for its category grid. */
+  .category-grid:not(:has(.motorcycles[style])) .category-panel.offroad { background-image: none; }
+
+  /* The real chat launcher occupies a separate row above the active bottom bar.
+     Its in-flow host reserves the same space at the end of the document. */
+  #sz-chat[data-mobile-dock] { display: block; height: calc(48px + var(--chat-bottom, 0px)); }
+  html:has(#sz-chat[data-mobile-dock]) { scroll-padding-bottom: calc(56px + var(--chat-bottom, 0px)); }
+  body:has(#sz-chat[data-mobile-dock]) :is(.quick-whatsapp, .whatsapp),
+  body:has(.site-header .main-nav.is-open) :is(#sz-chat, .home-mobile-taskbar, .model-mobile-cta, .whatsapp) { display: none; }
+}

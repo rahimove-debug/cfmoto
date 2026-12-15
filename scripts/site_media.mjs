@@ -68,9 +68,19 @@ export function mediaAt(root) {
   };
 }
 
+export function mobileModelImage(source, width) {
+  // The C5 gallery and its hero contain the same side view at the same scale.
+  const original = source === '/gallery/cforce-c5-1.webp' ? '/models/cforce-c5.webp' : source;
+  if (!['/models/450mt.webp', '/gallery/450mt-1.webp', '/models/cforce-c5.webp'].includes(original)) return;
+  const small = original.replace('.webp', '-mobile-900.webp');
+  return { srcSet: small + ' 900w, ' + source + ' ' + width + 'w', sizes: '(max-width: 767px) 100vw, ' + width + 'px' };
+}
+
 function imageElement(jsx, props, key) {
   const source = props.src?.split(/[?#]/)[0];
   const size = source && sizes[source];
+  const responsive = size && !props.srcSet && mobileModelImage(source, size[0]);
+  if (responsive) props = { ...props, ...responsive };
   if (!size || (props.width && props.height)) return jsx('img', props, key);
   return jsx('img', { ...props, width: props.width || size[0], height: props.height || size[1] }, key);
 }
@@ -80,13 +90,13 @@ export function writeClientMedia(root) {
   const readSize = mediaAt(root);
   for (const folder of ['gallery', 'models']) {
     for (const name of fs.readdirSync(path.join(root, folder), { recursive: true }).sort()) {
-      if (!/\.(?:webp|png|jpe?g)$/i.test(name)) continue;
+      if (!/\.(?:webp|png|jpe?g)$/i.test(name) || name.endsWith('-mobile-900.webp')) continue;
       const url = `/${folder}/${name}`;
       if (publishedImageUrls(url) === url) sizes[url] = readSize(url);
     }
   }
   for (const url of ['/assets/cfmoto-logo-transparent-v1.svg', '/cfmoto-logo-black.png']) sizes[url] = readSize(url);
-  const script = `const sizes = ${JSON.stringify(sizes)};\nexport ${imageElement.toString()}\n`;
+  const script = `const sizes = ${JSON.stringify(sizes)};\n${mobileModelImage.toString()}\nexport ${imageElement.toString()}\n`;
   fs.writeFileSync(path.join(root, 'assets', 'site-image-dimensions.js'), script);
 }
 

@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { componentModule, modelPageMarkup, updateRscElements } from './sales_render.mjs';
-import { mediaAt, publishedImageUrls } from './site_media.mjs';
+import { mediaAt, mobileModelImage, publishedImageUrls } from './site_media.mjs';
+import { contactProps, mobileCopy } from './mobile_layout.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const assets = path.join(dist, 'assets');
@@ -37,6 +38,7 @@ function updateRelatedCard(props, model, locale) {
 const audit = process.argv.includes('--audit');
 let checked = 0;
 for (const [locale, files] of Object.entries(manifest.locales)) {
+  const mobile = mobileCopy(locale);
   const models = new Map(componentModule(path.join(assets, files.menu)).n.map(model => [model.slug, model]));
   const folder = path.join(dist, locale === 'ru' ? 'ru/model' : 'model');
   for (const slug of fs.readdirSync(folder)) {
@@ -47,6 +49,10 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
     assert(markup, `${locale}/${slug}: missing model HTML`);
     if (!audit) {
       html = publishedImageUrls(html);
+      html = html.replace(/<link\b(?=[^>]*as="image")(?=[^>]*href="(\/models\/[^"]+\.webp)")[^>]*>/g, (tag, src) => {
+        const responsive = mobileModelImage(src, readSize(src)[0]);
+        return responsive ? tag.replace('<link ', '<link imagesrcset="' + responsive.srcSet + '" imagesizes="' + responsive.sizes + '" ') : tag;
+      });
       // The product metadata audit owns the visible schema, including stable
       // offer dates and URLs. Use the same schema in the initial React tree.
       const schema = publishedImageUrls(markup).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1];
@@ -62,6 +68,7 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
           if (size) {
             props.width ??= size[0];
             props.height ??= size[1];
+            if (!props.srcSet) Object.assign(props, mobileModelImage(props.src, size[0]));
           }
         }
         if (/^\/(?:ru\/)?model\/[\w-]+$/.test(props.href || '')) props.href += '/';
@@ -76,13 +83,15 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
         }
         if (tag === 'nav' && props.className === 'main-nav detail-nav') {
           const href = locale === 'ru' ? '/ru/kalkulyator-podveski/' : '/asqi-kalkulyatoru/';
-          const label = locale === 'ru' ? 'Подвеска' : 'Asqı';
           const credit = props.children.findIndex(child => child?.[3]?.href?.includes('kredit'));
           assert(credit >= 0, `${locale}/${slug}: credit link missing from navigation`);
-          if (!props.children.some(child => child?.[3]?.href === href)) {
-            props.children.splice(credit + 1, 0, element('a', { href, children: label, 'data-suspension-entry': 'true' }));
-          }
+          const link = element('a', { href, 'data-suspension-entry': 'true', dangerouslySetInnerHTML: { __html: mobile.suspension } });
+          const existing = props.children.findIndex(child => child?.[3]?.href === href);
+          if (existing < 0) props.children.splice(credit + 1, 0, link);
+          else props.children[existing] = link;
+          props.children.push(element('div', contactProps('menu', mobile.menu)));
         }
+        if (tag === 'footer') props.children.splice(-1, 0, element('div', contactProps('footer', mobile.footer)));
         if (props.className === 'related-card') updateRelatedCard(props, models.get(key), locale);
         if (locale === 'ru' && /^800mt-(?:x|explore)$/.test(slug) && tag === 'strong' && props.children === 'Touring') {
           props.children = 'Туристический';

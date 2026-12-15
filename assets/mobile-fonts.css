@@ -1,0 +1,39 @@
+/* Mobile subsets of the existing Supreme LL and Geist families. */
+@media (max-width: 767px) {
+  @font-face {
+    font-family: "CFMOTO Mobile Cyrillic";
+    src: url("/assets/fonts/geist-ru-400-v1.woff2") format("woff2");
+    font-weight: 300 500;
+    font-display: swap;
+    unicode-range: U+0301, U+0401, U+0410-044F, U+0451, U+2116;
+  }
+  @font-face {
+    font-family: "CFMOTO Mobile Cyrillic";
+    src: url("/assets/fonts/geist-ru-700-v1.woff2") format("woff2");
+    font-weight: 600 900; font-display: swap;
+    unicode-range: U+0301, U+0401, U+0410-044F, U+0451, U+2116;
+  }
+  @font-face {
+    font-family: "Supreme Model Latin";
+    src: url("/assets/fonts/supreme-mobile-model-v1.woff2") format("woff2");
+    font-weight: 400 900; font-display: swap;
+    unicode-range: U+0020, U+002D, U+0030-0039, U+0041-005A, U+2074;
+  }
+  @font-face {
+    font-family: "Supreme LL";
+    src: url("/assets/fonts/supreme-mobile-light-v1.woff2") format("woff2");
+    font-weight: 300; font-display: swap;
+  }
+  @font-face {
+    font-family: "Supreme LL";
+    src: url("/assets/fonts/supreme-mobile-bold-v1.woff2") format("woff2");
+    font-weight: 700; font-display: swap;
+  }
+  html:lang(ru) { --cf-font-corporate: "CFMOTO Mobile Cyrillic", Arial, sans-serif; }
+  html:lang(ru) :is(body, button, input, select, textarea, .news-main, .product-title, .hero h1, .content-hero h1, .category-hero-content .category-hero-title, .site-shell, .intro-copy h1) {
+    font-family: var(--cf-font-corporate);
+  }
+  html:lang(ru) :is(.model-card h3, .product-title, .model-title strong, .mega-model-name) {
+    font-family: "CFMOTO Mobile Cyrillic", "Supreme Model Latin", Arial, sans-serif;
+  }
+}

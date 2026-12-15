@@ -3,11 +3,12 @@
 
 ROOT = File.expand_path("..", __dir__)
 DIST = File.join(ROOT, "dist")
-STYLESHEET = "/assets/cfmoto-typography-v3.css"
+STYLESHEET = "/assets/cfmoto-typography-v4.css"
 LEGACY_STYLESHEETS = %w[
   /assets/cfmoto-typography-v1.css
   /assets/cfmoto-typography-v2.css
   /assets/cfmoto-typography-v3.css
+  /assets/cfmoto-typography-v4.css
 ].freeze
 LINK = %(<link rel="stylesheet" href="#{STYLESHEET}"/>).freeze
 LATIN_FACES = %w[light regular medium bold bold-flat-italic black black-italic].freeze
@@ -21,7 +22,17 @@ def preload_font(filename, media = nil)
 end
 
 stylesheet_path = File.join(ROOT, STYLESHEET.delete_prefix("/"))
-abort "Missing corporate typography stylesheet" unless File.file?(stylesheet_path)
+base_css = File.read(File.join(ROOT, "assets", "cfmoto-typography-v3.css"))
+# Only consult the larger file on mobile for glyphs omitted from its subset.
+# Otherwise an unsupported symbol can make WebKit and Chrome download both.
+extra_glyphs = "U+A1-A8,U+AA,U+AC-AD,U+AF,U+B4-B6,U+B8-BA,U+BC-BF,U+C3-C4,U+C6,U+CA,U+CC-CE,U+D0-D3,U+D5,U+D9,U+DB,U+DD-DF,U+E3-E4,U+E6,U+EA,U+EC-EE,U+F0-F3,U+F5,U+F7,U+F9,U+FB,U+FD-FF,U+300,U+302-304,U+306,U+308,U+30A-30C,U+312-313,U+323,U+326-328,U+32E,U+331,U+335-338,U+20A1,U+20A6,U+20B2,U+20B5,U+20BA,U+20BF,U+2215"
+base_css = base_css.gsub(/@font-face\s*\{[^}]*\}/) do |face|
+  next face unless face.match?(%r{/supreme-ll-(?:light|bold)-latin-az-v1\.woff2})
+  rare = face.sub(/unicode-range:[^;]+;/, "unicode-range: #{extra_glyphs};")
+  "@media (min-width: 768px) {#{face}}\n@media (max-width: 767px) {#{rare}}"
+end
+css = base_css + "\n" + File.read(File.join(ROOT, "assets", "mobile-fonts.css"))
+File.write(stylesheet_path, css.gsub(%r{/\*(?!!).*?\*/}m, "").strip)
 
 missing_fonts = FONT_FILES.reject do |name|
   File.file?(File.join(ROOT, "assets", "fonts", name))
@@ -58,12 +69,12 @@ configurator_payloads = Dir.glob(File.join(configurator_root, "**", "*"))
   .select { |path| File.file?(path) && %w[.html .txt .js .json].include?(File.extname(path)) }
 configurator_payloads.each do |path|
   content = File.binread(path)
-  updated = content.gsub(%r{/assets/cfmoto-typography-v[12]\.css}, STYLESHEET)
+  updated = content.gsub(%r{/assets/cfmoto-typography-v[123]\.css}, STYLESHEET)
   File.binwrite(path, updated) unless updated == content
 end
 
 legacy_payloads = configurator_payloads.select do |path|
-  File.binread(path).match?(%r{/assets/cfmoto-typography-v[12]\.css})
+  File.binread(path).match?(%r{/assets/cfmoto-typography-v[123]\.css})
 end
 abort "Legacy configurator typography references remain: #{legacy_payloads.join(', ')}" unless legacy_payloads.empty?
 

@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { componentModule, homeModule, readModelFinanceVariants, render } from './sales_render.mjs';
 import { campaignFinance, campaignHome } from './november_sr_campaign.mjs';
 import { patchClientImages, publishedImageUrls, writeClientMedia } from './site_media.mjs';
+import { contactProps, mobileCopy, newsWords } from './mobile_layout.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -244,6 +245,28 @@ for (const [language, copy] of Object.entries(locales)) {
   // standalone model page, so it is not passed through the React adapter.
   const pageFile = path.join(assets, copy.page);
   let page = read(pageFile);
+  const mobile = mobileCopy(language);
+  const contact = (place, content) => '(0,c.jsx)(`div`,' + JSON.stringify(contactProps(place, content)) + ')';
+  const navItem = 'l.map(([e,n])=>(0,c.jsx)(`a`,{href:n,onClick:()=>t(!1),children:e},e))';
+  const suspensionLink = language === 'ru' ? '/ru/kalkulyator-podveski/' : '/asqi-kalkulyatoru/';
+  page = replace(page, navItem, navItem.replace('children:e', '...(n===' + JSON.stringify(suspensionLink) +
+    '?{dangerouslySetInnerHTML:{__html:' + JSON.stringify(mobile.suspension) + '}}:{children:e})'), language + ' mobile navigation label');
+  const endOfNav = '})]}),(0,c.jsxs)(`button`,{className:`menu-button`';
+  // The language controller reuses this node. Rendering it here keeps a slow
+  // hydration from racing a later insertion between the nav and its button.
+  const alternateLang = language === 'ru' ? 'az' : 'ru';
+  const alternate = '(0,c.jsx)("a",' + JSON.stringify({ href: language === 'ru' ? '/' : '/ru/', lang: alternateLang,
+    hrefLang: alternateLang, children: alternateLang.toUpperCase() }) + ')';
+  const current = '(0,c.jsx)("span",' + JSON.stringify({ 'aria-current': 'page', children: language.toUpperCase() }) + ')';
+  const localeLinks = language === 'ru' ? [alternate, current] : [current, alternate];
+  const switcher = '(0,c.jsxs)("nav",{className:"language-switcher","aria-label":' +
+    JSON.stringify(language === 'ru' ? 'Выбор языка' : 'Dil seçimi') + ',children:[' + localeLinks.join(',') + ']})';
+  page = replace(page, endOfNav, '}),' + contact('menu', mobile.menu) + ']}),' + switcher +
+    ',(0,c.jsxs)(`button`,{className:`menu-button`', language + ' menu contacts and language control');
+  const copyright = '(0,c.jsx)(`small`,{children:`©';
+  page = replace(page, copyright, contact('footer', mobile.footer) + ',' + copyright, language + ' footer contacts');
+  page = page.replace(/(className:`home-news-copy`[^]*?\(`h3`,\{children:\(0,c\.jsx\)\(`a`,\{href:`[^`]+`,)children:`([^`]+)`/, (_, start, title) =>
+    start + 'dangerouslySetInnerHTML:{__html:' + JSON.stringify(newsWords(title)) + '}');
   page = replace(page, 'className:e?`main-nav is-open`:`main-nav`,', 'className:e?`main-nav is-open`:`main-nav`,id:`site-primary-navigation`,', language + ' homepage navigation ID');
   page = replace(page, 'className:`menu-button`,onClick:', 'className:`menu-button`,"aria-controls":`site-primary-navigation`,onClick:', language + ' homepage menu control');
   page = replace(page, '(0,c.jsx)(`h3`,{children:`45 AZN`})', '(0,c.jsx)(`strong`,{className:`service-price`,children:`45 AZN`})', language + ' service price semantics');
@@ -274,7 +297,8 @@ for (const [language, copy] of Object.entries(locales)) {
       return ()=>observer.disconnect();
     },[]);
     return(0,c.jsxs)(\`main\`,`, `${language} lazy category image hook`);
-  page = replace(page, 'className:`category-panel motorcycles`,children:', 'className:`category-panel motorcycles`,ref:categoryImageRef,style:categoryImageVisible?{"--category-image":"url(/official-800mtx-hero-optimized-v1.webp)"}:void 0,children:', `${language} lazy category image`);
+  page = replace(page, 'className:`category-grid`,children:', 'className:`category-grid`,ref:categoryImageRef,children:', language + ' observe both category panels');
+  page = replace(page, 'className:`category-panel motorcycles`,children:', 'className:`category-panel motorcycles`,style:categoryImageVisible?{"--category-image":"url(/official-800mtx-hero-optimized-v1.webp)"}:void 0,children:', `${language} lazy category image`);
   const selection = `C=(0,s.useMemo)(()=>p===\`${copy.all}\`?a:a.filter(e=>e.type===p),[p])`;
   const selectionNew = `C=(0,s.useMemo)(()=>{const featured=${JSON.stringify(featured)},motorcyclePriority=${JSON.stringify(motorcyclePriority)},ordered=[...featured.map(slug=>a.find(model=>model.slug===slug)),...a.filter(model=>!featured.includes(model.slug))].filter(Boolean),isScooter=model=>model.segment===\`${copy.scooterSegment}\`;if(p===\`${copy.all}\`)return ordered.slice(0,8);if(p===\`${copy.scooter}\`)return ordered.filter(isScooter);if(p===\`${copy.motorcycle}\`){const motorcycles=ordered.filter(model=>model.type===\`${copy.motorcycle}\`&&!isScooter(model));return[...motorcyclePriority.map(slug=>motorcycles.find(model=>model.slug===slug)),...motorcycles.filter(model=>!motorcyclePriority.includes(model.slug))].filter(Boolean)}return ordered.filter(model=>model.type===p)},[p])`;
   page = replace(page, selection, selectionNew, `${language} catalog selection`);
@@ -417,11 +441,17 @@ for (const name of moduleFiles) write(path.join(assets, names[name]), rewriteRef
 // Preserve those originals; all new HTML uses the fingerprinted graph above.
 for (const [name, content] of Object.entries(originalModules)) write(path.join(assets, name), content);
 const homepageFiles = new Set(Object.values(locales).map(copy => path.join(dist, copy.home)));
+const accessibility = read(path.join(assets, 'audit-accessibility-v1.css'))
+  .replace('@media (max-width: 580px)', '@media (max-width: 767px)')
+  .replaceAll('font-size: 12px;', 'font-size: 13px;');
+const mobileCss = accessibility + '\n' + read(path.join(assets, 'mobile-usability.css'));
+write(path.join(assets, 'audit-accessibility-v2.css'), mobileCss.replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/\s+/g, ' ').replace(/\s*([{},;])\s*/g, '$1').replace(/:\s+/g, ':').replaceAll(';}', '}').trim());
 for (const file of walk(dist).filter(file => /\.(html|txt)$/.test(file))) {
   let content = rewriteReferences(read(file));
   if (file.endsWith('.html')) {
     const mobileStylesheet = homepageFiles.has(file) ? '<link rel="stylesheet" href="/assets/mobile-home-sales-v1.css"/>' : '';
-    content = content.replace('</head>', `<link rel="stylesheet" href="/assets/sales-improvements-v1.css"/>${mobileStylesheet}<link rel="stylesheet" href="/assets/audit-accessibility-v1.css"/></head>`);
+    content = content.replace('</head>', `<link rel="stylesheet" href="/assets/sales-improvements-v1.css"/>${mobileStylesheet}<link rel="stylesheet" href="/assets/audit-accessibility-v2.css"/></head>`);
   }
   write(file, content);
 }

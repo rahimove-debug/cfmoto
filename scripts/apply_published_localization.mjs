@@ -9,6 +9,7 @@ import {
 } from './configurator_ru_copy.mjs';
 import { publishedImageUrls } from './site_media.mjs';
 import { russianProductDescription, russianProductName } from './catalog_ru_copy.mjs';
+import { contactProps, mobileCopy } from './mobile_layout.mjs';
 
 const root = path.resolve(process.argv[2]);
 const origin = 'https://cfmoto.az';
@@ -63,7 +64,10 @@ function addConfiguratorLanguage(source, ru) {
   const control = `(0,o.jsx)("a",{className:"configurator-language",href:${JSON.stringify(alternate)}+(typeof window==='undefined'?'':window.location.search),lang:"${lang}",hrefLang:"${lang}",children:"${lang.toUpperCase()}"}),`;
   const anchor = 'className:"nav-actions",children:[';
   assert(source.includes(anchor), 'Missing configurator language control anchor');
-  return source.replace(anchor, anchor + control);
+  const footer = 'className:"footer-contact",children:[';
+  assert(source.includes(footer), 'Missing configurator footer contacts');
+  const extras = contactProps('footer', mobileCopy(ru ? 'ru' : 'az').footerExtras);
+  return source.replace(anchor, anchor + control).replace(footer, footer + '(0,o.jsx)("div",' + JSON.stringify(extras) + '),');
 }
 
 const azShell = configureTitle(read(pageFile(configuratorPath))).replace(/,\[\\"\$\\",\\"link\\",\\"cfmoto-hreflang-(?:az|ru|x-default)\\",\{[^}]+\}\]/g, '');
