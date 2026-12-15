@@ -57,10 +57,10 @@
     }
   };
 
-  modeButtons.forEach(button=>button.addEventListener("click",()=>{
-    mode=button.dataset.financeMode;
+  const selectMode=nextMode=>{
+    mode=nextMode;
     modeButtons.forEach(item=>{
-      const active=item===button;
+      const active=item.dataset.financeMode===mode;
       item.classList.toggle("is-active",active);
       item.setAttribute("aria-pressed",String(active));
     });
@@ -74,8 +74,16 @@
     toggle(bankNote,!bank);
     toggle(internalEligibility,bank);
     toggle(bankEligibility,!bank);
+  };
+  modeButtons.forEach(button=>button.addEventListener("click",()=>{
+    selectMode(button.dataset.financeMode);
     update();
   }));
+  document.querySelector("[data-model-bank-quote]")?.addEventListener("click",()=>{
+    selectMode("bank");
+    bankTerm.value=bankTerm.max;
+    update();
+  });
 
   termButtons.forEach(button=>button.addEventListener("click",()=>{
     term=Number(button.dataset.term);

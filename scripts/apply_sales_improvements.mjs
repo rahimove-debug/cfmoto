@@ -9,6 +9,7 @@ import { componentModule, homeModule, readModelFinanceVariants, render } from '.
 import { campaignFinance, campaignHome } from './november_sr_campaign.mjs';
 import { patchClientImages, publishedImageUrls, writeClientMedia } from './site_media.mjs';
 import { contactProps, mobileCopy, newsWords } from './mobile_layout.mjs';
+import { addMobileModelHero, addStandaloneMobileModelHero } from './model_mobile.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -237,6 +238,21 @@ for (const [language, copy] of Object.entries(locales)) {
   const remainder = language === 'ru' ? 'Остаток долга' : 'Qalıq borc';
   finance = replace(finance, ':`' + interestDebt + '`', ':srPrice?`' + remainder + '`:`' + interestDebt + '`', language + ' interest-free debt label');
   finance = addFinanceVariantSelector(finance, language);
+  const financeBody = 'return(0,i.jsxs)(`div`,{className:`model-calculator`';
+  finance = replace(finance, financeBody, `
+  (0,r.useEffect)(()=>{
+    const link=document.querySelector('[data-model-bank-quote]');
+    if(!link)return;
+    const showQuote=()=>{
+      l('bank');
+      d(Number(link.dataset.bankMonths));
+      p(Number(link.dataset.bankDown));
+      setVariantIndex(0);
+    };
+    link.addEventListener('click',showQuote);
+    return ()=>link.removeEventListener('click',showQuote);
+  },[]);
+  ${financeBody}`, `${language} mobile bank quote`);
   write(financeFile, finance);
 
   // Keep all 50 models in the catalogue and mega-menu. The C6 preorder has no
@@ -384,6 +400,7 @@ for (const [language, copy] of Object.entries(locales)) {
     const markup = render(component(props));
     html = html.replace(fragment, markup);
     html = modelHeader(html, language, slug);
+    html = addMobileModelHero(html, language, slug, financeFile, props);
     write(file, html);
     modelCount++;
   }
@@ -416,6 +433,14 @@ for (const [language, copy] of Object.entries(locales)) {
   write(file, html);
 }
 const standaloneFinance = path.join(assets, '500sr-finance-v1.js');
+for (const [language, copy] of Object.entries(locales)) {
+  for (const slug of ['500sr', 'zeeho-ez4']) {
+    const file = path.join(dist, language === 'az' ? 'model' : 'ru/model', slug, 'index.html');
+    const model = catalogue.find(item => item.slug === slug);
+    const props = { model: model.name, price: model.price, type: model.type, whatsapp: 'https://wa.me/994512332484' };
+    write(file, addStandaloneMobileModelHero(read(file), language, slug, path.join(assets, copy.finance), props));
+  }
+}
 let standalone = read(standaloneFinance);
 assert(standalone.includes('const rateForMonths=months=>months<=6?.08:months<=12?.15:.23;'), '500SR bank rate resolver');
 assert(standalone.includes('const debt=balance*(1+rateForMonths(months));'), '500SR bank balance interest');
@@ -445,13 +470,16 @@ const accessibility = read(path.join(assets, 'audit-accessibility-v1.css'))
   .replace('@media (max-width: 580px)', '@media (max-width: 767px)')
   .replaceAll('font-size: 12px;', 'font-size: 13px;');
 const mobileCss = accessibility + '\n' + read(path.join(assets, 'mobile-usability.css'));
-write(path.join(assets, 'audit-accessibility-v2.css'), mobileCss.replace(/\/\*[\s\S]*?\*\//g, '')
-  .replace(/\s+/g, ' ').replace(/\s*([{},;])\s*/g, '$1').replace(/:\s+/g, ':').replaceAll(';}', '}').trim());
+const compactCSS = css => css.replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/\s+/g, ' ').replace(/\s*([{},;])\s*/g, '$1').replace(/:\s+/g, ':').replaceAll(';}', '}').trim();
+write(path.join(assets, 'audit-accessibility-v2.css'), compactCSS(mobileCss));
+write(path.join(assets, 'mobile-model-hero-v1.css'), compactCSS(mobileCss + '\n' + read(path.join(assets, 'mobile-model-hero.css'))));
 for (const file of walk(dist).filter(file => /\.(html|txt)$/.test(file))) {
   let content = rewriteReferences(read(file));
   if (file.endsWith('.html')) {
     const mobileStylesheet = homepageFiles.has(file) ? '<link rel="stylesheet" href="/assets/mobile-home-sales-v1.css"/>' : '';
-    content = content.replace('</head>', `<link rel="stylesheet" href="/assets/sales-improvements-v1.css"/>${mobileStylesheet}<link rel="stylesheet" href="/assets/audit-accessibility-v2.css"/></head>`);
+    const accessibilityFile = /\/model\/[^/]+\/index\.html$/.test(file) ? 'mobile-model-hero-v1.css' : 'audit-accessibility-v2.css';
+    content = content.replace('</head>', `<link rel="stylesheet" href="/assets/sales-improvements-v1.css"/>${mobileStylesheet}<link rel="stylesheet" href="/assets/${accessibilityFile}"/></head>`);
   }
   write(file, content);
 }

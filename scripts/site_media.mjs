@@ -71,7 +71,14 @@ export function mediaAt(root) {
 export function mobileModelImage(source, width) {
   // The C5 gallery and its hero contain the same side view at the same scale.
   const original = source === '/gallery/cforce-c5-1.webp' ? '/models/cforce-c5.webp' : source;
-  if (!['/models/450mt.webp', '/gallery/450mt-1.webp', '/models/cforce-c5.webp'].includes(original)) return;
+  const mobileVariants = [
+    '/models/450mt.webp',
+    '/gallery/450mt-1.webp',
+    '/models/cforce-c5.webp',
+    '/models/700mt-nebula-white-official-v1.webp',
+    '/models/cflite-230-dual-zephyr-blue-official-v1.webp',
+  ];
+  if (!mobileVariants.includes(original)) return;
   const small = original.replace('.webp', '-mobile-900.webp');
   return { srcSet: small + ' 900w, ' + source + ' ' + width + 'w', sizes: '(max-width: 767px) 100vw, ' + width + 'px' };
 }

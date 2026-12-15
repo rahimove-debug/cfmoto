@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { componentModule, modelPageMarkup, updateRscElements } from './sales_render.mjs';
 import { mediaAt, mobileModelImage, publishedImageUrls } from './site_media.mjs';
 import { contactProps, mobileCopy } from './mobile_layout.mjs';
+import { deferredFeaturePhoto } from './model_mobile.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const assets = path.join(dist, 'assets');
@@ -57,7 +58,14 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
       // offer dates and URLs. Use the same schema in the initial React tree.
       const schema = publishedImageUrls(markup).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1];
       assert(schema, `${locale}/${slug}: missing Product JSON-LD`);
+      const featurePhotos = new WeakSet();
       html = updateRscElements(html, ([, tag, key, props]) => {
+        if (tag === 'div' && props.className === 'model-feature-image') {
+          const children = props.children?.[0] === '$' ? [props.children] : props.children || [];
+          for (const child of children) {
+            if (child?.[1] === 'img' && child[3].loading === 'lazy') featurePhotos.add(child[3]);
+          }
+        }
         if (tag === 'script' && props.type === 'application/ld+json' && props.dangerouslySetInnerHTML?.__html.includes('"@type":"Product"')) {
           props.dangerouslySetInnerHTML.__html = schema;
         }
@@ -69,6 +77,7 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
             props.width ??= size[0];
             props.height ??= size[1];
             if (!props.srcSet) Object.assign(props, mobileModelImage(props.src, size[0]));
+            if (featurePhotos.has(props)) Object.assign(props, deferredFeaturePhoto(props, size[0]));
           }
         }
         if (/^\/(?:ru\/)?model\/[\w-]+$/.test(props.href || '')) props.href += '/';

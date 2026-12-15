@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { mobileNewsHeadings, staticMobileContacts } from './mobile_layout.mjs';
+import { bundleModelStyles, deferStaticFeaturePhotos } from './model_mobile.mjs';
 
 const dist = path.resolve(process.argv[2]);
 const titles = {
@@ -32,6 +33,11 @@ for (const name of fs.readdirSync(dist, { recursive: true }).filter(file => file
   }
   const links = '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/><link rel="manifest" href="/site.webmanifest"/>';
   html = html.replace('</head>', links + '</head>');
+  if (/^(?:ru\/)?model\/[^/]+\/index\.html$/.test(name)) {
+    html = bundleModelStyles(html, path.join(dist, 'assets'));
+    if (!html.includes('__VINEXT_RSC_CHUNKS__')) html = deferStaticFeaturePhotos(html, dist);
+    html = html.replace('</head>', '<script src="/assets/model-feature-images-v1.js" defer></script></head>');
+  }
   // A desktop preload must not download alongside its mobile replacement.
   html = html.replace(/<link\b(?=[^>]*rel="preload")(?=[^>]*as="font")(?=[^>]*href="\/assets\/fonts\/(arimo-cyrillic-v1|supreme-ll-light-latin-az-v1)\.woff2")[^>]*>/g,
     (tag, face) => {
