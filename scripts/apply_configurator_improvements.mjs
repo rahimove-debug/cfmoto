@@ -87,6 +87,8 @@ const componentStart = output.indexOf("function ep({");
 assert(routeStart > 0 && componentStart > routeStart,"Configurator route boundary missing");
 output = output.slice(0,routeStart) + "function eu(){return(0,o.jsx)(cfRoute,{})}" + output.slice(componentStart);
 output = once(output,"function ep({requestedModelId:e,requestedAccessories:r,requestedBike:t,lockedMode:i})", "function ep({requestedModelId:e,requestedAccessories:r,requestedBike:t,lockedMode:i,requestedSelections:cfInitialSelections={},requestedBikes:cfInitialBikes={}})");
+output = once(output, '(0,o.jsx)(a.default,{src:N.image,alt:`${N.name} ${$.alt}`,width:1140,height:760,priority:i})',
+  '(0,o.jsx)(cfModelPhoto,{src:N.image,alt:`${N.name} ${$.alt}`,priority:i})');
 output = once(output,"[k,E]=(0,s.useState)(null===r?{}:{[h.id]:g})","[k,E]=(0,s.useState)({...cfInitialSelections,[h.id]:g})");
 output = once(output,'[R,V]=(0,s.useState)("Hamısı"),F=', '[R,V]=(0,s.useState)("Hamısı"),[cfLoading,cfSetLoading]=(0,s.useState)(""),[cfLoadError,cfSetLoadError]=(0,s.useState)(null),[cfShared,cfSetShared]=(0,s.useState)(null),cfSequence=(0,s.useRef)(0),cfShareSequence=(0,s.useRef)(0),cfBikes=(0,s.useRef)(cfInitialBikes),F=');
 output = once(output,'0===e.accessories.length&&(0,o.jsx)("span",{className:"inquiry-badge"','0===e.accessoryCount&&(0,o.jsx)("span",{className:"inquiry-badge"');

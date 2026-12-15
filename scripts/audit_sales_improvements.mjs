@@ -205,7 +205,8 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
       for (const example of cases) {
         const calculator = componentModule(financeFile, {}, example.states).default(props);
         const byClass = name => descendants(calculator, node => hasClass(node, name))[0];
-        const buttons = descendants(calculator, node => node.tag === 'button' && 'aria-pressed' in node.props);
+        const variantControl = descendants(calculator, node => hasClass(node, 'model-finance-tabs') && node.props.role === 'group')[0];
+        const buttons = descendants(variantControl, node => node.tag === 'button');
         assert.deepEqual(buttons.map(text), [carbLabel, 'EFI + ABS']);
         assert.deepEqual(buttons.filter(node => node.props['aria-pressed']).map(text), [example.label]);
         assert(text(byClass('model-calc-head')).includes(`${example.cash} AZN`));

@@ -20,6 +20,12 @@
       a { min-height: 48px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ink); color: var(--ink); font-weight: 700; text-decoration: none; transition: transform .2s; }
       a:first-child { border-color: var(--blue); background: var(--blue); color: #fff; }
       a:hover { transform: translateY(-2px); }
+      @media (max-width: 767px) {
+        body { display: block; padding: 0; }
+        main { width: auto; margin: 20px 14px; padding: 24px 16px; }
+        .site-header > .brand, .site-header > .language-switcher a { padding: 0; border: 0; background: transparent; }
+        .site-header > .language-switcher { flex-wrap: nowrap; }
+      }
     </style>
   <link rel="stylesheet" href="/assets/confirmed-pricing-v2.css"/><link rel="stylesheet" href="/assets/cfmoto-typography-v2.css"/><!-- CFMOTO:UNIFIED-NAV:HEAD:START --><link rel="stylesheet" href="/assets/unified-navigation-v1.css"><script defer src="/assets/unified-navigation-v1.js"></script><script defer src="/assets/suspension-entry-v1.js"></script><!-- CFMOTO:UNIFIED-NAV:HEAD:END --></head>
   <body><!-- CFMOTO:UNIFIED-NAV:HEADER:START -->

@@ -34,6 +34,13 @@
     if (wiredHeaders.has(header)) return;
     ensureDetailMenuButton(header);
     moveLanguageSwitcher(header);
+    const alternate = header.querySelector('[data-keep-search]');
+    if (alternate) {
+      const retainSearch = () => { alternate.search = window.location.search; };
+      retainSearch();
+      alternate.addEventListener('focus', retainSearch);
+      alternate.addEventListener('click', retainSearch);
+    }
 
     const button = header.querySelector(".menu-button");
     const navigation = header.querySelector(".main-nav");

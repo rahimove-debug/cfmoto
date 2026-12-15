@@ -11,6 +11,7 @@ import { publishedImageUrls } from './site_media.mjs';
 import { russianProductDescription, russianProductName } from './catalog_ru_copy.mjs';
 import { contactProps, mobileCopy } from './mobile_layout.mjs';
 import { taskbarComponent } from './mobile_taskbar.mjs';
+import { configuratorHeader, siteHeaderBlock, siteLanguageSwitcher } from './mobile_header.mjs';
 
 const root = path.resolve(process.argv[2]);
 const origin = 'https://cfmoto.az';
@@ -38,9 +39,7 @@ function setAlternates(html, own, az, ru) {
   const canonical = /<link rel="canonical" href="[^"]+"\s*\/?>/g;
   assert.equal([...html.matchAll(canonical)].length, 1, `${own} must have exactly one canonical`);
   html = html.replace(canonical, `<link rel="canonical" href="${origin}${own}"/>${alternates(az, ru)}`);
-  const switcher = own === az
-    ? `<nav class="language-switcher" aria-label="Dil seçimi"><span aria-current="page">AZ</span><a href="${ru}" lang="ru" hreflang="ru">RU</a></nav>`
-    : `<nav class="language-switcher" aria-label="Выбор языка"><a href="${az}" lang="az" hreflang="az">AZ</a><span aria-current="page">RU</span></nav>`;
+  const switcher = siteLanguageSwitcher(own === az ? 'az' : 'ru', own === az ? ru : az);
   html = html.replace(/<nav class="language-switcher"[^>]*>.*?<\/nav>/s, switcher);
   return html.replace(/\\"rel\\":\\"canonical\\",\\"href\\":\\"[^"\\]+\\"\}\]/, canonicalNode => {
     const next = Object.entries({ az, ru, 'x-default': az }).map(([lang, route]) => JSON.stringify([
@@ -59,6 +58,23 @@ function configureTitle(html) {
   return html.replaceAll('CFMOTO Aksesuar Konfiquratoru: Moto, ATV və Buggy | CFMOTO Azerbaijan', configuratorTitle);
 }
 
+const configuratorHeaders = {
+  az: configuratorHeader(read('/kredit/index.html'), 'az', russianConfiguratorPath),
+  ru: configuratorHeader(russianSiteLinks(read('/ru/kredit/index.html')), 'ru', configuratorPath),
+};
+
+function mobileConfiguratorCurrency(source) {
+  const page = /(function ep\(\{[^\n]*?\}\)\{)let n,d/;
+  assert(page.test(source), 'Missing configurator pricing component');
+  return source.replaceAll('" ₼"', 'cfCurrency')
+    .replaceAll(' ₼`', '${cfCurrency}`')
+    .replaceAll('cfWhatsAppAccessoryLine(e,es)', 'cfWhatsAppAccessoryLine(e,es,cfCurrency)')
+    .replace(page, (_, start) => `${start}
+      const [cfCurrency,cfSetCurrency]=(0,s.useState)(()=>typeof window!=='undefined'&&matchMedia('(max-width: 767px)').matches?' AZN':' ₼');
+      (0,s.useEffect)(()=>{const mobile=matchMedia('(max-width: 767px)');const refresh=()=>cfSetCurrency(mobile.matches?' AZN':' ₼');mobile.addEventListener('change',refresh);return()=>mobile.removeEventListener('change',refresh)},[]);
+      let n,d`);
+}
+
 function addConfiguratorLanguage(source, ru) {
   const alternate = ru ? configuratorPath : russianConfiguratorPath;
   const lang = ru ? 'az' : 'ru';
@@ -71,9 +87,10 @@ function addConfiguratorLanguage(source, ru) {
   const extras = contactProps('footer', mobileCopy(locale).footerExtras);
   const page = /(function em\(\)\{return)(\(0,o\.jsx\)\(s\.Suspense,.*?\))\}(?=function eu\(\))/s;
   assert(page.test(source), 'Missing configurator page boundary');
-  return source.replace(anchor, anchor + control)
+  const navigation = '(0,o.jsx)("div",{className:"configurator-site-navigation",dangerouslySetInnerHTML:{__html:globalThis.cfmotoConfiguratorHeader||""}})';
+  return mobileConfiguratorCurrency(source).replace(anchor, anchor + control)
     .replace(footer, footer + '(0,o.jsx)("div",' + JSON.stringify(extras) + '),')
-    .replace(page, (_, start, configurator) => `${start}(0,o.jsxs)(o.Fragment,{children:[${configurator},${taskbarComponent(locale, 'o')}]})}`);
+    .replace(page, (_, start, configurator) => `${start}(0,o.jsxs)(o.Fragment,{children:[${navigation},${configurator},${taskbarComponent(locale, 'o')}]})}`);
 }
 
 const azShell = configureTitle(read(pageFile(configuratorPath))).replace(/,\[\\"\$\\",\\"link\\",\\"cfmoto-hreflang-(?:az|ru|x-default)\\",\{[^}]+\}\]/g, '');
@@ -113,7 +130,9 @@ function writeConfigurator(locale, bundle, shell) {
   const filename = `page-cfmoto-configurator-${locale}-${checksum(bundle)}.js`;
   write(`${assetsDir}/${filename}`, bundle);
   const own = locale === 'ru' ? russianConfiguratorPath : configuratorPath;
+  const header = configuratorHeaders[locale];
   const localized = setAlternates(shell, own, configuratorPath, russianConfiguratorPath)
+    .replace(siteHeaderBlock, () => `<div class="${header.className}">${header.dangerouslySetInnerHTML.__html}</div><script>globalThis.cfmotoConfiguratorHeader=document.currentScript.previousElementSibling.innerHTML;</script>`)
     .replaceAll(path.posix.basename(configBundle), filename)
     .replace('</head>', `<link rel="stylesheet" href="${languageCssUrl}"/></head>`);
   write(pageFile(own), localized);

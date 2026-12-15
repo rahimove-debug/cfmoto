@@ -63,10 +63,10 @@ function cfEvent(name, model, items = [], extra = {}) {
     unpriced_count:items.filter(item => item.priceAzn === null).length, ...extra};
   if (typeof window.gtag === "function") window.gtag("event", name, params);
 }
-function cfWhatsAppAccessoryLine(item, formatter) {
+function cfWhatsAppAccessoryLine(item, formatter, currency = ' ₼') {
   const rawCode = typeof item.partNumber === "string" ? item.partNumber.trim() : "";
   const code = rawCode ? ` · Məhsul kodu: ${rawCode}` : "";
-  const price = item.priceAzn === null ? "qiymət sorğu ilə" : `${formatter.format(item.priceAzn)} ₼`;
+  const price = item.priceAzn === null ? "qiymət sorğu ilə" : `${formatter.format(item.priceAzn)}${currency}`;
   return `• ${item.name}${code} — ${price}`;
 }
 function cfPackageEvent(name, model, ids, includeBike) {
@@ -91,6 +91,32 @@ async function cfCopyPackage(model, ids, includeBike) {
     return {url, message:"Paket keçidi kopyalandı."};
   } catch (_) { return {url, message:"Keçidi seçib kopyalaya bilərsiniz."}; }
 }
+function cfModelPhoto({ src, alt, priority }) {
+  const [visible, setVisible] = (0,s.useState)(() => typeof window === 'undefined' || !matchMedia('(max-width: 767px)').matches);
+  const placeholder = (0,s.useRef)(null);
+  (0,s.useEffect)(() => {
+    if (visible) return;
+    const media = matchMedia('(max-width: 767px)');
+    if (!media.matches || !('IntersectionObserver' in window)) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setVisible(true);
+    }, { rootMargin: '0px 0px -61px 0px' });
+    observer.observe(placeholder.current);
+    const showOnDesktop = event => { if (!event.matches) setVisible(true); };
+    media.addEventListener('change', showOnDesktop);
+    return () => {
+      observer.disconnect();
+      media.removeEventListener('change', showOnDesktop);
+    };
+  }, [visible]);
+  const dimensions = { width: 1140, height: 760, alt };
+  return visible ? (0,o.jsx)(a.default, { ...dimensions, src, priority }) :
+    (0,o.jsx)('img', { ...dimensions, ref: placeholder, src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' });
+}
+
 function cfRoute() {
   const params = (0,i.useSearchParams)();
   const query = params.toString();

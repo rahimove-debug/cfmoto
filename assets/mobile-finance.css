@@ -1,0 +1,59 @@
+.finance-mode-mobile, .finance-mobile-months { display: none; }
+
+@media (max-width: 767px) {
+  .finance-mode-wide { display: none; }
+  .finance-mode-mobile { display: inline; }
+  #kredit-kalkulyator[data-calculator-kind="internal"] > input#term { display: none; }
+  body :is(.calculator .mode-switch, .model-finance-tabs[role="tablist"], .model-500sr-finance-tabs) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border: 0;
+    border-radius: 22px;
+    background: #e5eaea;
+  }
+  body :is(.calculator .mode-switch, .model-finance-tabs[role="tablist"], .model-500sr-finance-tabs) > button {
+    min-height: 44px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 18px;
+    color: #142528;
+    background: transparent;
+    font-size: 13px;
+    line-height: 1.23;
+  }
+  body :is(.calculator .mode-switch, .model-finance-tabs[role="tablist"], .model-500sr-finance-tabs) > :is(.active, .is-active) {
+    color: #fff;
+    background: #0a1316;
+  }
+  body :is(.finance-mobile-months, .finance-month-buttons, .model-calculator .month-options) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
+    gap: 6px;
+  }
+  [data-bank-term-wrap].is-hidden + .finance-bank-choices { display: none; }
+  .calculator .finance-mobile-months { margin: 6px 0 12px; }
+  body :is(.finance-mobile-months, .finance-month-buttons, .model-calculator .month-options) > button {
+    min-height: 44px;
+    padding: 4px;
+    border: 1px solid #b2c1c3;
+    border-radius: 6px;
+    background: #fff;
+    color: #142528;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  body :is(.finance-mobile-months, .finance-month-buttons, .model-calculator .month-options) > :is(.active, .is-active) {
+    border-color: #006575;
+    color: #fff;
+    background: #006575;
+  }
+  body :is(.finance .calc-result, .model-calculator .model-calc-result, .model-500sr-finance-result) {
+    border-left: 3px solid #00a6ad;
+    background: #e2f7f4;
+    color: #142528;
+  }
+  body .model-500sr-finance-result :is(p, span, strong) { color: inherit; }
+}

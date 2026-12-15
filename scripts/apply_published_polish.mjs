@@ -6,6 +6,8 @@ import { decorateStaticModelTaskbar, deferStaticFeaturePhotos } from './model_mo
 import { applyMobileCatalog } from './catalog_mobile.mjs';
 import { applyMobileTaskbar } from './mobile_taskbar.mjs';
 import { finalizeCreditLanguage } from './home_credit.mjs';
+import { addStandaloneFinanceControls } from './finance_controls.mjs';
+import { renderStaticHeaderControls } from './mobile_header.mjs';
 
 const dist = path.resolve(process.argv[2]);
 const assets = path.join(dist, 'assets');
@@ -39,7 +41,10 @@ for (const name of fs.readdirSync(dist, { recursive: true }).filter(file => file
   html = html.replace('</head>', links + '</head>');
   if (/^(?:ru\/)?model\/[^/]+\/index\.html$/.test(name)) {
     html = bundleAddonStyles(html, assets, 'model', 'mobile-model-hero-v1.css');
-    if (!html.includes('__VINEXT_RSC_CHUNKS__')) html = decorateStaticModelTaskbar(deferStaticFeaturePhotos(html, dist));
+    if (!html.includes('__VINEXT_RSC_CHUNKS__')) {
+      html = decorateStaticModelTaskbar(deferStaticFeaturePhotos(html, dist));
+      html = addStandaloneFinanceControls(html, name.startsWith('ru/') ? 'ru' : 'az');
+    }
     html = html.replace('</head>', '<script src="/assets/model-feature-images-v1.js" defer></script></head>');
   }
   // A desktop preload must not download alongside its mobile replacement.
@@ -71,6 +76,7 @@ for (const name of fs.readdirSync(dist, { recursive: true }).filter(file => file
     html = bundleAddonStyles(html, assets, 'credit', 'mobile-credit.css');
     html = finalizeCreditLanguage(html, name.startsWith('ru/') ? 'ru' : 'az');
   }
+  html = renderStaticHeaderControls(html, name.startsWith('ru/') ? 'ru' : 'az');
   fs.writeFileSync(filename, applyMobileTaskbar(applyMobileCatalog(html, name, dist), name));
 }
 console.log('Published metadata limits, Apple touch icon and web manifest verified');

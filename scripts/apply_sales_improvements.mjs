@@ -13,6 +13,7 @@ import { addMobileModelHero, addStandaloneMobileModelHero } from './model_mobile
 import { taskbarComponent } from './mobile_taskbar.mjs';
 import { applyHomeRail } from './home_mobile.mjs';
 import { addMobileCreditCalculator, shareHomeCalculator } from './home_credit.mjs';
+import { addModelFinanceControls, prepareStandaloneFinance } from './finance_controls.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -251,6 +252,7 @@ for (const [language, copy] of Object.entries(locales)) {
     return ()=>link.removeEventListener('click',showQuote);
   },[]);
   ${financeBody}`, `${language} mobile bank quote`);
+  finance = addModelFinanceControls(finance, language);
   write(financeFile, finance);
 
   // Keep all 50 models in the catalogue and mega-menu. The C6 preorder has no
@@ -454,6 +456,17 @@ standalone = replace(standalone, 'totalDebt.textContent=format.format(debt);', `
     toggle(root.querySelector('[data-eligibility-bank]'),mode!=='bank');`, '500SR totals and eligibility');
 write(standaloneFinance, standalone);
 
+for (const name of ['500sr-finance-v1.js', 'ez4-finance-v1.js']) {
+  const file = path.join(assets, name);
+  let script = read(file);
+  const termInput = 'const bankTerm=root.querySelector("[data-bank-term]");';
+  script = replace(script, termInput, `${termInput}\n  const syncBankMonths=(${prepareStandaloneFinance.toString()})(root,bankTerm);`, name + ' bank term shortcuts');
+  script = replace(script, 'bankTermValue.textContent=bankTerm.value;', 'bankTermValue.textContent=bankTerm.value;\n    syncBankMonths();', name + ' bank term selection');
+  script = replace(script, 'termButtons.forEach(item=>item.classList.toggle("is-active",item===button));',
+    'termButtons.forEach(item=>{item.classList.toggle("is-active",item===button);item.setAttribute("aria-pressed",String(item===button));});', name + ' term selection accessibility');
+  write(file, script);
+}
+
 // Fingerprint the full top-level module graph so a cached loader cannot mix
 // previous finance/home components with new server-rendered markup.
 const moduleFiles = fs.readdirSync(assets).filter(name => name.endsWith('.js'));
@@ -472,10 +485,15 @@ const accessibility = read(path.join(assets, 'audit-accessibility-v1.css'))
   .replace('@media (max-width: 580px)', '@media (max-width: 767px)')
   .replaceAll('font-size: 12px;', 'font-size: 13px;');
 const mobileCss = accessibility + '\n' + read(path.join(assets, 'mobile-usability.css'));
+const financeCss = read(path.join(assets, 'mobile-finance.css'));
+for (const name of ['mobile-home-sales-v1.css', 'mobile-credit.css']) {
+  const file = path.join(assets, name);
+  write(file, read(file) + '\n' + financeCss);
+}
 const compactCSS = css => css.replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/\s+/g, ' ').replace(/\s*([{},;])\s*/g, '$1').replace(/:\s+/g, ':').replaceAll(';}', '}').trim();
 write(path.join(assets, 'audit-accessibility-v2.css'), compactCSS(mobileCss));
-write(path.join(assets, 'mobile-model-hero-v1.css'), compactCSS(mobileCss + '\n' + read(path.join(assets, 'mobile-model-hero.css'))));
+write(path.join(assets, 'mobile-model-hero-v1.css'), compactCSS(mobileCss + '\n' + financeCss + '\n' + read(path.join(assets, 'mobile-model-hero.css'))));
 for (const file of walk(dist).filter(file => /\.(html|txt)$/.test(file))) {
   let content = rewriteReferences(read(file));
   if (file.endsWith('.html')) {
