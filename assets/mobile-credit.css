@@ -1,0 +1,82 @@
+.credit-calculator-slot, .mobile-credit-page .credit-inline-copy { display: none; }
+
+@media (max-width: 767px) {
+  .mobile-credit-page .content-hero { padding-block: 17px 22px; }
+  .mobile-credit-page .breadcrumbs { align-items: center; }
+  .mobile-credit-page .content-hero .eyebrow { margin: 8px 0; }
+  html body .mobile-credit-page .content-hero h1 { font-size: clamp(30px, 8.4vw, 40px); }
+  .mobile-credit-page .content-hero > p:last-child { margin-top: 10px; font-size: 16px; line-height: 1.45; }
+  .mobile-credit-page > .content-main { padding-top: 28px; }
+
+  .credit-calculator-slot { display: block; padding: 16px var(--safe) 0; }
+  .credit-calculator-slot .calculator {
+    max-width: 660px;
+    margin-inline: auto;
+    padding: 16px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: #142528;
+    scroll-margin-top: 12px;
+  }
+  .credit-calculator-slot :is(.calc-title, .range-line) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px 10px;
+  }
+  .credit-calculator-slot .calc-title { margin-bottom: 12px; }
+  .credit-calculator-slot .calc-title > span { font-size: 20px; font-weight: 700; }
+  .credit-calculator-slot :is(.calc-title small, label, .calc-note) { color: #425256; }
+  .credit-calculator-slot .mode-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+    margin-bottom: 12px;
+    padding: 4px;
+    border-radius: 22px;
+    background: #e5eaea;
+  }
+  .credit-calculator-slot .mode-switch button {
+    padding: 4px 7px;
+    border: 0;
+    border-radius: 18px;
+    background: transparent;
+    color: #142528;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .credit-calculator-slot .mode-switch button.active { color: #fff; background: #0a1316; }
+  .credit-calculator-slot .calculator > label { display: grid; gap: 4px; margin-bottom: 9px; }
+  .credit-calculator-slot select {
+    max-width: 100%;
+    padding-inline-start: 10px;
+    border: 1px solid #71878b;
+    border-radius: 0;
+    color: #142528;
+    background-color: #fff;
+  }
+  html:lang(az) .credit-calculator-slot select { font-weight: 500; }
+  .credit-calculator-slot .range-line { font-size: 13px; }
+  .credit-calculator-slot input[type="range"] { margin-block: 0 5px; }
+  .credit-calculator-slot .calc-result {
+    padding: 12px 14px;
+    margin: 10px 0 12px;
+    background: #e2f7f4;
+    border-left: 3px solid #00a6ad;
+  }
+  .credit-calculator-slot .calc-result > strong { display: block; font-size: 32px; line-height: 1.14; }
+  .credit-calculator-slot .calc-result p { margin: 6px 0 0; font-size: 13px; }
+  .credit-calculator-slot .calc-result .finance-total { padding-top: 7px; }
+  .credit-calculator-slot .button.full { width: 100%; gap: 5px; }
+  .credit-calculator-slot .calc-note { display: block; margin-top: 8px; font-size: 13px; }
+  .credit-calculator-slot .calc-top-link { display: inline-flex; align-items: center; color: #006575; }
+  .credit-calculator-slot :is(button, select, a):focus-visible { outline: 2px solid #006575; outline-offset: 2px; }
+
+  .mobile-credit-page .credit-wide-copy { display: none; }
+  .mobile-credit-page .credit-inline-copy { display: inline; }
+  .mobile-credit-page .button.credit-inline-copy { display: inline-flex; }
+}

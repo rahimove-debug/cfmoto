@@ -1,5 +1,6 @@
 /* Compact mobile entry: campaign first, then the model catalogue. */
-.home-mobile-entry {
+.home-mobile-entry,
+.home-all-models {
   display: none;
 }
 
@@ -9,7 +10,9 @@
   overflow: hidden;
 }
 
-@media (max-width: 580px) {
+@media (max-width: 767px) {
+  main:has(.home-mobile-entry) > .topline { display: none; }
+
   .category-hero {
     display: none !important;
   }
@@ -21,7 +24,7 @@
   }
 
   .home-mobile-intro {
-    padding: 32px 18px 24px;
+    padding: 23px 18px 18px;
     background: #fff;
     color: #222;
   }
@@ -61,7 +64,7 @@
 
   #modeller.model-section .filter-row {
     width: auto;
-    margin: 0 0 24px;
+    margin: 0 0 14px;
     padding: 4px;
     border-radius: 999px;
     background: #f1f3f3;
@@ -69,7 +72,7 @@
   }
 
   #modeller.model-section .filter-row button {
-    min-height: 42px;
+    min-height: 44px;
     padding: 0 10px;
     border: 0;
     border-radius: 999px;
@@ -82,33 +85,71 @@
     color: #fff;
   }
 
-  #modeller.model-section .model-card {
-    border: 1px solid #e4e7e7;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 12px 30px rgba(7, 17, 19, .06);
+  #modeller .model-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(58%, 225px);
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding: 3px 1px 8px;
+    scroll-padding-inline: 1px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
   }
 
-  #modeller.model-section .model-card:has(.model-price.is-campaign) .model-info {
+  #modeller.model-section .model-card {
+    display: flex;
+    flex-direction: column;
+    content-visibility: visible;
+    scroll-snap-align: start;
+    border: 1px solid #e4e7e7;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  #modeller .model-card .model-visual { height: clamp(122px, 37vw, 158px); }
+  #modeller .model-card .model-info {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: 12px;
+    gap: 7px;
+    padding: 10px 12px;
   }
+  #modeller .model-info h3 { font-size: 17px; }
+  #modeller .model-info :is(strong, .campaign-saving) { white-space: normal; }
+  #modeller .model-card .model-price { text-align: left; }
+  #modeller .model-card .card-link {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: auto;
+    padding: 5px 12px;
+    font-size: 13px;
+  }
+  #modeller .model-card :is(.model-visual, .card-link):focus-visible { outline: 3px solid #006575; outline-offset: -3px; }
 
   #modeller.model-section .model-price.is-campaign {
     width: 100%;
     margin: 0;
     text-align: left;
-    gap: 5px 8px;
+    gap: 3px 6px;
   }
 
-  #modeller.model-section .model-price.is-campaign .campaign-saving {
-    white-space: nowrap;
+  #modeller > :is(.catalog-note, .catalog-links) { display: none; }
+  .home-all-models { display: block; margin-top: 12px; }
+  .home-all-models summary {
+    min-height: 48px;
+    padding: 9px 14px;
+    border: 1px solid #71878b;
+    color: #102024;
+    font-weight: 700;
+    cursor: pointer;
   }
+  .home-all-models .catalog-links { margin-top: 8px; }
+  .home-all-models summary:focus-visible { outline: 3px solid #006575; outline-offset: -3px; }
 
   .home-mobile-campaign {
-    min-height: 68px;
+    min-height: 62px;
     padding: 11px 18px;
     border-left: 3px solid #00efd1;
     background: #10191c;

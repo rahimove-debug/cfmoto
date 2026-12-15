@@ -8,7 +8,7 @@ SOURCE_ROOT = File.expand_path("..", __dir__)
 TARGET_ROOT = File.expand_path(ARGV[0] || File.join(SOURCE_ROOT, "dist"))
 ASSET_ROOT = File.join(TARGET_ROOT, "assets")
 LEGACY_HERO_PRELOAD = '<link rel="preload" as="image" href="/gallery/800mt-x-1.webp" fetchpriority="high"/>'
-HERO_PRELOAD = '<link rel="preload" as="image" href="/gallery/800mt-x-1.webp" fetchpriority="high" media="(min-width: 581px)"/>'
+HERO_PRELOAD = '<link rel="preload" as="image" href="/gallery/800mt-x-1.webp" fetchpriority="high" media="(min-width: 768px)"/>'
 HERO_RULE = ".category-hero-panel{background-image:var(--hero-image)}"
 HERO_RULE_PATTERN = /\.category-hero-panel\s*\{\s*background-image:\s*var\(--hero-image\);\s*\}/
 HERO_STYLESHEET = "hero-performance-v1.css"

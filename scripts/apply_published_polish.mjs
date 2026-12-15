@@ -5,6 +5,7 @@ import { bundleAddonStyles, mobileNewsHeadings, staticMobileContacts } from './m
 import { decorateStaticModelTaskbar, deferStaticFeaturePhotos } from './model_mobile.mjs';
 import { applyMobileCatalog } from './catalog_mobile.mjs';
 import { applyMobileTaskbar } from './mobile_taskbar.mjs';
+import { finalizeCreditLanguage } from './home_credit.mjs';
 
 const dist = path.resolve(process.argv[2]);
 const assets = path.join(dist, 'assets');
@@ -65,6 +66,10 @@ for (const name of fs.readdirSync(dist, { recursive: true }).filter(file => file
   }
   if (/^(?:aksesuar-konfiquratoru|ru\/konfigurator-aksessuarov)\/index\.html$/.test(name)) {
     html = bundleAddonStyles(html, assets, 'configurator', 'audit-accessibility-v2.css');
+  }
+  if (/^(?:ru\/)?kredit\/index\.html$/.test(name)) {
+    html = bundleAddonStyles(html, assets, 'credit', 'mobile-credit.css');
+    html = finalizeCreditLanguage(html, name.startsWith('ru/') ? 'ru' : 'az');
   }
   fs.writeFileSync(filename, applyMobileTaskbar(applyMobileCatalog(html, name, dist), name));
 }

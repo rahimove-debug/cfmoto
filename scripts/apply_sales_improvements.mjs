@@ -11,6 +11,8 @@ import { patchClientImages, publishedImageUrls, writeClientMedia } from './site_
 import { contactProps, mobileCopy, newsWords } from './mobile_layout.mjs';
 import { addMobileModelHero, addStandaloneMobileModelHero } from './model_mobile.mjs';
 import { taskbarComponent } from './mobile_taskbar.mjs';
+import { applyHomeRail } from './home_mobile.mjs';
+import { addMobileCreditCalculator, shareHomeCalculator } from './home_credit.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -300,11 +302,12 @@ for (const [language, copy] of Object.entries(locales)) {
     (0,s.useEffect)(()=>{
       if(!categoryImageRef.current)return;
       if(!('IntersectionObserver' in window)){setCategoryImageVisible(true);return;}
+      const mobile=matchMedia('(max-width: 767px)').matches;
       const observer=new IntersectionObserver(([entry])=>{
         if(!entry.isIntersecting)return;
         setCategoryImageVisible(true);
         observer.disconnect();
-      });
+      }, mobile?{rootMargin:'0px 0px -109px 0px'}:undefined);
       observer.observe(categoryImageRef.current);
       return ()=>observer.disconnect();
     },[]);
@@ -327,6 +330,7 @@ for (const [language, copy] of Object.entries(locales)) {
   assert(notePattern.test(page), `${language} catalog note not found`);
   const links = copy.categories.map(([label, href]) => `(0,c.jsx)(\`a\`,{className:\`button ghost\`,href:\`${href}\`,children:\`${label} →\`})`).join(',');
   page = page.replace(notePattern, `(0,c.jsxs)(\`p\`,{className:\`catalog-note\`,children:[C.length,p===\`${copy.all}\`?\`${copy.catalogNote}\`:\`${copy.categoryNote}\`]}),(0,c.jsxs)(\`nav\`,{className:\`catalog-links\`,\"aria-label\":\`${copy.catalogLabel}\`,children:[${links}]})`);
+  page = applyHomeRail(page, assets, language, links);
   const homeResult = /\(0,c\.jsxs\)\(`p`,\{children:\[_===`[^`]+`\?`[^`]+`:`[^`]+`,o\(financedWithInterest\),` AZN`\]\}\)/;
   assert(homeResult.test(page), `${language} home result not found`);
   page = page.replace(homeResult, match => `${match},(0,c.jsxs)(\`p\`,{className:\`finance-total\`,children:[_===\`${copy.bankMode}\`?\`${copy.bankTotalLabel}: \`:\`${copy.totalLabel}: \`,o(M+financedWithInterest),\` AZN\`]})`);
@@ -347,7 +351,8 @@ for (const [language, copy] of Object.entries(locales)) {
     : '${T.name} üçün ${_===`Bank krediti`?`bank krediti`:`daxili hissəli ödəniş`} barədə təklif almaq istəyirəm. İlkin ödəniş: ${o(M)} AZN (${A}%), müddət: ${j} ay, təxmini aylıq ödəniş: ' + monthlyQuote + ' AZN.';
   const originalQuote = language === 'ru' ? 'по ${_.toLowerCase()} для ${h}.' : '${h} üçün ${_.toLowerCase()} barədə təklif almaq istəyirəm.';
   page = replace(page, originalQuote, homeQuote, language + ' homepage finance quote');
-  write(pageFile, page);
+  const creditCalculator = shareHomeCalculator(page, language);
+  write(pageFile, creditCalculator.source);
 
   const { tree, models } = homeModule(assets, copy.page, copy.menu);
   assert(models.length === 50, `${language} full catalog changed`);
@@ -407,6 +412,7 @@ for (const [language, copy] of Object.entries(locales)) {
   const internalCreditHeading = language === 'az' ? 'Motosikletlər üçün daxili hissəli ödəniş' : 'Внутренняя рассрочка для мотоциклов';
   const eligibility = `<section class="prose finance-eligibility"><h2>${copy.creditHeading}</h2><h3>${internalCreditHeading}</h3><p>${copy.internalEligibility}</p><h3>${copy.bankHeading}</h3><p>${copy.bankEligibility}</p></section>`;
   credit = replace(credit, '<div class="cta-box">', eligibility + '<div class="cta-box">', `${language} credit eligibility`);
+  credit = addMobileCreditCalculator(credit, tree, models, componentModule(menuFile).t, creditCalculator, language, assets);
   write(creditFile, credit);
 }
 
