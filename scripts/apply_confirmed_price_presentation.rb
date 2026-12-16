@@ -14,6 +14,15 @@ CAMPAIGNS = {
       ru: {label: "Акционная цена наличными", saving: "Скидка 2,000 AZN · Nebula Black · 2 шт. · До окончания запасов", accessible: "800MT-X: прежняя цена 19,900 AZN, акционная цена наличными 17,900 AZN. Скидка 2,000 AZN."}
     }
   },
+  "450cl-c" => {
+    model: "450CL-C",
+    list_price: "11,100 AZN",
+    campaign_price: "9,990 AZN",
+    copy: {
+      az: {label: "Nağd kampaniya qiyməti", saving: "1,110 AZN endirim · Qara və boz · 2 ədəd · Stok bitənədək", accessible: "450CL-C: əvvəlki qiymət 11,100 AZN, nağd kampaniya qiyməti 9,990 AZN. Endirim 1,110 AZN."},
+      ru: {label: "Акционная цена наличными", saving: "Скидка 1,110 AZN · Чёрный и серый · 2 шт. · До окончания запасов", accessible: "450CL-C: прежняя цена 11,100 AZN, акционная цена наличными 9,990 AZN. Скидка 1,110 AZN."}
+    }
+  },
   "z10-4" => {
     model: "Z10-4",
     list_price: "49,900 AZN",
@@ -255,6 +264,7 @@ html_paths.each do |path|
   [
     ["Z10-4", "49,900 AZN", "47,900 AZN"],
     ["800MT-X", "19,900 AZN", "17,900 AZN"],
+    ["450CL-C", "11,100 AZN", "9,990 AZN"],
     ["450CL-C BOBBER", "12,400 AZN", "10,900 AZN"]
   ].each do |model, list_price, campaign_price|
     old_menu = %(<h3>#{model}</h3><p>#{campaign_price}<!-- --> <b>↗︎</b></p>)
@@ -306,6 +316,27 @@ end
     before,
     after,
     "#{path} 450CL-C BOBBER card"
+  )
+  write_utf8(path, html)
+end
+
+{
+  File.join(ROOT, "index.html") => [
+    '<div class="model-price"><small>Qiymət</small><strong>9,990 AZN</strong></div>',
+    '<div class="model-price is-campaign"><small>Kampaniya qiyməti</small><del>11,100 AZN</del><strong>9,990 AZN</strong><span class="campaign-saving">1,110 AZN qənaət</span></div>'
+  ],
+  File.join(ROOT, "ru", "index.html") => [
+    '<div class="model-price"><small>Цена</small><strong>9,990 AZN</strong></div>',
+    '<div class="model-price is-campaign"><small>Акционная цена</small><del>11,100 AZN</del><strong>9,990 AZN</strong><span class="campaign-saving">Экономия 1,110 AZN</span></div>'
+  ]
+}.each do |path, (before, after)|
+  html = read_utf8(path)
+  html = replace_scoped_fragment!(
+    html,
+    %r{<article class="model-card">(?:(?!</article>).)*href="/(?:ru/)?model/450cl-c/"(?:(?!</article>).)*</article>}m,
+    before,
+    after,
+    "#{path} 450CL-C card"
   )
   write_utf8(path, html)
 end
@@ -383,8 +414,44 @@ end
   write_utf8(path, html)
 end
 
+# 450CL-C: limited-stock cash campaign on the category and comparison pages.
+{
+  File.join(ROOT, "motosiklet", "index.html") => [
+    '<h2>450CL-C</h2><p>Motosiklet · 450 cc</p><strong>9,990 AZN</strong>',
+    '<h2>450CL-C</h2><p>Motosiklet · 450 cc</p><div class="category-campaign-price" aria-label="450CL-C: siyahı qiyməti 11,100 AZN, kampaniya qiyməti 9,990 AZN, qənaət 1,110 AZN"><small>Kampaniya</small><del>11,100 AZN</del><strong>9,990 AZN</strong></div>'
+  ],
+  File.join(ROOT, "ru", "motocikly", "index.html") => [
+    '<h2>450CL-C</h2><p>Мотоцикл · 450 см³</p><strong>9,990 AZN</strong>',
+    '<h2>450CL-C</h2><p>Мотоцикл · 450 см³</p><div class="category-campaign-price" aria-label="450CL-C: цена по прайс-листу 11,100 AZN, акционная цена 9,990 AZN, экономия 1,110 AZN"><small>Акция</small><del>11,100 AZN</del><strong>9,990 AZN</strong></div>'
+  ],
+  File.join(ROOT, "model-muqayisesi", "index.html") => [
+    '<th scope="row"><a href="/model/450cl-c/">450CL-C</a></th><td>Motosiklet · Cruiser · 450 cc</td><td>9,990 AZN</td>',
+    '<th scope="row"><a href="/model/450cl-c/">450CL-C</a></th><td>Motosiklet · Cruiser · 450 cc</td><td class="campaign-table-price"><small>Kampaniya</small><del>11,100 AZN</del><strong>9,990 AZN</strong></td>'
+  ],
+  File.join(ROOT, "ru", "sravnenie-modeley", "index.html") => [
+    '<th scope="row"><a href="/ru/model/450cl-c/">450CL-C</a></th><td>Мотоцикл · Круизер · 450 см³</td><td>9,990 AZN</td>',
+    '<th scope="row"><a href="/ru/model/450cl-c/">450CL-C</a></th><td>Мотоцикл · Круизер · 450 см³</td><td class="campaign-table-price"><small>Акция</small><del>11,100 AZN</del><strong>9,990 AZN</strong></td>'
+  ]
+}.each do |path, (before, after)|
+  html = read_utf8(path)
+  replace_required!(html, before, after, "#{path} 450CL-C campaign price")
+  write_utf8(path, html)
+end
+
 # Product detail pages and search/social metadata.
 {
+  File.join(ROOT, "model", "450cl-c", "index.html") => {
+    campaign: "450cl-c", language: :az,
+    before: '<div class="product-price"><small>Nağd satış qiyməti</small><strong>9,990 AZN</strong></div>',
+    title: "CFMOTO 450CL-C — 1,110 AZN endirim, nağd qiymət 9,990 AZN",
+    description: "CFMOTO 450CL-C: 11,100 AZN əvəzinə 9,990 AZN nağd kampaniya qiyməti. Mövcud 2 ədəd üçün, stok bitənədək. Əlaqə: 012 570 97 66."
+  },
+  File.join(ROOT, "ru", "model", "450cl-c", "index.html") => {
+    campaign: "450cl-c", language: :ru,
+    before: '<div class="product-price"><small>Цена при оплате наличными</small><strong>9,990 AZN</strong></div>',
+    title: "CFMOTO 450CL-C — скидка 1,110 AZN, цена наличными 9,990 AZN",
+    description: "CFMOTO 450CL-C: акционная цена наличными 9,990 AZN вместо 11,100 AZN. В наличии 2 шт., до окончания запасов. Телефон: 012 570 97 66."
+  },
   File.join(ROOT, "model", "800mt-x", "index.html") => {
     campaign: "800mt-x", language: :az,
     before: '<div class="product-price"><small>Nağd satış qiyməti</small><strong>17,900 AZN</strong></div>',
@@ -478,7 +545,7 @@ replace_required!(
 )
 write_utf8(news_path, news)
 
-puts "Confirmed price presentation applied: C5 GEN⁴ positioning plus Z10-4 and 450CL-C BOBBER list/campaign pricing"
+puts "Confirmed price presentation applied: C5 GEN⁴ positioning plus Z10-4, 450CL-C and 450CL-C BOBBER list/campaign pricing"
 
 # Show the 800MT-X saving where customers compare the model with alternatives.
 ["motosiklet/index.html", "ru/motocikly/index.html", "model-muqayisesi/index.html", "ru/sravnenie-modeley/index.html"].each do |relative|

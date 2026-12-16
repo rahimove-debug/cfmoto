@@ -41,6 +41,9 @@ abort "CFORCE C6 PRO model integration failed" unless system(RbConfig.ruby, cfor
 campaign_800mtx = File.join(__dir__, "apply_800mtx_campaign.rb")
 abort "800MT-X campaign update failed" unless system(RbConfig.ruby, campaign_800mtx)
 
+campaign_450clc = File.join(__dir__, "apply_450clc_campaign.rb")
+abort "450CL-C campaign update failed" unless system(RbConfig.ruby, campaign_450clc)
+
 confirmed_model_prices = File.join(__dir__, "apply_confirmed_model_prices.rb")
 abort "Confirmed model price update failed" unless system(RbConfig.ruby, confirmed_model_prices)
 

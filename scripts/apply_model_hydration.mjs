@@ -12,7 +12,7 @@ const assets = path.join(dist, 'assets');
 const read = file => fs.readFileSync(file, 'utf8');
 const manifest = JSON.parse(read(path.join(dist, 'sales-build.json')));
 const main = /<main class="model-page">.*?<\/main>/s;
-const campaignRelated = new Set(['800mt-x', 'z10-4', '450cl-c-bobber']);
+const campaignRelated = new Set(['800mt-x', 'z10-4', '450cl-c', '450cl-c-bobber']);
 const priceText = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const element = (tag, props) => ['$', tag, null, props];
 const readSize = mediaAt(dist);
