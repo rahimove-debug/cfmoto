@@ -192,7 +192,7 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
     const props = { model: model.name, price: model.price, type: model.type, whatsapp: 'https://wa.me/994512332484' };
     if (model.slug === '250nk') {
       props.variants = readModelFinanceVariants(modelHtml);
-      const carbLabel = locale === 'az' ? 'Karburator · ABS-siz' : 'Карбюратор · без ABS';
+      const carbLabel = locale === 'az' ? 'Standart' : 'Стандарт';
       assert.deepEqual(props.variants, [
         { id: 'carb', label: carbLabel, price: 4790 },
         { id: 'efi-abs', label: 'EFI + ABS', price: 5390 },

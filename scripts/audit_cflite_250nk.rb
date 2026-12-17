@@ -16,7 +16,10 @@ pages.each do |locale, path|
   html = File.read(path, encoding: "UTF-8")
   errors << "#{locale}: product name missing" unless html.include?("CFLITE 250NK")
   errors << "#{locale}: EFI + ABS variant missing" unless html.include?("EFI + ABS") && html.include?("5,390 AZN")
-  errors << "#{locale}: Carb variant missing" unless html.include?("Carb") && html.include?("4,790 AZN")
+  standard_name = locale == "RU" ? "Стандарт" : "Standart"
+  errors << "#{locale}: Standart variant missing" unless html.include?("<strong>#{standard_name}</strong>") && html.include?("4,790 AZN")
+  errors << "#{locale}: no-ABS marketing wording returned" if html.match?(/\bCarb\b|ABS-siz|[Бб]ез ABS/)
+  errors << "#{locale}: ABS availability missing from the specifications" unless html.include?(locale == "RU" ? "ABS (только в версии EFI + ABS)" : "ABS (yalnız EFI + ABS versiyasında)")
   errors << "#{locale}: legacy standalone name remains" if html.match?(/(?<!CFLITE )(?<!CFLITE%20)250NK/)
   errors << "#{locale}: official Zephyr Blue colour missing" unless html.include?("Zephyr Blue")
   errors << "#{locale}: official Zephyr Blue image missing" unless html.include?("/models/cflite-250nk-zephyr-blue-v1.webp")
@@ -28,7 +31,7 @@ pages.each do |locale, path|
 
   calculator = html[%r{<div class="model-calculator">.*?<small class="model-finance-note">.*?</small></div>}m]
   buttons = calculator.to_s.scan(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]+)<\/button>/)
-  carb_label = locale == "RU" ? "Карбюратор · без ABS" : "Karburator · ABS-siz"
+  carb_label = locale == "RU" ? "Стандарт" : "Standart"
   unless buttons == [["true", carb_label], ["false", "EFI + ABS"]]
     errors << "#{locale}: finance selector is missing a variant or its default state"
   end
@@ -51,7 +54,7 @@ pages.each do |locale, path|
     errors << "#{locale}: entry Offer price is wrong" unless schema.dig("offers", "price").to_i == 4_790
     properties = schema.fetch("additionalProperty", []).to_h { |entry| [entry["name"], entry["value"]] }
     errors << "#{locale}: structured EFI price missing" unless properties["EFI + ABS"] == "5,390 AZN"
-    errors << "#{locale}: structured Carb price missing" unless properties.values.include?("4,790 AZN")
+    errors << "#{locale}: structured Standart price missing" unless properties[standard_name] == "4,790 AZN"
   rescue JSON::ParserError, TypeError => error
     errors << "#{locale}: Product schema invalid (#{error.message})"
   end

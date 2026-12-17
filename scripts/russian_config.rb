@@ -60,6 +60,8 @@ module RussianConfig
     "Kreditlə motosiklet: ilkin ödəniş və şərtlər" => "Мотоциклы в кредит: первоначальный взнос и условия",
     "Kredit və hissəli ödənişi müqayisə et" => "Сравнить кредит и рассрочку",
     "ABS (yalnız EFI + ABS versiyasında)" => "ABS (только в версии EFI + ABS)",
+    "EFI + ABS versiyasında EFI, Standart versiyada karburator" => "EFI в версии EFI + ABS, карбюратор в версии Стандарт",
+    "CFLITE 250NK çevik şəhər idarəetməsi üçün hazırlanmış naked modelidir. Azərbaycanda iki versiya təqdim olunur: Standart və EFI + ABS." => "CFLITE 250NK — манёвренный naked-байк для города. В Азербайджане модель представлена в двух версиях: Стандарт и EFI + ABS.",
     "CFORCE C6 PRO TOURING üçün ön sifariş açıqdır. Ön sifariş qiyməti 16,900 AZN, əlavə aksesuar hədiyyə." => "На CFORCE C6 PRO TOURING открыт предзаказ. Цена по предзаказу — 16 900 AZN, дополнительный аксессуар в подарок.",
     "CFORCE C6 PRO TOURING üçün ön sifariş açıqdır. Qiymət 16,900 AZN. Ön sifariş verənlərə əlavə aksesuar hədiyyə." => "На CFORCE C6 PRO TOURING открыт предзаказ. Цена — 16 900 AZN. При предзаказе — дополнительный аксессуар в подарок.",
     "16,900 AZN ön sifariş qiyməti və əlavə aksesuar hədiyyəsi. C6 PRO-nun rəsmi fotoları və texniki icmalı." => "Цена по предзаказу — 16 900 AZN, дополнительный аксессуар в подарок. Официальные фотографии и технический обзор C6 PRO.",

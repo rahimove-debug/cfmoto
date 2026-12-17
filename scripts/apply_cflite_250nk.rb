@@ -5,8 +5,10 @@ require "json"
 
 # Replace the legacy 250NK catalogue entry with the user-confirmed CFLITE 250NK
 # offer. The public slug stays /model/250nk/ so existing links and indexing are
-# preserved. The catalogue price is the lower Carb / no-ABS entry price; the
-# detail page presents both Azerbaijan-market variants and their exact prices.
+# preserved. The catalogue price is the lower Standart (carburettor, no ABS)
+# entry price; the detail page presents both Azerbaijan-market variants and
+# their exact prices. Marketing copy names the versions "Standart" and
+# "EFI + ABS"; the fuel and brake differences stay in the specification rows.
 
 ROOT = File.expand_path(ARGV.fetch(0, ".."), __dir__)
 MODEL_NAME = "CFLITE 250NK"
@@ -22,9 +24,9 @@ ASSET_REPLACEMENTS = {
   "/gallery/250nk-3.webp" => "/gallery/cflite-250nk-3-v1.webp"
 }.freeze
 
-AZ_SUMMARY = "CFLITE 250NK çevik şəhər idarəetməsi üçün hazırlanmış naked modelidir. Azərbaycanda iki versiya təqdim olunur: EFI + ABS və karburatorlu, ABS-siz versiya."
-RU_SUMMARY = "CFLITE 250NK — манёвренный naked-байк для города. В Азербайджане модель представлена в двух версиях: EFI + ABS и карбюраторной версии без ABS."
-RU_GENERATED_SUMMARY = "CFLITE 250NK çevik şəhər idarəetməsi üçün hazırlanmış naked modelidir. Азербайджанda iki versiya təqdim olunur: EFI + ABS və karburatorlu, ABS-siz versiya."
+AZ_SUMMARY = "CFLITE 250NK çevik şəhər idarəetməsi üçün hazırlanmış naked modelidir. Azərbaycanda iki versiya təqdim olunur: Standart və EFI + ABS."
+RU_SUMMARY = "CFLITE 250NK — манёвренный naked-байк для города. В Азербайджане модель представлена в двух версиях: Стандарт и EFI + ABS."
+RU_GENERATED_SUMMARY = "CFLITE 250NK çevik şəhər idarəetməsi üçün hazırlanmış naked modelidir. Азербайджанda iki versiya təqdim olunur: Standart və EFI + ABS."
 
 AZ_FINANCE = "Daxili hissəli ödəniş və bank krediti seçimləri ilə ilkin hesablamanı burada aparın. Fərdi və hüquqi şəxslər üçün dəqiq təklif satış mütəxəssisi tərəfindən hazırlanır."
 RU_FINANCE = "Рассчитайте предварительный платёж для внутренней рассрочки или банковского кредита. Точное предложение для физических и юридических лиц подготовит специалист по продажам."
@@ -69,8 +71,8 @@ def variant_node(language)
   ru = language == :ru
   heading = ru ? "Доступные версии" : "Mövcud versiyalar"
   efi_copy = ru ? "Электронный впрыск · ABS" : "Elektron yanacaq püskürtməsi · ABS"
-  carb_copy = ru ? "Карбюратор · без ABS" : "Karburator · ABS-siz"
-  carb_badge = ru ? "Без ABS" : "ABS-siz"
+  carb_copy = ru ? "Для ежедневной езды по городу" : "Gündəlik şəhər sürüşü üçün"
+  carb_badge = ru ? "Выгодная цена" : "Sərfəli qiymət"
 
   element("div", {
     "className" => "cflite-variants",
@@ -87,7 +89,7 @@ def variant_node(language)
       element("article", {
         "className" => "cflite-variant is-carb",
         "children" => [
-          element("div", { "className" => "cflite-variant-head", "children" => [element("strong", { "children" => "Carb" }), element("span", { "children" => carb_badge })] }),
+          element("div", { "className" => "cflite-variant-head", "children" => [element("strong", { "children" => ru ? "Стандарт" : "Standart" }), element("span", { "children" => carb_badge })] }),
           element("p", { "children" => carb_copy }),
           element("strong", { "className" => "cflite-variant-price", "children" => "4,790 AZN" })
         ]
@@ -98,9 +100,9 @@ end
 
 def variant_html(language)
   if language == :ru
-    '<div class="cflite-variants" aria-label="Доступные версии"><article class="cflite-variant is-efi"><div class="cflite-variant-head"><strong>EFI + ABS</strong><span>ABS</span></div><p>Электронный впрыск · ABS</p><strong class="cflite-variant-price">5,390 AZN</strong></article><article class="cflite-variant is-carb"><div class="cflite-variant-head"><strong>Carb</strong><span>Без ABS</span></div><p>Карбюратор · без ABS</p><strong class="cflite-variant-price">4,790 AZN</strong></article></div>'
+    '<div class="cflite-variants" aria-label="Доступные версии"><article class="cflite-variant is-efi"><div class="cflite-variant-head"><strong>EFI + ABS</strong><span>ABS</span></div><p>Электронный впрыск · ABS</p><strong class="cflite-variant-price">5,390 AZN</strong></article><article class="cflite-variant is-carb"><div class="cflite-variant-head"><strong>Стандарт</strong><span>Выгодная цена</span></div><p>Для ежедневной езды по городу</p><strong class="cflite-variant-price">4,790 AZN</strong></article></div>'
   else
-    '<div class="cflite-variants" aria-label="Mövcud versiyalar"><article class="cflite-variant is-efi"><div class="cflite-variant-head"><strong>EFI + ABS</strong><span>ABS</span></div><p>Elektron yanacaq püskürtməsi · ABS</p><strong class="cflite-variant-price">5,390 AZN</strong></article><article class="cflite-variant is-carb"><div class="cflite-variant-head"><strong>Carb</strong><span>ABS-siz</span></div><p>Karburator · ABS-siz</p><strong class="cflite-variant-price">4,790 AZN</strong></article></div>'
+    '<div class="cflite-variants" aria-label="Mövcud versiyalar"><article class="cflite-variant is-efi"><div class="cflite-variant-head"><strong>EFI + ABS</strong><span>ABS</span></div><p>Elektron yanacaq püskürtməsi · ABS</p><strong class="cflite-variant-price">5,390 AZN</strong></article><article class="cflite-variant is-carb"><div class="cflite-variant-head"><strong>Standart</strong><span>Sərfəli qiymət</span></div><p>Gündəlik şəhər sürüşü üçün</p><strong class="cflite-variant-price">4,790 AZN</strong></article></div>'
   end
 end
 
@@ -121,8 +123,8 @@ def transform_detail_strings(value, language)
       "Режимы движения" => "Тормозная система",
       "Sürüş rejimləri" => "Тормозная система",
       "Sport / Eco" => "ABS (только в версии EFI + ABS)",
-      "EFI" => "EFI или карбюратор (в зависимости от версии)",
-      "EFI və ya karburator (versiyaya görə)" => "EFI или карбюратор (в зависимости от версии)",
+      "EFI" => "EFI в версии EFI + ABS, карбюратор в версии Стандарт",
+      "EFI + ABS versiyasında EFI, Standart versiyada karburator" => "EFI в версии EFI + ABS, карбюратор в версии Стандарт",
       "ABS (yalnız EFI + ABS versiyasında)" => "ABS (только в версии EFI + ABS)",
       "151 кг" => "158 кг",
       "151 kq" => "158 кг",
@@ -140,7 +142,7 @@ def transform_detail_strings(value, language)
       "Yanacaq sistemi" => "Yanacaq sistemi",
       "Sürüş rejimləri" => "Əyləc sistemi",
       "Sport / Eco" => "ABS (yalnız EFI + ABS versiyasında)",
-      "EFI" => "EFI və ya karburator (versiyaya görə)",
+      "EFI" => "EFI + ABS versiyasında EFI, Standart versiyada karburator",
       "151 kq" => "158 kq",
       "37 mm USD / mərkəzi monoshock" => "37 mm teleskopik / mərkəzi monoshock",
       "Athens Blue" => "Zephyr Blue",
@@ -155,7 +157,7 @@ def transform_detail_strings(value, language)
     updated = mappings.fetch(updated, updated)
     if language == :ru
       updated = updated.gsub(AZ_SUMMARY, summary).gsub(RU_GENERATED_SUMMARY, summary)
-      updated = updated.gsub("EFI və ya karburator (versiyaya görə)", "EFI или карбюратор (в зависимости от версии)")
+      updated = updated.gsub("EFI + ABS versiyasında EFI, Standart versiyada karburator", "EFI в версии EFI + ABS, карбюратор в версии Стандарт")
       updated = updated.gsub("Əyləc sistemi", "Тормозная система")
       updated = updated.gsub("ABS (yalnız EFI + ABS versiyasında)", "ABS (только в версии EFI + ABS)")
       updated = updated.gsub("37 мм teleskopik / mərkəzi monoshock", "37 мм телескопическая / центральный моноамортизатор")
@@ -173,7 +175,7 @@ def transform_detail_strings(value, language)
     end
     if value["model"] == MODEL_NAME && value.key?("price") && value.key?("whatsapp")
       value["variants"] = [
-        { "id" => "carb", "label" => language == :ru ? "Карбюратор · без ABS" : "Karburator · ABS-siz", "price" => ENTRY_PRICE },
+        { "id" => "carb", "label" => language == :ru ? "Стандарт" : "Standart", "price" => ENTRY_PRICE },
         { "id" => "efi-abs", "label" => "EFI + ABS", "price" => EFI_ABS_PRICE }
       ]
     end
@@ -263,7 +265,7 @@ def update_product_schema!(html, language)
     schema["offers"]["price"] = ENTRY_PRICE if schema["offers"].is_a?(Hash)
     schema["additionalProperty"] = [
       { "@type" => "PropertyValue", "name" => "EFI + ABS", "value" => "5,390 AZN" },
-      { "@type" => "PropertyValue", "name" => language == :ru ? "Carb / без ABS" : "Carb / ABS-siz", "value" => "4,790 AZN" }
+      { "@type" => "PropertyValue", "name" => language == :ru ? "Стандарт" : "Standart", "value" => "4,790 AZN" }
     ]
     %(<script type="application/ld+json">#{JSON.generate(schema)}</script>)
   end
@@ -286,8 +288,8 @@ def transform_detail_page!(html, language)
     html = html.gsub(AZ_SUMMARY, summary)
     html = html.gsub(RU_GENERATED_SUMMARY, summary)
     html = html.gsub(%r{<p class="product-summary">.*?</p>}, %(<p class="product-summary">#{summary}</p>))
-    html = html.gsub("<span>Топливная система</span><strong>EFI</strong>", "<span>Система питания</span><strong>EFI или карбюратор (в зависимости от версии)</strong>")
-    html = html.gsub("<span>Топливная система</span><strong>EFI və ya karburator (versiyaya görə)</strong>", "<span>Система питания</span><strong>EFI или карбюратор (в зависимости от версии)</strong>")
+    html = html.gsub("<span>Топливная система</span><strong>EFI</strong>", "<span>Система питания</span><strong>EFI в версии EFI + ABS, карбюратор в версии Стандарт</strong>")
+    html = html.gsub("<span>Топливная система</span><strong>EFI + ABS versiyasında EFI, Standart versiyada karburator</strong>", "<span>Система питания</span><strong>EFI в версии EFI + ABS, карбюратор в версии Стандарт</strong>")
     html = html.gsub("<span>Режимы движения</span><strong>Sport / Eco</strong>", "<span>Тормозная система</span><strong>ABS (только в версии EFI + ABS)</strong>")
     html = html.gsub("<span>Əyləc sistemi</span><strong>ABS (yalnız EFI + ABS versiyasında)</strong>", "<span>Тормозная система</span><strong>ABS (только в версии EFI + ABS)</strong>")
     html = html.gsub(/<div class="product-price(?: cflite-price-range)?"[^>]*>.*?<\/div>(?:<div class="cflite-variants".*?<\/article><\/div>)?/m,
@@ -295,7 +297,7 @@ def transform_detail_page!(html, language)
   else
     html = html.gsub("Şəhərin ritmini idarə et.", "Şəhər üçün iki seçim.")
     html = html.gsub("CFLITE 250NK çevik şəhər idarəetməsi və enerjili yol xarakteri üçün hazırlanmış naked modelidir.", summary)
-    html = html.gsub("<span>Yanacaq sistemi</span><strong>EFI</strong>", "<span>Yanacaq sistemi</span><strong>EFI və ya karburator (versiyaya görə)</strong>")
+    html = html.gsub("<span>Yanacaq sistemi</span><strong>EFI</strong>", "<span>Yanacaq sistemi</span><strong>EFI + ABS versiyasında EFI, Standart versiyada karburator</strong>")
     html = html.gsub("<span>Sürüş rejimləri</span><strong>Sport / Eco</strong>", "<span>Əyləc sistemi</span><strong>ABS (yalnız EFI + ABS versiyasında)</strong>")
     html = html.gsub(/<div class="product-price(?: cflite-price-range)?"[^>]*>.*?<\/div>(?:<div class="cflite-variants".*?<\/article><\/div>)?/m,
       '<div class="product-price cflite-price-range" aria-label="CFLITE 250NK qiyməti: 4,790–5,390 AZN"><small>Başlanğıc nağd qiymət</small><strong>4,790 AZN-dən</strong></div>' + variant_html(language))
@@ -356,8 +358,8 @@ detail_paths.each do |language, path|
   html = File.read(path, encoding: "UTF-8")
   abort "#{language}: legacy 250NK name remains" if html.match?(/(?<!CFLITE )(?<!CFLITE%20)250NK/)
   abort "#{language}: EFI + ABS price missing" unless html.include?("EFI + ABS") && html.include?("5,390 AZN")
-  abort "#{language}: Carb / no-ABS price missing" unless html.include?("Carb") && html.include?("4,790 AZN")
+  abort "#{language}: Standart price missing" unless html.include?(language == :ru ? "Стандарт" : "Standart") && html.include?("4,790 AZN")
   abort "#{language}: CFLITE stylesheet missing" unless html.include?(STYLE_URL)
 end
 
-puts "CFLITE 250NK applied: EFI + ABS 5,390 AZN; Carb / no ABS 4,790 AZN (#{updated_files} files updated)"
+puts "CFLITE 250NK applied: EFI + ABS 5,390 AZN; Standart 4,790 AZN (#{updated_files} files updated)"
