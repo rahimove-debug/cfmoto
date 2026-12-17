@@ -4,16 +4,18 @@
 require "json"
 
 ROOT = File.expand_path("..", __dir__)
-CARB_PRICE = 4_950
-EFI_PRICE = 5_490
+BASE_PRICE = 4_950
+ABS_PRICE = 5_490
+# Both Azerbaijan-market versions are fuel injected. The entry version has no ABS,
+# so the ABS specification row names the version that includes it.
 LOCALES = {
   "model/250dual/index.html" => [
-    "Karbürator", "nağd", "Hesablayıcı karbürator versiyasının qiymətinə əsaslanır.",
-    "EFI və ya karbürator (versiyaya görə)"
+    "Standart EFI", "nağd", "Hesablayıcı Standart EFI versiyasının qiymətinə əsaslanır.",
+    "İki kanallı (yalnız EFI + ABS versiyasında)"
   ],
   "ru/model/250dual/index.html" => [
-    "Карбюратор", "наличными", "Расчёт выполнен для карбюраторной версии.",
-    "EFI или карбюратор (в зависимости от версии)"
+    "Стандарт EFI", "наличными", "Расчёт выполнен для версии Стандарт EFI.",
+    "Двухканальная (только в версии EFI + ABS)"
   ]
 }.freeze
 
@@ -50,11 +52,11 @@ def transform_flight(html)
   end
 end
 
-def update_offer(schema, carb)
+def update_offer(schema, base_name)
   return unless schema["@type"] == "Product" && schema["name"] == "CFMOTO 250DUAL"
 
-  schema.fetch("offers")["price"] = CARB_PRICE
-  schema["additionalProperty"] = [[carb, CARB_PRICE], ["EFI + ABS", EFI_PRICE]].map do |name, price|
+  schema.fetch("offers")["price"] = BASE_PRICE
+  schema["additionalProperty"] = [[base_name, BASE_PRICE], ["EFI + ABS", ABS_PRICE]].map do |name, price|
     { "@type" => "PropertyValue", "name" => name, "value" => azn(price) }
   end
 end
@@ -64,22 +66,22 @@ if ARGV[0] == "--catalog"
   # entry variant, as on the two-variant CFLITE 250NK page.
   Dir.glob(File.join(ROOT, "assets", "ProductMegaMenu-*.js")).each do |path|
     update_file(path) do |content|
-      content.gsub(/\{slug:`250dual`,[^{}]*\}/) { |record| record.sub(/\bprice:4800\b/, "price:#{CARB_PRICE}") }
+      content.gsub(/\{slug:`250dual`,[^{}]*\}/) { |record| record.sub(/\bprice:4800\b/, "price:#{BASE_PRICE}") }
     end
   end
   Dir.glob(File.join(ROOT, "aksesuar-konfiquratoru", "**", "page-*.js")).each do |path|
     update_file(path) do |content|
-      content.gsub(/\{id:"250dual",[^{}]*\}/) { |record| record.sub(/\bbasePriceAzn:4800\b/, "basePriceAzn:#{CARB_PRICE}") }
+      content.gsub(/\{id:"250dual",[^{}]*\}/) { |record| record.sub(/\bbasePriceAzn:4800\b/, "basePriceAzn:#{BASE_PRICE}") }
     end
   end
   update_file(File.join(ROOT, "index.html")) do |html|
     html.gsub(%r{<(?:article|a|option)\b[^>]*>(?:(?!<(?:article|a|option)\b).)*?</(?:article|a|option)>}m) do |fragment|
-      fragment.include?("CFMOTO 250DUAL") ? fragment.gsub("4,800", azn(CARB_PRICE).delete_suffix(" AZN")) : fragment
+      fragment.include?("CFMOTO 250DUAL") ? fragment.gsub("4,800", azn(BASE_PRICE).delete_suffix(" AZN")) : fragment
     end
   end
   LOCALES.each_key do |relative|
     update_file(File.join(ROOT, relative)) do |html|
-      html.gsub("4,800", azn(CARB_PRICE).delete_suffix(" AZN")).gsub(/(?<!\d)4800(?!\d)/, CARB_PRICE.to_s)
+      html.gsub("4,800", azn(BASE_PRICE).delete_suffix(" AZN")).gsub(/(?<!\d)4800(?!\d)/, BASE_PRICE.to_s)
     end
   end
   exit
@@ -87,8 +89,8 @@ end
 
 dist = File.join(ROOT, "dist")
 {
-  "motosiklet/index.html" => "#{azn(CARB_PRICE)}-dən",
-  "ru/motocikly/index.html" => "от #{azn(CARB_PRICE)}"
+  "motosiklet/index.html" => "#{azn(BASE_PRICE)}-dən",
+  "ru/motocikly/index.html" => "от #{azn(BASE_PRICE)}"
 }.each do |relative, entry_price|
   update_file(File.join(dist, relative)) do |html|
     updated = html.sub(%r{(<h2>CFMOTO 250DUAL</h2><p>[^<]*</p><strong>)[^<]+(</strong>)}, "\\1#{entry_price}\\2")
@@ -98,34 +100,35 @@ dist = File.join(ROOT, "dist")
 end
 
 {
-  "model-muqayisesi/index.html" => "Karbürator",
-  "ru/sravnenie-modeley/index.html" => "Карбюратор"
-}.each do |relative, carb|
+  "model-muqayisesi/index.html" => "Standart EFI",
+  "ru/sravnenie-modeley/index.html" => "Стандарт EFI"
+}.each do |relative, base_name|
   update_file(File.join(dist, relative)) do |html|
-    price = "#{carb} · #{azn(CARB_PRICE)}<br/>EFI + ABS · #{azn(EFI_PRICE)}"
-    deposits = [CARB_PRICE, EFI_PRICE].map { |value| "20% · #{azn(value / 5)}" }.join("<br/>")
+    price = "#{base_name} · #{azn(BASE_PRICE)}<br/>EFI + ABS · #{azn(ABS_PRICE)}"
+    deposits = [BASE_PRICE, ABS_PRICE].map { |value| "20% · #{azn(value / 5)}" }.join("<br/>")
     updated = html.sub(%r{(>CFMOTO 250DUAL</a></th><td>[^<]*</td>)<td>.*?</td><td>.*?</td>}, "\\1<td>#{price}</td><td>#{deposits}</td>")
     abort "250DUAL comparison row missing in #{relative}" unless updated.include?(price)
     updated
   end
 end
 
-LOCALES.each do |relative, (carb, cash, finance_note, fuel_system)|
-  tags = [["small", "#{carb} · #{cash}"], ["strong", azn(CARB_PRICE)],
-          ["small", "EFI + ABS · #{cash}"], ["strong", azn(EFI_PRICE)]]
+LOCALES.each do |relative, (base_name, cash, finance_note, abs_spec)|
+  tags = [["small", "#{base_name} · #{cash}"], ["strong", azn(BASE_PRICE)],
+          ["small", "EFI + ABS · #{cash}"], ["strong", azn(ABS_PRICE)]]
   update_file(File.join(dist, relative)) do |html|
     price_block = %(<div class="product-price">#{tags.map { |tag, value| "<#{tag}>#{value}</#{tag}>" }.join}</div>)
     html = html.sub(%r{<div class="product-price">.*?</div>}m, price_block)
     html = html.sub(%r{(<div class="model-finance-intro">.*?<h2>.*?</h2><p>)(.*?)(</p>)}m) do
       "#{Regexp.last_match(1)}#{Regexp.last_match(2)} #{finance_note}#{Regexp.last_match(3)}"
     end
-    html = html.sub(%r{(<span>(?:Yanacaq sistemi|Топливная система)</span><strong>)EFI(</strong>)}, "\\1#{fuel_system}\\2")
+    html = html.sub(%r{(<span>ABS</span><strong>)[^<]*(</strong>)}, "\\1#{abs_spec}\\2")
     html = html.gsub(%r{<script type="application/ld\+json">(.*?)</script>}m) do
       schema = JSON.parse(Regexp.last_match(1))
-      update_offer(schema, carb)
+      update_offer(schema, base_name)
       %(<script type="application/ld+json">#{JSON.generate(schema)}</script>)
     end
     hero_count = 0
+    abs_count = 0
     html = transform_flight(html) do |node|
       next unless node.is_a?(Array) && node[0] == "$" && node[3].is_a?(Hash)
 
@@ -139,21 +142,25 @@ LOCALES.each do |relative, (carb, cash, finance_note, fuel_system)|
         paragraph[3]["children"] += " #{finance_note}" if paragraph
       end
       if props["model"] == "CFMOTO 250DUAL" && props.key?("price")
-        props["price"] = CARB_PRICE
+        props["price"] = BASE_PRICE
       end
       props.fetch("groups", []).each do |group|
-        spec = group.fetch("specs", []).find { |item| ["Yanacaq sistemi", "Топливная система"].include?(item["label"]) }
-        spec["value"] = fuel_system if spec
+        spec = group.fetch("specs", []).find { |item| item["label"] == "ABS" }
+        next unless spec
+
+        spec["value"] = abs_spec
+        abs_count += 1
       end
-      props["children"] = fuel_system if node[1] == "strong" && props["children"] == "EFI"
       schema_code = props.dig("dangerouslySetInnerHTML", "__html")
       if node[1] == "script" && props["type"] == "application/ld+json" && schema_code
         schema = JSON.parse(schema_code)
-        update_offer(schema, carb)
+        update_offer(schema, base_name)
         props["dangerouslySetInnerHTML"]["__html"] = JSON.generate(schema)
       end
     end
     abort "250DUAL variant price missing for #{relative}" unless hero_count == 1 && html.include?(price_block)
+    abort "250DUAL ABS specification missing for #{relative}" unless abs_count == 1
+    abort "250DUAL carburettor wording returned in #{relative}" if html.match?(/karb[uü]rator|карбюратор/i)
     html
   end
 end
