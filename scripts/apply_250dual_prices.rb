@@ -6,15 +6,19 @@ require "json"
 ROOT = File.expand_path("..", __dir__)
 BASE_PRICE = 4_950
 ABS_PRICE = 5_490
-# Both Azerbaijan-market versions are fuel injected. The entry version has no ABS,
-# so the ABS specification row names the version that includes it.
+# As on the CFLITE global specification sheet: the entry version ("Standart")
+# has a carburettor and no ABS; the EFI + ABS version is fuel injected with ABS.
+# Marketing copy names the versions "Standart" and "EFI + ABS"; the fuel and
+# brake differences stay in the specification rows.
 LOCALES = {
   "model/250dual/index.html" => [
-    "Standart EFI", "nağd", "Hesablayıcı Standart EFI versiyasının qiymətinə əsaslanır.",
+    "Standart", "nağd", "Hesablayıcı Standart versiyanın qiymətinə əsaslanır.",
+    "EFI + ABS versiyasında EFI, Standart versiyada karburator",
     "İki kanallı (yalnız EFI + ABS versiyasında)"
   ],
   "ru/model/250dual/index.html" => [
-    "Стандарт EFI", "наличными", "Расчёт выполнен для версии Стандарт EFI.",
+    "Стандарт", "наличными", "Расчёт выполнен для версии Стандарт.",
+    "EFI в версии EFI + ABS, карбюратор в версии Стандарт",
     "Двухканальная (только в версии EFI + ABS)"
   ]
 }.freeze
@@ -100,8 +104,8 @@ dist = File.join(ROOT, "dist")
 end
 
 {
-  "model-muqayisesi/index.html" => "Standart EFI",
-  "ru/sravnenie-modeley/index.html" => "Стандарт EFI"
+  "model-muqayisesi/index.html" => "Standart",
+  "ru/sravnenie-modeley/index.html" => "Стандарт"
 }.each do |relative, base_name|
   update_file(File.join(dist, relative)) do |html|
     price = "#{base_name} · #{azn(BASE_PRICE)}<br/>EFI + ABS · #{azn(ABS_PRICE)}"
@@ -112,7 +116,7 @@ end
   end
 end
 
-LOCALES.each do |relative, (base_name, cash, finance_note, abs_spec)|
+LOCALES.each do |relative, (base_name, cash, finance_note, fuel_spec, abs_spec)|
   tags = [["small", "#{base_name} · #{cash}"], ["strong", azn(BASE_PRICE)],
           ["small", "EFI + ABS · #{cash}"], ["strong", azn(ABS_PRICE)]]
   update_file(File.join(dist, relative)) do |html|
@@ -121,6 +125,7 @@ LOCALES.each do |relative, (base_name, cash, finance_note, abs_spec)|
     html = html.sub(%r{(<div class="model-finance-intro">.*?<h2>.*?</h2><p>)(.*?)(</p>)}m) do
       "#{Regexp.last_match(1)}#{Regexp.last_match(2)} #{finance_note}#{Regexp.last_match(3)}"
     end
+    html = html.sub(%r{(<span>(?:Yanacaq sistemi|Топливная система)</span><strong>)[^<]*(</strong>)}, "\\1#{fuel_spec}\\2")
     html = html.sub(%r{(<span>ABS</span><strong>)[^<]*(</strong>)}, "\\1#{abs_spec}\\2")
     html = html.gsub(%r{<script type="application/ld\+json">(.*?)</script>}m) do
       schema = JSON.parse(Regexp.last_match(1))
@@ -129,6 +134,7 @@ LOCALES.each do |relative, (base_name, cash, finance_note, abs_spec)|
     end
     hero_count = 0
     abs_count = 0
+    fuel_count = 0
     html = transform_flight(html) do |node|
       next unless node.is_a?(Array) && node[0] == "$" && node[3].is_a?(Hash)
 
@@ -145,11 +151,16 @@ LOCALES.each do |relative, (base_name, cash, finance_note, abs_spec)|
         props["price"] = BASE_PRICE
       end
       props.fetch("groups", []).each do |group|
-        spec = group.fetch("specs", []).find { |item| item["label"] == "ABS" }
-        next unless spec
-
-        spec["value"] = abs_spec
-        abs_count += 1
+        group.fetch("specs", []).each do |item|
+          case item["label"]
+          when "ABS"
+            item["value"] = abs_spec
+            abs_count += 1
+          when "Yanacaq sistemi", "Топливная система"
+            item["value"] = fuel_spec
+            fuel_count += 1
+          end
+        end
       end
       schema_code = props.dig("dangerouslySetInnerHTML", "__html")
       if node[1] == "script" && props["type"] == "application/ld+json" && schema_code
@@ -160,7 +171,8 @@ LOCALES.each do |relative, (base_name, cash, finance_note, abs_spec)|
     end
     abort "250DUAL variant price missing for #{relative}" unless hero_count == 1 && html.include?(price_block)
     abort "250DUAL ABS specification missing for #{relative}" unless abs_count == 1
-    abort "250DUAL carburettor wording returned in #{relative}" if html.match?(/karb[uü]rator|карбюратор/i)
+    abort "250DUAL fuel system specification missing for #{relative}" unless fuel_count == 1 && html.include?("<strong>#{fuel_spec}</strong>")
+    abort "250DUAL version named after its fuel system in #{relative}" if html.match?(/(?:Standart|Стандарт) EFI|Karbürator ·|Карбюратор ·/)
     html
   end
 end
