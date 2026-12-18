@@ -23,12 +23,12 @@ end
 CONFIG = {
   "motosiklet" => {
     type: "Motosiklet",
-    title: "Motosiklet Satışı və Qiymətləri | CFMOTO Azerbaijan",
-    description: "CFMOTO motosiklet və ZEEHO elektrik skuter modelləri, Azərbaycandakı nağd satış qiymətləri. Naked, sport, touring, adventure, cruiser və scooter seçimlərini müqayisə edin.",
+    title: "Bakıda motosiklet satışı və qiymətləri | CFMOTO",
+    description: "Bakıda CFMOTO motosikletlərinin və ZEEHO elektrik skuterinin nağd qiymətlərini müqayisə edin. Hissəli ödənişə baxın. Satış mərkəzi Babək prospekti 188-dədir.",
     eyebrow: "31 aktual motosiklet",
     heading: "CFMOTO motosiklet və ZEEHO skuter qiymətləri",
     intro: "Şəhər, touring, adventure, sport və gündəlik istifadə üçün CFMOTO motosikletlərini və ZEEHO elektrik skuterini aktual qiymətlərlə bir səhifədə müqayisə edin.",
-    summary: "Model kartlarında mühərrik sinfini və nağd satış qiymətini yoxlayın; texniki göstəricilər, rənglər və ödəniş hesablaması üçün model səhifəsini açın.",
+    summary: "Model kartlarında mühərrik sinfi və nağd qiymət göstərilir. Texniki göstəricilər, rənglər və aylıq ödəniş hesablaması üçün model səhifəsini açın.",
     body_heading: "Hansı motosiklet və ya skuter sizə uyğundur?",
     body: "CFMOTO naked modelləri şəhərdə çevik idarəetmə, SR seriyası sport xarakteri, MT modelləri isə uzun marşrut və dəyişən yol şəraiti üçün hazırlanıb. Cruiser və dual-sport seçimlərinə əlavə olaraq ZEEHO EZ4 səssiz elektrik ötürməsi ilə gündəlik şəhər marşrutlarına alternativ təqdim edir.",
     finance: "Mühərrik həcmi 300 cc-dək olan motosikletlərdə və 450SR modelində daxili hissəli ödəniş üçün minimum ilkin ödəniş 20%-dir. Digər benzin mühərrikli motosikletlərdə və ZEEHO EZ4 elektrik skuterində minimum ilkin ödəniş 40%, maksimal müddət 18 aydır.",
@@ -41,8 +41,8 @@ CONFIG = {
   },
   "kvadrosikl" => {
     type: "Kvadrosikl",
-    title: "Kvadrosikl (ATV) Satışı və Qiymətləri | CFMOTO Azerbaijan",
-    description: "CFMOTO kvadrosikl və ATV modelləri, xüsusiyyətləri və Azərbaycandakı nağd satış qiymətləri. Utility, touring, premium və youth ATV seçimləri.",
+    title: "Bakıda kvadrosikl (ATV) satışı və qiymətləri | CFMOTO",
+    description: "Bakıda CFMOTO CFORCE və GOES kvadrosikllərinin (ATV) qiymətlərini və texniki göstəricilərini müqayisə edin. İş və istirahət üçün modellərə baxın.",
     eyebrow: "10 aktual kvadrosikl",
     heading: "CFMOTO kvadrosikl və ATV qiymətləri",
     intro: "İş, təsərrüfat, istirahət və çətin relyef üçün CFMOTO CFORCE və GOES kvadrosikllərini qiymət və mühərrik sinfinə görə müqayisə edin.",
@@ -60,7 +60,7 @@ CONFIG = {
   "buggy" => {
     type: "Buggy",
     title: "Buggy və UTV Modelləri | CFMOTO Azerbaijan",
-    description: "CFMOTO buggy, SSV və UTV modelləri və Azərbaycandakı nağd satış qiymətləri. ZFORCE, UFORCE və U10 seriyalarını müqayisə edin.",
+    description: "Bakıda CFMOTO ZFORCE, UFORCE və U10 modellərinin qiymətlərini müqayisə edin. Off-road sürüşü, iş və yükdaşıma üçün buggy və UTV-lərə baxın.",
     eyebrow: "9 aktual buggy və UTV",
     heading: "CFMOTO buggy, SSV və UTV modelləri",
     intro: "Sport off-road, iş, yük və çoxnəfərlik marşrutlar üçün ZFORCE, UFORCE və U10 modellərini aktual qiymətlərlə müqayisə edin.",
@@ -156,12 +156,7 @@ def page_html(slug, config, items)
     HTML
   end.join
   faq = config[:faqs].map { |question, answer| "<details><summary>#{question}</summary><p>#{answer}</p></details>" }.join
-  credit_link = if slug == "motosiklet"
-    %(<p class="category-credit-link"><a class="button ghost" href="/kredit/">Kreditlə motosiklet: ilkin ödəniş və şərtlər</a></p>)
-  else
-    ""
-  end
-  finance_link = slug == "motosiklet" ? %(<p><a class="button ghost" href="/kredit/">Kredit və hissəli ödənişi müqayisə et</a></p>) : ""
+  finance_link = slug == "motosiklet" ? %(<p><a class="button ghost" href="/kredit/">Kreditlə motosiklet: ilkin ödəniş və şərtlər</a></p>) : ""
   category_links = CategoryConfig::SLUGS.map do |category|
     current = category == slug ? ' aria-current="page"' : ""
     %(<a href="/#{category}/"#{current}>#{CategoryConfig::LABELS.fetch(category)}</a>)
@@ -197,7 +192,7 @@ def page_html(slug, config, items)
     <body>
       <div class="topline">CFMOTO-nun Azərbaycanda rəsmi nümayəndəsi</div>
       <header class="content-header"><a class="brand" href="/" aria-label="CFMOTO Azerbaijan ana səhifə"><img src="/cfmoto-logo-black.png" alt="CFMOTO" width="159" height="34"/><b>AZƏRBAYCAN</b></a><nav class="content-nav" aria-label="Əsas menyu">#{category_links}<a href="/kredit/">Kredit</a><a href="/servis/">Servis</a></nav><a class="nav-cta" href="https://wa.me/#{SALES_WHATSAPP}?text=Salam%2C%20CFMOTO%20modeli%20haqq%C4%B1nda%20m%C9%99lumat%20almaq%20ist%C9%99yir%C9%99m" target="_blank" rel="noreferrer">Əlaqə</a></header>
-      <main><section class="content-hero"><nav class="breadcrumbs" aria-label="Naviqasiya yolu"><a href="/">Ana səhifə</a><span>›</span><span>#{CategoryConfig::LABELS.fetch(slug)}</span></nav><p class="eyebrow">#{config[:eyebrow]}</p><h1>#{config[:heading]}</h1><p>#{config[:intro]}</p></section><div class="content-main"><div class="content-wrap"><div class="category-summary"><p class="lead">#{config.fetch(:summary)}</p><div class="category-stat"><strong>#{items.size}</strong><span>aktual model və nağd satış qiyməti</span></div></div>#{credit_link}<section class="category-model-grid" aria-label="#{CategoryConfig::LABELS.fetch(slug)} model siyahısı">#{cards}</section><section class="category-copy-block prose"><h2>#{config[:body_heading]}</h2><p>#{config[:body]}</p><h2>Maliyyələşmə şərtləri</h2><p>#{config[:finance]}</p>#{finance_link}<div class="notice">Qiymətlər və məlumatlar yenilənə bilər. Yekun qiymət, komplektasiya və maliyyələşmə şərtlərini satış mütəxəssisi ilə dəqiqləşdirin.</div></section><section class="faq category-faq"><h2>Tez-tez verilən suallar</h2>#{faq}</section><div class="cta-box"><div><h2>Uyğun modeli seçin</h2><p>Modeli müqayisə edin və fərdi təklif üçün satış komandası ilə əlaqə saxlayın.</p></div><div class="cta-actions"><a class="button primary" href="/model-muqayisesi/">Modelləri müqayisə et</a><a class="button ghost" href="https://wa.me/#{SALES_WHATSAPP}" target="_blank" rel="noreferrer">Təklif al</a></div></div></div></div></main>
+      <main><section class="content-hero"><nav class="breadcrumbs" aria-label="Naviqasiya yolu"><a href="/">Ana səhifə</a><span>›</span><span>#{CategoryConfig::LABELS.fetch(slug)}</span></nav><p class="eyebrow">#{config[:eyebrow]}</p><h1>#{config[:heading]}</h1><p>#{config[:intro]}</p></section><div class="content-main"><div class="content-wrap"><div class="category-summary"><p class="lead">#{config.fetch(:summary)}</p><div class="category-stat"><strong>#{items.size}</strong><span>aktual model və nağd satış qiyməti</span></div></div><section class="category-model-grid" aria-label="#{CategoryConfig::LABELS.fetch(slug)} model siyahısı">#{cards}</section><section class="category-copy-block prose"><h2>#{config[:body_heading]}</h2><p>#{config[:body]}</p><h2>Maliyyələşmə şərtləri</h2><p>#{config[:finance]}</p>#{finance_link}<div class="notice">Qiymətlər və məlumatlar yenilənə bilər. Yekun qiymət, komplektasiya və maliyyələşmə şərtlərini satış mütəxəssisi ilə dəqiqləşdirin.</div></section><section class="faq category-faq"><h2>Tez-tez verilən suallar</h2>#{faq}</section><div class="cta-box"><div><h2>Uyğun modeli seçin</h2><p>Modeli müqayisə edin və fərdi təklif üçün satış komandası ilə əlaqə saxlayın.</p></div><div class="cta-actions"><a class="button primary" href="/model-muqayisesi/">Modelləri müqayisə et</a><a class="button ghost" href="https://wa.me/#{SALES_WHATSAPP}" target="_blank" rel="noreferrer">Təklif al</a></div></div></div></div></main>
       <aside class="content-links" aria-label="Faydalı məlumatlar"><div><a href="/motosiklet/">Motosikletlər →</a><a href="/kvadrosikl/">Kvadrosikllər →</a><a href="/buggy/">Buggy və UTV →</a><a href="/kredit/">Kredit şərtləri →</a><a href="/servis/">Rəsmi servis →</a></div></aside>
       <footer class="content-footer"><a class="brand" href="/"><img src="/cfmoto-logo-black.png" alt="CFMOTO" width="159" height="34"/><b>AZƏRBAYCAN</b></a><div><a href="/motosiklet/">Motosikletlər</a><a href="/kvadrosikl/">Kvadrosikllər</a><a href="/buggy/">Buggy və UTV</a><a href="/kredit/">Kredit</a><a href="/servis/">Servis</a></div><small>© 2026 CFMOTO Azerbaijan · SAZMOTO MMC. Bütün hüquqlar qorunur.</small></footer>
     </body>

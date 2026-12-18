@@ -47,7 +47,7 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
   const mobileTitle = descendants(mobileEntry, node => hasClass(node, 'home-mobile-title'))[0];
   assert.equal(mobileTitle.props.role, 'heading');
   assert.equal(mobileTitle.props['aria-level'], 1);
-  assert.equal(text(mobileTitle), locale === 'az' ? 'Modelini seç.' : 'Выберите свою модель.');
+  assert.equal(text(mobileTitle), locale === 'az' ? 'CFMOTO Azərbaycan' : 'CFMOTO Азербайджан');
   const mobileIntro = descendants(mobileEntry, node => hasClass(node, 'home-mobile-intro'))[0];
   assert(mobileIntro, `${locale} compact catalogue intro`);
   assert(text(mobileIntro).includes(locale === 'az' ? 'Motosiklet, skuter, ATV və buggy' : 'мотоциклы, скутеры, квадроциклы и багги'));

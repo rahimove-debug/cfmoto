@@ -5,10 +5,9 @@ require "json"
 require "uri"
 
 ROOT = File.expand_path("..", __dir__)
-PRICE_VALID_UNTIL = "2027-09-01"
-# Effective date of the offers republished with this metadata repair. Keep it
-# stable across rebuilds; do not invent a historical offer commencement date.
-OFFER_VALID_FROM = "2026-09-09"
+# Remove defaults from saved snapshots and keep dates authored for an
+# individual offer, such as the EZ4 launch and the December SR campaign.
+LEGACY_OFFER_DATES = { "priceValidUntil" => "2027-09-01", "validFrom" => "2026-09-09" }.freeze
 SELLER_URL = "https://cfmoto.az/"
 NEW_CONDITION = "https://schema.org/NewCondition"
 
@@ -88,10 +87,8 @@ def apply_product_structured_data_fixes!
           offer["availability"] = "https://schema.org/PreOrder"
           offer.delete("priceValidUntil")
           offer.delete("validFrom")
-        else
-          offer["priceValidUntil"] = PRICE_VALID_UNTIL
-          offer["validFrom"] ||= OFFER_VALID_FROM
         end
+        LEGACY_OFFER_DATES.each { |key, default| offer.delete(key) if offer[key] == default }
         offer["itemCondition"] = NEW_CONDITION
         seller = offer["seller"]
         seller["url"] ||= SELLER_URL if seller.is_a?(Hash)

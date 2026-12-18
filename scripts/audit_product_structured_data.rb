@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 require "json"
+require "date"
 require_relative "apply_product_structured_data_fixes"
 
 errors = []
@@ -30,14 +31,21 @@ products.each do |path, product|
 
   slug = model_slug(product)
   offer_properties = %w[price priceCurrency url itemCondition]
-  offer_properties.concat(%w[validFrom priceValidUntil]) unless slug == "cforce-c6-pro"
   offer_properties << "availability" unless slug == "zeeho-ez4"
   offer_properties.each do |property|
     errors << "#{label} Offer is missing #{property}" if offer[property].nil? || offer[property] == ""
   end
-  unless slug == "cforce-c6-pro"
-    errors << "#{label} Offer has the wrong price-validity date" unless offer["priceValidUntil"] == PRICE_VALID_UNTIL
-    errors << "#{label} Offer has an invalid start date" unless offer["validFrom"].to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) && offer["validFrom"] <= offer["priceValidUntil"]
+  LEGACY_OFFER_DATES.each do |property, default|
+    next unless offer.key?(property)
+
+    date = offer[property].to_s
+    errors << "#{label} Offer has a default #{property}" if date == default
+    errors << "#{label} Offer has an invalid #{property}" unless date.match?(/\A\d{4}-\d{2}-\d{2}\z/) && Date.iso8601(date).iso8601 == date
+  rescue Date::Error
+    errors << "#{label} Offer has an invalid #{property}"
+  end
+  if [offer["validFrom"], offer["priceValidUntil"]].all? { |date| date.is_a?(String) } && offer["validFrom"] > offer["priceValidUntil"]
+    errors << "#{label} Offer begins after its expiry"
   end
   errors << "#{label} Offer is not marked as new" unless offer["itemCondition"] == NEW_CONDITION
   errors << "#{label} Offer seller is missing its name" if offer.dig("seller", "name").to_s.empty?
@@ -63,6 +71,7 @@ ez4_products.each do |path, product|
   errors << "#{label}: EZ4 brand must be ZEEHO" unless product.dig("brand", "name") == "ZEEHO"
   errors << "#{label}: EZ4 SKU must remain ZH1300DT-3" unless product["sku"] == "ZH1300DT-3"
   errors << "#{label}: EZ4 price must be 2890 AZN" unless product.dig("offers", "price").to_s == "2890" && product.dig("offers", "priceCurrency") == "AZN"
+  errors << "#{label}: EZ4 offer start date is wrong" unless product.dig("offers", "validFrom") == "2026-10-27"
   errors << "#{label}: EZ4 stock status must not be invented" if product.dig("offers", "availability")
 end
 

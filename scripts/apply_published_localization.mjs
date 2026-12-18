@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {
-  configuratorPath, configuratorTitle, russianConfiguratorPath, russianCategories,
+  configuratorPath, configuratorTitle, configuratorDescription, russianConfiguratorPath, russianCategories,
   translateConfigurator,
 } from './configurator_ru_copy.mjs';
-import { publishedImageUrls } from './site_media.mjs';
+import { mediaAt, publishedImageUrls } from './site_media.mjs';
 import { russianProductDescription, russianProductName } from './catalog_ru_copy.mjs';
 import { contactProps, mobileCopy } from './mobile_layout.mjs';
 import { taskbarComponent } from './mobile_taskbar.mjs';
@@ -55,7 +55,27 @@ function russianSiteLinks(html) {
 }
 
 function configureTitle(html) {
-  return html.replaceAll('CFMOTO Aksesuar Konfiquratoru: Moto, ATV və Buggy | CFMOTO Azerbaijan', configuratorTitle);
+  return html.replaceAll('CFMOTO Aksesuar Konfiquratoru: Moto, ATV və Buggy | CFMOTO Azerbaijan', configuratorTitle)
+    .replaceAll('Moto, ATV və Buggy üçün aksesuar konfiquratoru | CFMOTO Azərbaycan', configuratorTitle)
+    .replaceAll('CFMOTO modelini seç, uyğun aksesuar paketini qur və satış komandası ilə paylaş.', configuratorDescription);
+}
+
+function localizeConfiguratorSocialImage(html) {
+  // The AZ preview contains Azerbaijani lettering. Use the existing official
+  // CFMOTO top-case photo for Russian sharing and keep the declared size in sync.
+  const image = '/gallery/800mt-x-2.webp';
+  const size = mediaAt(root)(image);
+  assert(size, 'Russian configurator preview image missing');
+  const [width, height] = size;
+  html = html.replace(/https:\/\/cfmoto\.az\/aksesuar-konfiquratoru\/(?:opengraph|twitter)-image\.png\?[\da-f]+/g, origin + image);
+  for (const [channel, attribute] of [['og', 'property'], ['twitter', 'name']]) {
+    for (const [property, previous, next] of [['type', 'image/png', 'image/webp'], ['width', '1200', width], ['height', '630', height]]) {
+      const key = `${channel}:image:${property}`;
+      html = html.replace(`${attribute}="${key}" content="${previous}"`, `${attribute}="${key}" content="${next}"`)
+        .replace(String.raw`\"${attribute}\":\"${key}\",\"content\":\"${previous}\"`, String.raw`\"${attribute}\":\"${key}\",\"content\":\"${next}\"`);
+    }
+  }
+  return html;
 }
 
 const configuratorHeaders = {
@@ -138,9 +158,11 @@ function writeConfigurator(locale, bundle, shell) {
   write(pageFile(own), localized);
 }
 writeConfigurator('az', azBundle, azShell);
-writeConfigurator('ru', ruBundle, translateConfigurator(azShell)
+writeConfigurator('ru', ruBundle, localizeConfiguratorSocialImage(translateConfigurator(azShell))
   .replaceAll('lang="az"', 'lang="ru"').replaceAll('\\"lang\\":\\"az\\"', '\\"lang\\":\\"ru\\"')
   .replaceAll('"inLanguage":"az"', '"inLanguage":"ru"')
+  .replaceAll('content="CFMOTO Azərbaycan"', 'content="CFMOTO Азербайджан"')
+  .replaceAll(String.raw`\"content\":\"CFMOTO Azərbaycan\"`, String.raw`\"content\":\"CFMOTO Азербайджан\"`)
   .replaceAll('az_AZ', 'ru_RU')
   .replaceAll(`"item":"${origin}/"`, `"item":"${origin}/ru/"`)
   .replace(/\/aksesuar-konfiquratoru\/(?=["\\#])/g, russianConfiguratorPath)
@@ -177,6 +199,13 @@ function translateNewsSchema(value) {
   if (value && typeof value === 'object') {
     const localized = Object.fromEntries(Object.entries(value).map(([key, val]) => [key, translateNewsSchema(val)]));
     if (localized.inLanguage) localized.inLanguage = 'ru';
+    if (localized['@type'] === 'BreadcrumbList') {
+      const home = localized.itemListElement.find(item => item.position === 1);
+      if (home?.item === `${origin}/`) home.item = `${origin}/ru/`;
+    }
+    if (['Product', 'Offer'].includes(localized['@type']) && localized.url?.startsWith(`${origin}/model/`)) {
+      localized.url = localized.url.replace(`${origin}/model/`, `${origin}/ru/model/`);
+    }
     return localized;
   }
   return value;

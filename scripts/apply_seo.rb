@@ -56,6 +56,7 @@ organization_schema = {
       "@id" => "#{SITE_ORIGIN}/#website",
       "url" => "#{SITE_ORIGIN}/",
       "name" => "CFMOTO Azerbaijan",
+      "alternateName" => ["CFMOTO Azərbaycan", "CFMOTO AZ"],
       "inLanguage" => "az",
       "publisher" => { "@id" => "#{SITE_ORIGIN}/#organization" }
     }
@@ -191,10 +192,10 @@ Dir.glob(File.join(ROOT, "assets", "*.css")).each do |path|
   File.write(path, css, encoding: "UTF-8")
 end
 
-model_urls = Dir.glob(File.join(ROOT, "model", "*", "index.html")).sort.map do |path|
-  slug = File.basename(File.dirname(path))
-  "#{SITE_ORIGIN}/model/#{slug}/"
+model_slugs = Dir.glob(File.join(ROOT, "model", "*", "index.html")).sort.map do |path|
+  File.basename(File.dirname(path))
 end
+model_urls = model_slugs.map { |slug| "#{SITE_ORIGIN}/model/#{slug}/" }
 
 content_urls = ContentConfig.urls(SITE_ORIGIN)
 category_urls = CategoryConfig::SLUGS.map { |slug| "#{SITE_ORIGIN}/#{slug}/" }
@@ -210,11 +211,7 @@ sitemap = [
 File.write(File.join(ROOT, "sitemap.xml"), sitemap)
 File.write(File.join(ROOT, "robots.txt"), "User-agent: *\nDisallow:\n\nSitemap: #{SITE_ORIGIN}/sitemap.xml\n")
 
-redirects = DomainConfig::LEGACY_PATH_REDIRECTS.dup
-model_urls.each do |url|
-  slug = url.split("/").reject(&:empty?).last
-  redirects["/#{slug}"] ||= "/model/#{slug}/"
-end
+redirects = DomainConfig.legacy_redirects(ROOT, model_slugs)
 redirect_file = [
   "# Former cfmoto.az paths; host-level redirects are configured separately in Cloudflare Rules.",
   *redirects.map { |source, destination| "#{source} #{destination} 301" },

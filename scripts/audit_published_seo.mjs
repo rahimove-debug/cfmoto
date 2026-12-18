@@ -31,9 +31,28 @@ for (const file of htmlFiles) {
   const links = tags(html, 'link');
   const canonical = links.filter(link => link.rel === 'canonical').map(link => link.href);
   assert.deepEqual(canonical, [expected], `${relative}: exactly one self canonical`);
-  assert(/<title>[^<]+<\/title>/.test(html), `${relative}: title missing`);
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+  assert(title, `${relative}: title missing`);
   assert.equal((html.match(/<h1\b/gi) || []).length, 1, `${relative}: one primary heading`);
-  for (const meta of tags(html, 'meta')) {
+  const metadata = tags(html, 'meta');
+  const content = key => metadata.find(meta => (meta.name || meta.property) === key)?.content;
+  if (relative === 'ru/index.html') {
+    for (const key of ['og:image:alt', 'twitter:image:alt']) {
+      assert(content(key)?.includes('Мотоцикл'), `${relative}: Russian social image text missing`);
+    }
+  }
+  if (/^(?:aksesuar-konfiquratoru|ru\/konfigurator-aksessuarov)\/index\.html$/.test(relative)) {
+    for (const channel of ['og', 'twitter']) {
+      assert.equal(content(`${channel}:title`), title, `${relative}: ${channel} title differs from page title`);
+      assert.equal(content(`${channel}:description`), content('description'), `${relative}: ${channel} description differs from page description`);
+      if (relative.startsWith('ru/')) {
+        const image = content(`${channel}:image`);
+        assert(image?.startsWith(`${origin}/gallery/`) && fs.existsSync(localFile(image)), `${relative}: Russian social image missing`);
+        assert.equal(content(`${channel}:image:type`), 'image/webp', `${relative}: Russian social image type`);
+      }
+    }
+  }
+  for (const meta of metadata) {
     if (/^(robots|googlebot)$/i.test(meta.name || '')) {
       assert(!/\b(noindex|none)\b/i.test(meta.content || ''), `${relative}: indexing blocked`);
     }
@@ -92,21 +111,33 @@ assert(!/X-Robots-Tag:\s*.*\b(noindex|none)\b/i.test(read(path.join(dist, '_head
 let products = 0;
 function inspectSchema(value, relative) {
   if (!value || typeof value !== 'object') return;
+  if (/^ru\/novosti\/[^/]+\/index\.html$/.test(relative) && value['@type'] === 'BreadcrumbList') {
+    assert.equal(value.itemListElement.find(item => item.position === 1)?.item, `${origin}/ru/`, `${relative}: Russian home breadcrumb`);
+  }
   if (value['@type'] === 'Product') {
     products++;
     const offer = value.offers;
     assert(offer?.['@type'] === 'Offer', `${relative}: Product offer missing`);
     assert.equal(offer.priceCurrency, 'AZN', `${relative}: Product currency`);
-    const c6Preorder = /(?:^|\/)model\/cforce-c6-pro\//.test(relative) || /\/model\/cforce-c6-pro\/$/.test(offer.url || '');
-    if (c6Preorder) {
+    const slug = offer.url?.match(/\/model\/([^/]+)\/$/)?.[1];
+    if (slug === 'cforce-c6-pro') {
       assert.equal(String(offer.price), '16900', `${relative}: C6 preorder price`);
       assert.equal(offer.availability, 'https://schema.org/PreOrder', `${relative}: C6 preorder availability`);
       assert.equal(offer.validFrom, undefined, `${relative}: C6 offer start date must not be invented`);
       assert.equal(offer.priceValidUntil, undefined, `${relative}: C6 offer end date must not be invented`);
-    } else {
-      assert(/^\d{4}-\d{2}-\d{2}$/.test(offer.validFrom || ''), `${relative}: offer start date missing`);
-      assert(Number.isFinite(Date.parse(offer.validFrom)) && offer.validFrom <= offer.priceValidUntil, `${relative}: invalid offer dates`);
     }
+    if (slug === 'zeeho-ez4') assert.equal(offer.validFrom, '2026-10-27', `${relative}: EZ4 offer start`);
+    if (['675sr-r', '750sr-s'].includes(slug)) assert.equal(offer.priceValidUntil, '2026-12-31', `${relative}: SR campaign expiry`);
+    if (['450cl-c', '800mt-x'].includes(slug)) assert.equal(offer.priceValidUntil, undefined, `${relative}: stock-limited campaign has no stated expiry`);
+    for (const [key, previousDefault] of [['validFrom', '2026-09-09'], ['priceValidUntil', '2027-09-01']]) {
+      const date = offer[key];
+      if (date === undefined) continue;
+      assert.notEqual(date, previousDefault, `${relative}: legacy default ${key}`);
+      assert(/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) &&
+        new Date(date).toISOString().startsWith(date), `${relative}: invalid ${key}`);
+    }
+    if (offer.validFrom && offer.priceValidUntil) assert(offer.validFrom <= offer.priceValidUntil, `${relative}: offer starts after expiry`);
+    if (relative.startsWith('ru/novosti/')) assert(offer.url?.startsWith(`${origin}/ru/model/`), `${relative}: Russian product offer URL`);
     assert(pages.has(offer.url), `${relative}: offer destination is not canonical`);
   }
   Object.values(value).forEach(child => inspectSchema(child, relative));

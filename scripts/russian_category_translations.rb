@@ -2,7 +2,7 @@
 
 module RussianCategoryTranslations
   MAP = {
-    "Model kartlarında mühərrik sinfini və nağd satış qiymətini yoxlayın; texniki göstəricilər, rənglər və ödəniş hesablaması üçün model səhifəsini açın." => "Сравните класс двигателя и цену при оплате наличными в карточках. Характеристики, цвета и расчёт платежей доступны на странице модели.",
+    "Model kartlarında mühərrik sinfi və nağd qiymət göstərilir. Texniki göstəricilər, rənglər və aylıq ödəniş hesablaması üçün model səhifəsini açın." => "В карточках указаны класс двигателя и цена при оплате наличными. Характеристики, цвета и расчёт ежемесячного платежа доступны на странице модели.",
     "Hər kvadrosiklin mühərrik sinfi və nağd satış qiyməti aşağıda göstərilir. Avadanlıq və texniki göstəriciləri model səhifəsində yoxlayın." => "Ниже указаны класс двигателя и цена каждого квадроцикла при оплате наличными. Комплектацию и технические характеристики смотрите на странице модели.",
     "Oturacaq və yükdaşıma ehtiyacınıza uyğun modeli seçin, sonra onun texniki göstəricilərini və ödəniş imkanlarını nəzərdən keçirin." => "Выберите модель с подходящим числом мест и грузоподъёмностью, затем изучите её технические характеристики и варианты оплаты.",
     "Mühərrik həcmi 300 cc-dək olan motosikletlərdə və 450SR modelində daxili hissəli ödəniş üçün minimum ilkin ödəniş 20%-dir. Digər motosikletlərdə minimum ilkin ödəniş 40%, maksimal müddət 18 aydır." => "Для мотоциклов с объёмом двигателя до 300 см³ включительно и модели 450SR минимальный первоначальный взнос по рассрочке составляет 20%. Для остальных мотоциклов — 40%, максимальный срок — 18 месяцев.",
@@ -45,12 +45,12 @@ module RussianCategoryTranslations
     "CFMOTO motosiklet satışı və qiymətləri" => "Мотоциклы CFMOTO: модели и цены",
     "CFMOTO kvadrosikl və ATV qiymətləri" => "Квадроциклы и ATV CFMOTO: модели и цены",
     "CFMOTO buggy, SSV və UTV modelləri" => "Багги, SSV и UTV CFMOTO",
-    "Motosiklet Satışı və Qiymətləri | CFMOTO Azerbaijan" => "Продажа и цены на мотоциклы | CFMOTO Азербайджан",
-    "Kvadrosikl (ATV) Satışı və Qiymətləri | CFMOTO Azerbaijan" => "Продажа и цены на квадроциклы (ATV) | CFMOTO Азербайджан",
+    "Bakıda motosiklet satışı və qiymətləri | CFMOTO" => "Купить мотоцикл в Баку, цены | CFMOTO",
+    "Bakıda kvadrosikl (ATV) satışı və qiymətləri | CFMOTO" => "Купить квадроцикл (ATV) в Баку, цены | CFMOTO",
     "Buggy və UTV Modelləri | CFMOTO Azerbaijan" => "Модели багги и UTV | CFMOTO Азербайджан",
-    "CFMOTO motosiklet modelləri və Azərbaycandakı nağd satış qiymətləri. Naked, sport, touring, adventure, cruiser və scooter seçimlərini müqayisə edin." => "Мотоциклы CFMOTO и актуальные цены в Азербайджане. Сравните нейкеды, спортивные, туристические модели, эндуро, круизеры и скутеры.",
-    "CFMOTO kvadrosikl və ATV modelləri, xüsusiyyətləri və Azərbaycandakı nağd satış qiymətləri. Utility, touring, premium və youth ATV seçimləri." => "Квадроциклы и ATV CFMOTO, характеристики и актуальные цены в Азербайджане. Утилитарные, туристические, премиальные и детские модели ATV.",
-    "CFMOTO buggy, SSV və UTV modelləri və Azərbaycandakı nağd satış qiymətləri. ZFORCE, UFORCE və U10 seriyalarını müqayisə edin." => "Багги, SSV и UTV CFMOTO и актуальные цены в Азербайджане. Сравните серии ZFORCE, UFORCE и U10.",
+    "Bakıda CFMOTO motosikletlərinin və ZEEHO elektrik skuterinin nağd qiymətlərini müqayisə edin. Hissəli ödənişə baxın. Satış mərkəzi Babək prospekti 188-dədir." => "Сравните цены на мотоциклы CFMOTO и электроскутер ZEEHO в Баку. Посмотрите условия рассрочки. Салон на проспекте Бабека, 188.",
+    "Bakıda CFMOTO CFORCE və GOES kvadrosikllərinin (ATV) qiymətlərini və texniki göstəricilərini müqayisə edin. İş və istirahət üçün modellərə baxın." => "Цены и характеристики квадроциклов CFMOTO CFORCE и GOES в Баку. Сравните модели ATV для работы и отдыха.",
+    "Bakıda CFMOTO ZFORCE, UFORCE və U10 modellərinin qiymətlərini müqayisə edin. Off-road sürüşü, iş və yükdaşıma üçün buggy və UTV-lərə baxın." => "Сравните цены на CFMOTO ZFORCE, UFORCE и U10 в Баку. Багги для бездорожья и UTV для работы и перевозки грузов.",
     "Maliyyələşmə şərtləri" => "Условия финансирования",
     "Modelləri müqayisə et" => "Сравнить модели",
     "Uyğun modeli seçin" => "Выберите подходящую модель",

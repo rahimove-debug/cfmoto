@@ -376,12 +376,12 @@ end
 
 category_expectations = {
   "motosiklet" => {
-    title: "Motosiklet Satışı və Qiymətləri | CFMOTO Azerbaijan",
+    title: "Bakıda motosiklet satışı və qiymətləri | CFMOTO",
     count: 31,
     required: ["CFMOTO motosiklet və ZEEHO skuter qiymətləri", "Maliyyələşmə şərtləri", "20%", "40%", "ZEEHO EZ4"]
   },
   "kvadrosikl" => {
-    title: "Kvadrosikl (ATV) Satışı və Qiymətləri | CFMOTO Azerbaijan",
+    title: "Bakıda kvadrosikl (ATV) satışı və qiymətləri | CFMOTO",
     count: 10,
     required: ["CFMOTO kvadrosikl və ATV qiymətləri", "Maliyyələşmə şərtləri", "50%"]
   },
@@ -517,15 +517,25 @@ else
     redirects[source] = destination
   end
 
-  expected_redirects = DomainConfig::LEGACY_PATH_REDIRECTS.dup
-  Dir.glob(File.join(ROOT, "model", "*", "index.html")).sort.each do |path|
-    slug = File.basename(File.dirname(path))
-    expected_redirects["/#{slug}"] ||= "/model/#{slug}/"
+  model_slugs = Dir.glob(File.join(ROOT, "model", "*", "index.html")).sort.map do |path|
+    File.basename(File.dirname(path))
   end
+  expected_redirects = DomainConfig.legacy_redirects(ROOT, model_slugs)
   missing_redirects = expected_redirects.reject { |source, destination| redirects[source] == destination }
   unexpected_redirects = redirects.reject { |source, destination| expected_redirects[source] == destination }
   errors << "_redirects is missing or misroutes: #{missing_redirects.keys.join(', ')}" unless missing_redirects.empty?
   errors << "_redirects has unexpected rules: #{unexpected_redirects.keys.join(', ')}" unless unexpected_redirects.empty?
+
+  {
+    "/450mt/" => "/model/450mt/",
+    "/800mt-x-2/" => "/model/800mt-x/",
+    "/papi%CC%87o-xo-125/" => "/model/papio-xo/"
+  }.each do |source, destination|
+    errors << "_redirects is missing legacy slash alias #{source}" unless redirects[source] == destination
+  end
+  %w[/motosiklet/ /kvadrosikl/ /buggy/].each do |source|
+    errors << "_redirects shadows canonical category #{source}" if redirects.key?(source)
+  end
 end
 
 host_redirects_path = File.join(ROOT, "cloudflare", "domain-redirects.json")

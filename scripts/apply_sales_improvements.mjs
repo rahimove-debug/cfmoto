@@ -151,8 +151,8 @@ const locales = {
     creditRoute: 'kredit/index.html', creditHeading: 'Alış üçün tələb olunan məlumatlar', internalHeading: 'Daxili hissəli ödəniş', bankHeading: 'Bank krediti',
     mobile: {
       aria: 'CFMOTO mobil giriş', eyebrow: 'RƏSMİ CFMOTO AZƏRBAYCAN',
-      catalogEyebrow: 'MODEL SIRASI', title: 'Modelini seç.',
-      summary: 'Motosiklet, skuter, ATV və buggy modellərini müqayisə et.',
+      catalogEyebrow: 'RƏSMİ NÜMAYƏNDƏ', title: 'CFMOTO Azərbaycan',
+      summary: 'Motosiklet, skuter, ATV və buggy modellərinə və qiymətlərinə bax.',
       primary: 'Modellərə və qiymətlərə bax', whatsapp: 'WhatsApp-da təklif al',
       categoriesLabel: 'Məhsul kateqoriyaları',
       categories: [['Motosiklet', '/motosiklet/'], ['ATV', '/kvadrosikl/'], ['Buggy', '/buggy/']],
@@ -180,8 +180,8 @@ const locales = {
     creditRoute: 'ru/kredit/index.html', creditHeading: 'Что нужно для покупки', internalHeading: 'Внутренняя рассрочка', bankHeading: 'Банковский кредит',
     mobile: {
       aria: 'Мобильная главная CFMOTO', eyebrow: 'ОФИЦИАЛЬНЫЙ CFMOTO АЗЕРБАЙДЖАН',
-      catalogEyebrow: 'МОДЕЛЬНЫЙ РЯД', title: 'Выберите свою модель.',
-      summary: 'Сравните мотоциклы, скутеры, квадроциклы и багги.',
+      catalogEyebrow: 'ОФИЦИАЛЬНЫЙ ДИЛЕР', title: 'CFMOTO Азербайджан',
+      summary: 'Сравните модели и цены на мотоциклы, скутеры, квадроциклы и багги.',
       primary: 'Смотреть модели и цены', whatsapp: 'Получить предложение в WhatsApp',
       categoriesLabel: 'Категории техники',
       categories: [['Мотоциклы', '/ru/motocikly/'], ['Квадроциклы', '/ru/kvadrocikly/'], ['Багги', '/ru/buggy/']],

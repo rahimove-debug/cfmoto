@@ -53,18 +53,18 @@ RU_CONTENT_META = {
 
 RU_CATEGORY_META = {
   "motocikly" => {
-    title: "Продажа и цены на мотоциклы | CFMOTO Азербайджан",
-    description: "Мотоциклы CFMOTO и электрический скутер ZEEHO, актуальные цены в Азербайджане. Сравните нейкеды, спортивные, туристические модели, эндуро, круизеры и скутеры.",
+    title: "Купить мотоцикл в Баку, цены | CFMOTO",
+    description: "Сравните цены на мотоциклы CFMOTO и электроскутер ZEEHO в Баку. Посмотрите условия рассрочки. Салон на проспекте Бабека, 188.",
     heading: "Мотоциклы CFMOTO и скутер ZEEHO: модели и цены"
   },
   "kvadrocikly" => {
-    title: "Продажа и цены на квадроциклы (ATV) | CFMOTO Азербайджан",
-    description: "Квадроциклы и ATV CFMOTO, характеристики и актуальные цены в Азербайджане. Утилитарные, туристические, премиальные и детские модели ATV.",
+    title: "Купить квадроцикл (ATV) в Баку, цены | CFMOTO",
+    description: "Цены и характеристики квадроциклов CFMOTO CFORCE и GOES в Баку. Сравните модели ATV для работы и отдыха.",
     heading: "Квадроциклы и ATV CFMOTO: модели и цены"
   },
   "buggy" => {
-    title: "Модели багги и UTV | CFMOTO Азербайджан",
-    description: "Багги, SSV и UTV CFMOTO и актуальные цены в Азербайджане. Сравните серии ZFORCE, UFORCE и U10.",
+    title: "Купить багги и UTV в Баку, цены | CFMOTO",
+    description: "Сравните цены на CFMOTO ZFORCE, UFORCE и U10 в Баку. Багги для бездорожья и UTV для работы и перевозки грузов.",
     heading: "Багги, SSV и UTV CFMOTO"
   }
 }.freeze
@@ -241,7 +241,9 @@ def set_russian_metadata!(html, entry, source_html)
   set_tag!(html, %r{<meta property="og:url" content="[^"]*"\s*/>}, %(<meta property="og:url" content="#{canonical}"/>), "og:url")
   set_tag!(html, %r{<meta name="twitter:title" content="[^"]*"\s*/>}, %(<meta name="twitter:title" content="#{title}"/>), "twitter:title")
   set_tag!(html, %r{<meta name="twitter:description" content="[^"]*"\s*/>}, %(<meta name="twitter:description" content="#{description}"/>), "twitter:description")
-  if entry[:kind] == :content
+  if entry[:kind] == :home
+    html.gsub!(/CFMOTO (?:Azerbaijan|Азербайджан) motosiklet modeli/, "Мотоцикл CFMOTO Азербайджан")
+  elsif entry[:kind] == :content
     html.sub!(%r{<h1>(.*?)</h1>}m, "<h1>#{RU_CONTENT_META.fetch(entry[:ru_slug]).fetch(:heading)}</h1>")
   elsif entry[:kind] == :category
     html.sub!(%r{<h1>(.*?)</h1>}m, "<h1>#{RU_CATEGORY_META.fetch(entry[:ru_slug]).fetch(:heading)}</h1>")

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "uri"
+
 module DomainConfig
   SITE_ORIGIN = "https://cfmoto.az"
   GA4_MEASUREMENT_ID = "G-X0Y85BJ9ST"
@@ -98,4 +100,20 @@ module DomainConfig
     "/shima-ayaqqab%C4%B1-1" => "/#servis",
     "/muc-off-yaglama" => "/#servis"
   }.freeze
+
+  def self.legacy_redirects(root, model_slugs)
+    redirects = LEGACY_PATH_REDIRECTS.dup
+    model_slugs.each { |slug| redirects["/#{slug}"] ||= "/model/#{slug}/" }
+
+    redirects.to_a.each do |source, destination|
+      next if source.end_with?("/")
+
+      alternate = "#{source}/"
+      next if alternate == destination.split(/[?#]/, 2).first
+      next if File.file?(File.join(root, URI::DEFAULT_PARSER.unescape(alternate), "index.html"))
+
+      redirects[alternate] ||= destination
+    end
+    redirects
+  end
 end

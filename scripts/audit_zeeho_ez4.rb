@@ -210,7 +210,8 @@ if File.file?(sitemap_path)
     entry = sitemap[%r{<url><loc>#{Regexp.escape(url)}</loc>.*?</url>}m]
     errors << "Sitemap entry is missing for #{url}" unless entry
     next unless entry
-    errors << "Sitemap lastmod is wrong for #{url}" unless entry.include?("<lastmod>2026-10-27</lastmod>")
+    lastmod = entry[%r{<lastmod>(\d{4}-\d{2}-\d{2})</lastmod>}, 1]
+    errors << "Sitemap lastmod is wrong for #{url}" unless lastmod && lastmod >= "2026-10-27"
     errors << "Sitemap alternates are incomplete for #{url}" unless entry.include?(%(hreflang="az" href="#{AZ_URL}")) && entry.include?(%(hreflang="ru" href="#{RU_URL}")) && entry.include?(%(hreflang="x-default" href="#{AZ_URL}"))
   end
 else
