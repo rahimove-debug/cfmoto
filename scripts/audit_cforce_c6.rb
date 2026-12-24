@@ -122,6 +122,7 @@ if File.file?(ru_path)
   errors << "RU: C6-specific WhatsApp preorder message is missing" if whatsapp_links.empty? || whatsapp_links.any? { |link| !link.include?("CFORCE+C6+PRO") || !link.include?("16+900+AZN") }
 end
 
+expected_home_cards = PUBLISHED ? JSON.parse(read(File.join(ROOT, "sales-build.json"))).fetch("featured").size : 51
 {
   "AZ home" => File.join(ROOT, "index.html"),
   "RU home" => File.join(ROOT, "ru", "index.html")
@@ -129,8 +130,7 @@ end
   next errors << "#{label}: page is missing" unless File.file?(path)
 
   html = read(path)
-  expected_cards = PUBLISHED ? 8 : 51
-  errors << "#{label}: expected #{expected_cards} model cards" unless html.scan('class="model-card"').size == expected_cards
+  errors << "#{label}: expected #{expected_home_cards} model cards" unless html.scan('class="model-card"').size == expected_home_cards
   card_pattern = %r{<article class="model-card">(?:(?!</article>).)*href="/(?:ru/)?model/cforce-c6-pro/"(?:(?!</article>).)*</article>}m
   errors << "#{label}: C6 homepage card must appear exactly once" unless html.scan(card_pattern).size == 1
   errors << "#{label}: C6 card image is missing" unless html.include?("/models/cards/cforce-c6-pro.webp")

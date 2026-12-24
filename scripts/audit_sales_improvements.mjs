@@ -9,6 +9,8 @@ const dist = path.join(root, 'dist');
 const assets = path.join(dist, 'assets');
 const read = file => fs.readFileSync(file, 'utf8');
 const manifest = JSON.parse(read(path.join(dist, 'sales-build.json')));
+const featuredSlugs = ['550cl-c', '800mt-x', '750sr-s', '450mt', '150sc', 'aura-150', 'cforce-c5', 'cforce-c6-pro', 'z10'];
+assert.deepEqual(manifest.featured, featuredSlugs, 'Published homepage model order');
 const text = node => typeof node === 'string' || typeof node === 'number' ? String(node) : Array.isArray(node) ? node.map(text).join('') : node?.props ? text(node.props.children) : '';
 const hasClass = (node, name) => node.props?.className?.split(' ').includes(name);
 
@@ -17,8 +19,10 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
   const html = read(path.join(dist, files.home));
   assert.equal(html.match(/<main>.*?<\/main>/s)?.[0], render(tree), `${locale} home HTML/client parity`);
   const cards = descendants(tree, node => hasClass(node, 'model-card'));
-  assert.equal(cards.length, 8, `${locale} featured model count`);
-  assert.equal(new Set(cards.map(card => text(descendants(card, node => node.tag === 'h3')[0]))).size, 8);
+  assert.equal(cards.length, featuredSlugs.length, `${locale} featured model count`);
+  assert.equal(new Set(cards.map(card => text(descendants(card, node => node.tag === 'h3')[0]))).size, featuredSlugs.length);
+  const launchBadge = descendants(cards[0], node => hasClass(node, 'badge'))[0];
+  assert.equal(text(launchBadge), locale === 'az' ? 'Yeni model' : 'Новая модель', `${locale} 550CL-C launch badge`);
   const select = descendants(tree, node => node.tag === 'select')[0];
   const options = descendants(select, node => node.tag === 'option');
   assert.equal(options.length, 49, `${locale} full calculator catalog`);
@@ -106,7 +110,7 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
   assert.equal(text(selectedScooterButtons[0]), scooterLabel, `${locale} scooter filter selected state`);
   const motorcycleTree = homeModule(assets, files.page, files.menu, [false, 'moto', motorcycleLabel]).tree;
   const motorcycleSlugs = cardSlugs(motorcycleTree);
-  const motorcyclePrioritySlugs = ['675sr-r', '750sr-s', '675nk', '800mt-x', '450sr-s'];
+  const motorcyclePrioritySlugs = ['550cl-c', '675sr-r', '750sr-s', '675nk', '800mt-x', '450sr-s'];
   assert.deepEqual(motorcycleSlugs.slice(0, motorcyclePrioritySlugs.length), motorcyclePrioritySlugs, `${locale} priority motorcycle order`);
   assert.equal(motorcycleSlugs.length, models.filter(model => model.type === motorcycleType).length - scooterSlugs.length, `${locale} motorcycle filter count`);
   assert.equal(new Set(motorcycleSlugs).size, motorcycleSlugs.length, `${locale} motorcycle filter has no duplicates`);
@@ -114,7 +118,7 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
   const selectedMotorcycleButtons = descendants(descendants(motorcycleTree, node => hasClass(node, 'filter-row'))[0], node => node.tag === 'button' && node.props['aria-selected']);
   assert.equal(selectedMotorcycleButtons.length, 1, `${locale} one selected motorcycle filter`);
   assert.equal(text(selectedMotorcycleButtons[0]), motorcycleLabel, `${locale} motorcycle filter selected state`);
-  assert.deepEqual(cardSlugs(tree), ['800mt-x', '750sr-s', '450mt', '150sc', 'aura-150', 'cforce-c5', 'cforce-c6-pro', 'z10'], `${locale} compact catalogue featured order`);
+  assert.deepEqual(cardSlugs(tree), featuredSlugs, `${locale} compact catalogue featured order`);
 
   // ATV and Buggy filters remain complete after the scooter split.
   for (const category of filterLabels.slice(3)) {

@@ -18,8 +18,9 @@ import { addModelFinanceControls, prepareStandaloneFinance } from './finance_con
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const assets = path.join(dist, 'assets');
-const featured = ['800mt-x', '750sr-s', '450mt', '150sc', 'aura-150', 'cforce-c5', 'cforce-c6-pro', 'z10'];
-const motorcyclePriority = ['675sr-r', '750sr-s', '675nk', '800mt-x', '450sr-s'];
+const newModelSlug = '550cl-c';
+const featured = [newModelSlug, '800mt-x', '750sr-s', '450mt', '150sc', 'aura-150', 'cforce-c5', 'cforce-c6-pro', 'z10'];
+const motorcyclePriority = [newModelSlug, '675sr-r', '750sr-s', '675nk', '800mt-x', '450sr-s'];
 const read = file => fs.readFileSync(file, 'utf8');
 const write = (file, text) => fs.writeFileSync(file, text);
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
@@ -139,6 +140,7 @@ const locales = {
     catalogNote: ' seçilmiş model. Tam model sırasına kateqoriyalar üzrə baxın.',
     categoryNote: ' model. Kateqoriyanın bütün modelləri göstərilir.',
     catalogLabel: 'Tam model sırası',
+    newModelBadge: 'Yeni model',
     categories: [['Motosikletlər', '/motosiklet/'], ['Kvadrosikllər', '/kvadrosikl/'], ['Buggy və UTV', '/buggy/']],
     oldCashLabel: 'Yekun nağd qiymət', cashLabel: 'Nağd qiymət', totalLabel: 'Ümumi ödəniş · ilkin ödəniş daxil', bankTotalLabel: 'Təxmini ümumi ödəniş · ilkin ödəniş daxil', surchargeLabel: 'Hissəli ödəniş üzrə əlavə məbləğ', bankSurchargeLabel: 'Bank krediti üzrə təxmini əlavə məbləğ',
     oldEligibility: 'A kateqoriyalı sürücülük vəsiqəsi tələb olunur. Zəmanət: 2 il və ya 24.000 km.',
@@ -168,6 +170,7 @@ const locales = {
     catalogNote: ' избранных моделей. Полный модельный ряд — в разделах каталога.',
     categoryNote: ' моделей. Показаны все модели выбранной категории.',
     catalogLabel: 'Полный модельный ряд',
+    newModelBadge: 'Новая модель',
     categories: [['Мотоциклы', '/ru/motocikly/'], ['Квадроциклы', '/ru/kvadrocikly/'], ['Багги и UTV', '/ru/buggy/']],
     oldCashLabel: 'Итоговая цена при оплате наличными', cashLabel: 'Цена при оплате наличными', totalLabel: 'Всего к оплате · включая первоначальный взнос', bankTotalLabel: 'Примерная общая сумма · включая первоначальный взнос', surchargeLabel: 'Переплата по рассрочке', bankSurchargeLabel: 'Примерная переплата по банковскому кредиту',
     oldEligibility: 'Требуется водительское удостоверение категории A. Гарантия: 2 года или 24 000 км.',
@@ -315,7 +318,25 @@ for (const [language, copy] of Object.entries(locales)) {
   page = replace(page, 'className:`category-grid`,children:', 'className:`category-grid`,ref:categoryImageRef,children:', language + ' observe both category panels');
   page = replace(page, 'className:`category-panel motorcycles`,children:', 'className:`category-panel motorcycles`,style:categoryImageVisible?{"--category-image":"url(/official-800mtx-hero-optimized-v1.webp)"}:void 0,children:', `${language} lazy category image`);
   const selection = `C=(0,s.useMemo)(()=>p===\`${copy.all}\`?a:a.filter(e=>e.type===p),[p])`;
-  const selectionNew = `C=(0,s.useMemo)(()=>{const featured=${JSON.stringify(featured)},motorcyclePriority=${JSON.stringify(motorcyclePriority)},ordered=[...featured.map(slug=>a.find(model=>model.slug===slug)),...a.filter(model=>!featured.includes(model.slug))].filter(Boolean),isScooter=model=>model.segment===\`${copy.scooterSegment}\`;if(p===\`${copy.all}\`)return ordered.slice(0,8);if(p===\`${copy.scooter}\`)return ordered.filter(isScooter);if(p===\`${copy.motorcycle}\`){const motorcycles=ordered.filter(model=>model.type===\`${copy.motorcycle}\`&&!isScooter(model));return[...motorcyclePriority.map(slug=>motorcycles.find(model=>model.slug===slug)),...motorcycles.filter(model=>!motorcyclePriority.includes(model.slug))].filter(Boolean)}return ordered.filter(model=>model.type===p)},[p])`;
+  const selectionNew = `C=(0,s.useMemo)(()=>{
+    const featured=${JSON.stringify(featured)};
+    const motorcyclePriority=${JSON.stringify(motorcyclePriority)};
+    const ordered=[
+      ...featured.map(slug=>a.find(model=>model.slug===slug)),
+      ...a.filter(model=>!featured.includes(model.slug))
+    ].filter(Boolean);
+    const isScooter=model=>model.segment===${JSON.stringify(copy.scooterSegment)};
+    if(p===${JSON.stringify(copy.all)}) return ordered.slice(0,featured.length);
+    if(p===${JSON.stringify(copy.scooter)}) return ordered.filter(isScooter);
+    if(p===${JSON.stringify(copy.motorcycle)}) {
+      const motorcycles=ordered.filter(model=>model.type===p&&!isScooter(model));
+      return [
+        ...motorcyclePriority.map(slug=>motorcycles.find(model=>model.slug===slug)),
+        ...motorcycles.filter(model=>!motorcyclePriority.includes(model.slug))
+      ].filter(Boolean);
+    }
+    return ordered.filter(model=>model.type===p);
+  },[p])`;
   page = replace(page, selection, selectionNew, `${language} catalog selection`);
   const filterLiteral = labels => `[${labels.map(label => `\`${label}\``).join(',')}]`;
   page = replace(page, `children:${filterLiteral(copy.oldModelFilters)}.map`, `children:${filterLiteral(copy.modelFilters)}.map`, `${language} scooter filter tab`);
@@ -331,6 +352,10 @@ for (const [language, copy] of Object.entries(locales)) {
   const links = copy.categories.map(([label, href]) => `(0,c.jsx)(\`a\`,{className:\`button ghost\`,href:\`${href}\`,children:\`${label} →\`})`).join(',');
   page = page.replace(notePattern, `(0,c.jsxs)(\`p\`,{className:\`catalog-note\`,children:[C.length,p===\`${copy.all}\`?\`${copy.catalogNote}\`:\`${copy.categoryNote}\`]}),(0,c.jsxs)(\`nav\`,{className:\`catalog-links\`,\"aria-label\":\`${copy.catalogLabel}\`,children:[${links}]})`);
   page = applyHomeRail(page, assets, language, links);
+  const modelBadge = 'e.badge&&(0,c.jsx)(`span`,{className:`badge`,children:e.badge})';
+  const featuredLaunch = `e.slug===${JSON.stringify(newModelSlug)}`;
+  const homepageBadge = `(${featuredLaunch}||e.badge)&&(0,c.jsx)(\`span\`,{className:\`badge\`,children:${featuredLaunch}?${JSON.stringify(copy.newModelBadge)}:e.badge})`;
+  page = replace(page, modelBadge, homepageBadge, `${language} homepage launch badge`);
   const homeResult = /\(0,c\.jsxs\)\(`p`,\{children:\[_===`[^`]+`\?`[^`]+`:`[^`]+`,o\(financedWithInterest\),` AZN`\]\}\)/;
   assert(homeResult.test(page), `${language} home result not found`);
   page = page.replace(homeResult, match => `${match},(0,c.jsxs)(\`p\`,{className:\`finance-total\`,children:[_===\`${copy.bankMode}\`?\`${copy.bankTotalLabel}: \`:\`${copy.totalLabel}: \`,o(M+financedWithInterest),\` AZN\`]})`);
@@ -502,4 +527,4 @@ for (const file of walk(dist).filter(file => /\.(html|txt)$/.test(file))) {
   write(file, content);
 }
 write(path.join(dist, 'sales-build.json'), JSON.stringify({ revision, featured, bankMaxMonths: 36, price150SC: 5490, locales: Object.fromEntries(Object.entries(locales).map(([language, copy]) => [language, { home: copy.home, page: names[copy.page], menu: names[copy.menu], finance: names[copy.finance] }])) }, null, 2));
-console.log(`Sales improvements ready: 8 featured models, 51 catalogue models, 49 calculator options, 102 localized model pages and 94 React calculator pages; revision ${revision}`);
+console.log(`Sales improvements ready: ${featured.length} featured models, 51 catalogue models, 49 calculator options, 102 localized model pages and 94 React calculator pages; revision ${revision}`);
