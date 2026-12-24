@@ -22,6 +22,13 @@
 }
 .model-page .product-copy .hero-actions .accessory-model-cta span { color: inherit; }
 .category-hero-actions .accessory-hero-button { color: #fff; border-color: #aab7b8; }
+.category-hero-moto { background-position: 30% center; }
+.category-hero-featured.category-hero-launch {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.category-hero-launch > span:first-child strong {
+  font-size: clamp(21px, 2.1vw, 30px);
+}
 .model-page .product-copy .hero-actions .accessory-model-cta:hover { background: #e5eeee; box-shadow: none; }
 .catalog-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .catalog-links .button { min-height: 48px; color: #102024; border-color: #53686c; font-size: 14px; }

@@ -1,4 +1,4 @@
-/* Compact mobile entry: campaign first, then the model catalogue. */
+/* Compact mobile entry above the model catalogue. */
 .home-mobile-entry,
 .home-all-models {
   display: none;
@@ -185,6 +185,23 @@
     color: #00efd1;
     font-size: 18px;
     font-weight: 400;
+  }
+
+  .home-mobile-launch {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .home-mobile-launch::before {
+    content: "";
+    aspect-ratio: 4 / 3;
+    border-radius: 6px;
+    background: #dce7e8 url("/assets/catalog/550cl-c-v1.webp") center / contain no-repeat;
+  }
+
+  .home-mobile-launch strong {
+    font-size: clamp(13px, 3.6vw, 17px);
   }
 
   .home-mobile-entry :is(a):focus-visible,

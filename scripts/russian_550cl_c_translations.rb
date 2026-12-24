@@ -2,7 +2,7 @@
 
 module Russian550ClCTranslations
   MAP = {
-    "CFMOTO 550CL-C 526 cc mühərrikli kruizer modelidir. 12,490 AZN. Üç rəngə və texniki göstəricilərə baxın, satışa çıxma vaxtını öyrənin." => "CFMOTO 550CL-C — круизер с двигателем 526 см³ за 12 490 AZN. Характеристики, три цвета и информация о поступлении.",
+    "CFMOTO 550CL-C 526 cc mühərrikli kruizer modelidir. 12,590 AZN. Üç rəngə və texniki göstəricilərə baxın, satışa çıxma vaxtını öyrənin." => "CFMOTO 550CL-C — круизер с двигателем 526 см³ за 12 590 AZN. Характеристики, три цвета и информация о поступлении.",
     "Klassik kruizer dizaynı, alçaq oturacaq və 526 cc-lik iki silindrli mühərrik." => "Классический дизайн круизера, низкое сиденье и двухцилиндровый двигатель объёмом 526 см³.",
     "Tezliklə satışda" => "Скоро в продаже",
     "Tezliklə" => "Скоро",

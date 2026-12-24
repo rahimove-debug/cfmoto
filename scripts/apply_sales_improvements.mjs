@@ -19,6 +19,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const assets = path.join(dist, 'assets');
 const newModelSlug = '550cl-c';
+const launchHeroImage = '/gallery/550cl-c-road.webp';
 const featured = [newModelSlug, '800mt-x', '750sr-s', '450mt', '150sc', 'aura-150', 'cforce-c5', 'cforce-c6-pro', 'z10'];
 const motorcyclePriority = [newModelSlug, '675sr-r', '750sr-s', '675nk', '800mt-x', '450sr-s'];
 const read = file => fs.readFileSync(file, 'utf8');
@@ -32,6 +33,8 @@ const walk = folder => fs.readdirSync(folder, { withFileTypes: true }).flatMap(i
 const originalModules = Object.fromEntries(fs.readdirSync(assets).filter(name => name.endsWith('.js')).map(name => [name, read(path.join(assets, name))]));
 const englishTerms = JSON.stringify(['Sport Racing', 'Utility ATV', 'Cruiser', 'CFMOTO Azerbaijan']);
 const catalogue = componentModule(path.join(assets, 'ProductMegaMenu-CfmotoHomeNewsV6.js')).n;
+const launchModel = catalogue.find(model => model.slug === newModelSlug);
+assert(launchModel && Number.isFinite(launchModel.price), 'Missing homepage launch model or price');
 const cataloguePrices = new Map(catalogue.map(({ slug, price, listPrice }) => [slug, { price, listPrice }]));
 
 // The same imported catalog feeds the cards on each page and the comparators.
@@ -141,6 +144,8 @@ const locales = {
     categoryNote: ' model. Kateqoriyanın bütün modelləri göstərilir.',
     catalogLabel: 'Tam model sırası',
     newModelBadge: 'Yeni model',
+    launchDescription: '526 cc kruizer · Tezliklə satışda',
+    launchAction: 'Modelə bax',
     categories: [['Motosikletlər', '/motosiklet/'], ['Kvadrosikllər', '/kvadrosikl/'], ['Buggy və UTV', '/buggy/']],
     oldCashLabel: 'Yekun nağd qiymət', cashLabel: 'Nağd qiymət', totalLabel: 'Ümumi ödəniş · ilkin ödəniş daxil', bankTotalLabel: 'Təxmini ümumi ödəniş · ilkin ödəniş daxil', surchargeLabel: 'Hissəli ödəniş üzrə əlavə məbləğ', bankSurchargeLabel: 'Bank krediti üzrə təxmini əlavə məbləğ',
     oldEligibility: 'A kateqoriyalı sürücülük vəsiqəsi tələb olunur. Zəmanət: 2 il və ya 24.000 km.',
@@ -158,7 +163,6 @@ const locales = {
       primary: 'Modellərə və qiymətlərə bax', whatsapp: 'WhatsApp-da təklif al',
       categoriesLabel: 'Məhsul kateqoriyaları',
       categories: [['Motosiklet', '/motosiklet/'], ['ATV', '/kvadrosikl/'], ['Buggy', '/buggy/']],
-      campaign: 'KAMPANİYA', featured: 'SEÇİLMİŞ MODEL', campaignPath: '/model/800mt-x/',
     },
   },
   ru: {
@@ -171,6 +175,8 @@ const locales = {
     categoryNote: ' моделей. Показаны все модели выбранной категории.',
     catalogLabel: 'Полный модельный ряд',
     newModelBadge: 'Новая модель',
+    launchDescription: 'Круизер 526 см³ · Скоро в продаже',
+    launchAction: 'О модели',
     categories: [['Мотоциклы', '/ru/motocikly/'], ['Квадроциклы', '/ru/kvadrocikly/'], ['Багги и UTV', '/ru/buggy/']],
     oldCashLabel: 'Итоговая цена при оплате наличными', cashLabel: 'Цена при оплате наличными', totalLabel: 'Всего к оплате · включая первоначальный взнос', bankTotalLabel: 'Примерная общая сумма · включая первоначальный взнос', surchargeLabel: 'Переплата по рассрочке', bankSurchargeLabel: 'Примерная переплата по банковскому кредиту',
     oldEligibility: 'Требуется водительское удостоверение категории A. Гарантия: 2 года или 24 000 км.',
@@ -188,7 +194,6 @@ const locales = {
       primary: 'Смотреть модели и цены', whatsapp: 'Получить предложение в WhatsApp',
       categoriesLabel: 'Категории техники',
       categories: [['Мотоциклы', '/ru/motocikly/'], ['Квадроциклы', '/ru/kvadrocikly/'], ['Багги', '/ru/buggy/']],
-      campaign: 'АКЦИЯ', featured: 'ВЫБРАННАЯ МОДЕЛЬ', campaignPath: '/ru/model/800mt-x/',
     },
   },
 };
@@ -203,10 +208,51 @@ function bankTerm(text) {
     .replaceAll('Bütün modellər', 'Seçilmiş modellər').replaceAll('Все модели', 'Избранные модели');
 }
 
-function mobileHomepageEntry(copy) {
+function applyDesktopLaunch(page, copy, launchPath) {
+  const motorcycleBanner = page.match(/\{key:`moto`,number:`01`,type:`[^`]+`,model:`800MT-X`,slug:`800mt-x`,image:`[^`]+`,description:`[^`]+`\}/)?.[0];
+  const title = page.match(/className:`category-hero-title`,children:(`[^`]+`)/);
+  const eyebrow = page.match(/(className:`category-hero-eyebrow`,children:\[\(0,c\.jsx\)\(`span`,\{\}\),)(`[^`]+`)\]/);
+  assert(motorcycleBanner && title && eyebrow, 'Missing the first homepage banner');
+
+  const model = {
+    key: 'moto', number: '01', type: copy.motorcycle, model: launchModel.name,
+    slug: launchModel.slug, image: launchHeroImage, description: copy.launchDescription,
+  };
+  const isLaunch = `e.slug===${JSON.stringify(launchModel.slug)}`;
+  const featuredLink = '(0,c.jsxs)(r,{className:`category-hero-featured`,';
+  const launchLink = `(0,c.jsxs)(r,{
+    className:'category-hero-featured category-hero-launch',href:${JSON.stringify(launchPath)},tabIndex:t?0:-1,
+    children:[
+      (0,c.jsxs)('span',{children:[
+        (0,c.jsx)('small',{children:${JSON.stringify(copy.cashLabel)}}),
+        (0,c.jsxs)('strong',{children:[o(i.price),' AZN']})
+      ]}),
+      (0,c.jsx)('span',{children:(0,c.jsx)('strong',{children:${JSON.stringify(copy.launchAction)}})}),
+      (0,c.jsx)('b',{'aria-hidden':true,children:'↗︎'})
+    ]
+  })`;
+  page = replace(page, featuredLink, `${isLaunch}?${launchLink}:${featuredLink}`, 'homepage launch offer');
+  return page.replace(motorcycleBanner, JSON.stringify(model))
+    .replace(title[0], `className:'category-hero-title',children:${isLaunch}?e.model:${title[1]}`)
+    .replace(eyebrow[0], `${eyebrow[1]}${isLaunch}?${JSON.stringify(copy.newModelBadge)}:${eyebrow[2]}]`);
+}
+
+function mobileHomepageEntry(copy, launchPath) {
   const mobile = copy.mobile;
-  const campaignModel = 'a.find(model=>model.slug===`800mt-x`)';
-  return `(0,c.jsxs)(\`section\`,{className:\`home-mobile-entry\`,"aria-label":\`${mobile.aria}\`,children:[(0,c.jsxs)(\`a\`,{className:\`home-mobile-campaign\`,href:\`${mobile.campaignPath}\`,children:[(0,c.jsxs)(\`span\`,{children:[(0,c.jsx)(\`small\`,{children:${campaignModel}?.listPrice?\`${mobile.campaign}\`:\`${mobile.featured}\`}),(0,c.jsxs)(\`strong\`,{children:[${campaignModel}?.name??\`800MT-X\`,\` · \`,o(${campaignModel}?.price??0),\` AZN\`]})]}),(0,c.jsx)(\`b\`,{"aria-hidden":\`true\`,children:\`↗︎\`})]}),(0,c.jsxs)(\`div\`,{className:\`home-mobile-intro\`,children:[(0,c.jsx)(\`small\`,{className:\`home-mobile-kicker\`,children:\`${mobile.catalogEyebrow}\`}),(0,c.jsx)(\`span\`,{className:\`home-mobile-title\`,role:\`heading\`,"aria-level":1,children:\`${mobile.title}\`}),(0,c.jsx)(\`p\`,{children:\`${mobile.summary}\`})]})]})`;
+  return `(0,c.jsxs)('section',{className:'home-mobile-entry','aria-label':${JSON.stringify(mobile.aria)},children:[
+    (0,c.jsxs)('a',{className:'home-mobile-campaign home-mobile-launch',href:${JSON.stringify(launchPath)},children:[
+      (0,c.jsxs)('span',{children:[
+        (0,c.jsx)('small',{children:${JSON.stringify(copy.newModelBadge)}}),
+        (0,c.jsxs)('strong',{children:[${JSON.stringify(launchModel.name)},' · ',o(${launchModel.price}),' AZN']})
+      ]}),
+      (0,c.jsx)('b',{'aria-hidden':true,children:'↗︎'})
+    ]}),
+    (0,c.jsxs)('div',{className:'home-mobile-intro',children:[
+      (0,c.jsx)('small',{className:'home-mobile-kicker',children:${JSON.stringify(mobile.catalogEyebrow)}}),
+      (0,c.jsx)('span',{className:'home-mobile-title',role:'heading','aria-level':1,children:${JSON.stringify(mobile.title)}}),
+      (0,c.jsx)('p',{children:${JSON.stringify(mobile.summary)}})
+    ]})
+  ]})`;
 }
 for (const file of walk(dist).filter(file => /\.(html|js|txt)$/.test(file))) {
   const original = read(file), updated = bankTerm(original);
@@ -365,7 +411,9 @@ for (const [language, copy] of Object.entries(locales)) {
   const heroSection = '(0,c.jsxs)(`section`,{className:`category-hero`,id:`top`';
   const desktopHero = '(0,c.jsxs)(`section`,{className:`category-hero`';
   const topAnchor = '(0,c.jsx)(`span`,{className:`home-top-anchor`,id:`top`,"aria-hidden":`true`})';
-  page = replace(page, heroSection, `${topAnchor},${mobileHomepageEntry(copy)},${taskbarComponent(language, 'c', true)},${desktopHero}`, `${language} mobile sales entry`);
+  const launchPath = `${language === 'ru' ? '/ru' : ''}/model/${launchModel.slug}/`;
+  page = applyDesktopLaunch(page, copy, launchPath);
+  page = replace(page, heroSection, `${topAnchor},${mobileHomepageEntry(copy, launchPath)},${taskbarComponent(language, 'c', true)},${desktopHero}`, `${language} mobile sales entry`);
   page = campaignHome(page, language === 'ru');
   const homeDebt = language === 'ru' ? 'Долг с учётом процентов: ' : 'Faiz daxil borc: ';
   const homeRemainder = language === 'ru' ? 'Остаток долга: ' : 'Qalıq borc: ';
@@ -385,6 +433,8 @@ for (const [language, copy] of Object.entries(locales)) {
   let home = read(homeFile);
   assert(/<main>.*?<\/main>/s.test(home), `${language} home main missing`);
   home = home.replace(/<main>.*?<\/main>/s, render(tree));
+  const desktopPreload = image => `<link rel="preload" as="image" href="${image}" fetchpriority="high" media="(min-width: 768px)"/>`;
+  home = replace(home, desktopPreload('/gallery/800mt-x-1.webp'), desktopPreload(launchHeroImage), `${language} first banner image preload`);
   // The complete catalog remains in category pages; homepage schema must only
   // describe the models actually displayed in its initial selection.
   home = home.replace(/<script type="application\/ld\+json">(.*?)<\/script>/gs, (match, json) => {
