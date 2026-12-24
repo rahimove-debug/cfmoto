@@ -129,7 +129,7 @@ end
   next errors << "#{label}: page is missing" unless File.file?(path)
 
   html = read(path)
-  expected_cards = PUBLISHED ? 8 : 50
+  expected_cards = PUBLISHED ? 8 : 51
   errors << "#{label}: expected #{expected_cards} model cards" unless html.scan('class="model-card"').size == expected_cards
   card_pattern = %r{<article class="model-card">(?:(?!</article>).)*href="/(?:ru/)?model/cforce-c6-pro/"(?:(?!</article>).)*</article>}m
   errors << "#{label}: C6 homepage card must appear exactly once" unless html.scan(card_pattern).size == 1

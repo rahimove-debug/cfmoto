@@ -255,10 +255,8 @@ for (const [language, copy] of Object.entries(locales)) {
   finance = addModelFinanceControls(finance, language);
   write(financeFile, finance);
 
-  // Keep all 50 models in the catalogue and mega-menu. The C6 preorder has no
-  // confirmed finance terms, so only the other 49 models appear in the home
-  // calculator. EZ4 follows the confirmed 40% motorcycle rule but keeps its
-  // standalone model page, so it is not passed through the React adapter.
+  // The C6 preorder and upcoming 550CL-C stay in the catalogue and menu
+  // while the calculator uses only models with confirmed finance terms.
   const pageFile = path.join(assets, copy.page);
   let page = read(pageFile);
   const mobile = mobileCopy(language);
@@ -357,7 +355,7 @@ for (const [language, copy] of Object.entries(locales)) {
   write(pageFile, creditCalculator.source);
 
   const { tree, models } = homeModule(assets, copy.page, copy.menu);
-  assert(models.length === 50, `${language} full catalog changed`);
+  assert(models.length === 51, `${language} full catalog changed`);
   const homeFile = path.join(dist, copy.home);
   let home = read(homeFile);
   assert(/<main>.*?<\/main>/s.test(home), `${language} home main missing`);
@@ -369,7 +367,7 @@ for (const [language, copy] of Object.entries(locales)) {
     try { schema = JSON.parse(json); } catch { return match; }
     const visit = node => {
       if (!node || typeof node !== 'object') return;
-      if (node['@type'] === 'ItemList' && Array.isArray(node.itemListElement) && node.itemListElement.length === 50) {
+      if (node['@type'] === 'ItemList' && Array.isArray(node.itemListElement) && node.itemListElement.length === models.length) {
         node.itemListElement = featured.map((slug, index) => {
           const item = node.itemListElement.find(item => JSON.stringify(item).includes(`/model/${slug}/`));
           return item ? { ...item, position: index + 1 } : null;
@@ -386,7 +384,7 @@ for (const [language, copy] of Object.entries(locales)) {
   const modelRoot = path.join(dist, language === 'az' ? 'model' : 'ru/model');
   let modelCount = 0;
   for (const slug of fs.readdirSync(modelRoot)) {
-    if (slug === '500sr' || slug === 'zeeho-ez4' || slug === 'cforce-c6-pro') continue; // Standalone/preorder pages do not use the React finance adapter.
+    if (['500sr', 'zeeho-ez4', 'cforce-c6-pro', '550cl-c'].includes(slug)) continue; // Standalone model pages use their own markup.
     const file = path.join(modelRoot, slug, 'index.html');
     let html = read(file);
     const model = models.find(model => model.slug === slug);
@@ -504,4 +502,4 @@ for (const file of walk(dist).filter(file => /\.(html|txt)$/.test(file))) {
   write(file, content);
 }
 write(path.join(dist, 'sales-build.json'), JSON.stringify({ revision, featured, bankMaxMonths: 36, price150SC: 5490, locales: Object.fromEntries(Object.entries(locales).map(([language, copy]) => [language, { home: copy.home, page: names[copy.page], menu: names[copy.menu], finance: names[copy.finance] }])) }, null, 2));
-console.log(`Sales improvements ready: 8 featured models, 50 catalogue models, 49 calculator options, 100 localized model pages and 94 React calculator pages; revision ${revision}`);
+console.log(`Sales improvements ready: 8 featured models, 51 catalogue models, 49 calculator options, 102 localized model pages and 94 React calculator pages; revision ${revision}`);

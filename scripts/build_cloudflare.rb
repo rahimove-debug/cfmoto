@@ -38,6 +38,9 @@ abort "ZEEHO EZ4 model integration failed" unless system(RbConfig.ruby, zeeho_ez
 cforce_c6 = File.join(__dir__, "apply_cforce_c6.rb")
 abort "CFORCE C6 PRO model integration failed" unless system(RbConfig.ruby, cforce_c6)
 
+model_550cl_c = File.join(__dir__, "apply_550cl_c.rb")
+abort "550CL-C model integration failed" unless system(RbConfig.ruby, model_550cl_c)
+
 campaign_800mtx = File.join(__dir__, "apply_800mtx_campaign.rb")
 abort "800MT-X campaign update failed" unless system(RbConfig.ruby, campaign_800mtx)
 

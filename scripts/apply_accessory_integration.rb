@@ -229,13 +229,16 @@ configurator = add_script!(configurator, PRESELECT_SCRIPT)
 write(configurator_path, configurator)
 
 model_pages = Dir.glob(File.join(ROOT, "model", "*", "index.html"))
-abort "Expected 50 model pages, found #{model_pages.size}" unless model_pages.size == 50
+abort "Expected 51 model pages, found #{model_pages.size}" unless model_pages.size == 51
 
 model_pages.each do |path|
   slug = File.basename(File.dirname(path))
 
   configurator_url = "#{ACCESSORY_URL}?model=#{slug}&bike=0&lock=1"
   html = read(path)
+
+  # The 550CL-C has no model entry in the accessory configurator.
+  next if slug == "550cl-c"
 
   # C6 PRO is a preorder campaign. No verified compatible accessory catalogue
   # exists yet, so do not imply that the unspecified preorder gift can be
@@ -360,4 +363,4 @@ abort "Sitemap closing tag not found" unless sitemap.include?("</urlset>")
 sitemap.sub!("</urlset>", "#{entry}</urlset>")
 write(sitemap_path, sitemap)
 
-puts "Accessory configurator linked from AZ/RU navigation, sales hero, #{model_pages.size - 3} verified-accessory model pages, 2 enquiry-only models, 1 preorder-only model and 2 off-road category pages"
+puts "Accessory configurator linked from AZ/RU navigation, sales hero, #{model_pages.size - 4} verified-accessory model pages, 2 enquiry-only models and 2 off-road category pages"

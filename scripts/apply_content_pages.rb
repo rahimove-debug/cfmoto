@@ -36,7 +36,7 @@ end
 def parse_models
   home = File.read(File.join(ROOT, "index.html"), encoding: "UTF-8")
   cards = home.scan(%r{<article class="model-card">.*?</article>}m)
-  abort "Expected 50 homepage model cards, found #{cards.size}" unless cards.size == 50
+  abort "Expected 51 homepage model cards, found #{cards.size}" unless cards.size == 51
 
   cards.map do |card|
     slug = card[%r{href="/model/([^"/]+)/?"}, 1]
@@ -50,7 +50,7 @@ def parse_models
     price_label = html_text(card[%r{<div class="[^"]*\bmodel-price\b[^"]*">.*?<strong>(.*?)</strong>}m, 1])
     numeric_price = price_label[/[\d,]+/]
     price = numeric_price&.delete(",")&.to_i
-    percent = if slug == "cforce-c6-pro"
+    percent = if %w[cforce-c6-pro 550cl-c].include?(slug)
       nil
     elsif INTERNAL_20_SLUGS.include?(slug)
       20
@@ -59,7 +59,7 @@ def parse_models
     else
       50
     end
-    term = slug == "cforce-c6-pro" ? nil : (type == "Motosiklet" ? 18 : 12)
+    term = percent && (type == "Motosiklet" ? 18 : 12)
 
     {
       slug: slug,
@@ -270,7 +270,7 @@ comparison_rows = models.map do |model|
   ROW
 end.join
 comparison_body = <<~HTML
-  <p class="lead">50 aktual CFMOTO və ZEEHO modelini kateqoriya, mühərrik sinfi, nağd qiymət və yalnız təsdiqlənmiş daxili hissəli ödəniş şərtlərinə görə bir cədvəldə müqayisə edin.</p>
+  <p class="lead">51 aktual CFMOTO və ZEEHO modelini kateqoriya, mühərrik sinfi, nağd qiymət və yalnız təsdiqlənmiş daxili hissəli ödəniş şərtlərinə görə bir cədvəldə müqayisə edin.</p>
   <p class="table-note">Cədvəli mobil telefonda sağa-sola sürüşdürə bilərsiniz. Hesablamalar məlumat xarakterlidir.</p>
   <div class="table-wrap"><table><thead><tr><th>Model</th><th>Kateqoriya</th><th>Nağd qiymət</th><th>Minimum ilkin ödəniş</th><th>Maksimal müddət</th><th>Keçid</th></tr></thead><tbody>#{comparison_rows}</tbody></table></div>
   <div class="notice">Bank faizi və komissiyalar cədvələ daxil deyil. Yekun qiymət və maliyyələşmə şərtləri satış mütəxəssisi tərəfindən dəqiqləşdirilir.</div>

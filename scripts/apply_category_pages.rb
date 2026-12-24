@@ -25,7 +25,7 @@ CONFIG = {
     type: "Motosiklet",
     title: "Bakıda motosiklet satışı və qiymətləri | CFMOTO",
     description: "Bakıda CFMOTO motosikletlərinin və ZEEHO elektrik skuterinin nağd qiymətlərini müqayisə edin. Hissəli ödənişə baxın. Satış mərkəzi Babək prospekti 188-dədir.",
-    eyebrow: "31 aktual motosiklet",
+    eyebrow: "32 aktual motosiklet",
     heading: "CFMOTO motosiklet və ZEEHO skuter qiymətləri",
     intro: "Şəhər, touring, adventure, sport və gündəlik istifadə üçün CFMOTO motosikletlərini və ZEEHO elektrik skuterini aktual qiymətlərlə bir səhifədə müqayisə edin.",
     summary: "Model kartlarında mühərrik sinfi və nağd qiymət göstərilir. Texniki göstəricilər, rənglər və aylıq ödəniş hesablaması üçün model səhifəsini açın.",
@@ -84,7 +84,7 @@ end
 def models
   home = File.read(File.join(ROOT, "index.html"), encoding: "UTF-8")
   cards = home.scan(%r{<article class="model-card">.*?</article>}m)
-  abort "Expected 50 model cards, found #{cards.size}" unless cards.size == 50
+  abort "Expected 51 model cards, found #{cards.size}" unless cards.size == 51
   cards.map do |card|
     slug = card[%r{href="/model/([^"/]+)/?"}, 1]
     name = html_text(card[%r{<h3>(.*?)</h3>}m, 1])
@@ -95,6 +95,7 @@ def models
       name: name,
       type: type,
       engine: engine,
+      upcoming: card.include?('<span class="badge">Tezliklə</span>'),
       segment: html_text(card[%r{<span class="model-type">(.*?)</span>}m, 1]),
       # Final-state campaign cards add an extra class to the price container.
       # Accept any class list containing model-price so repeat builds preserve
@@ -151,8 +152,9 @@ end
 def page_html(slug, config, items)
   canonical = "#{SITE_ORIGIN}/#{slug}/"
   cards = items.map do |model|
+    status = model[:upcoming] ? '<small class="catalog-availability">Tezliklə</small>' : ""
     <<~HTML.delete("\n")
-      <article class="category-model-card"><a class="visual" href="/model/#{model[:slug]}/"><img src="#{category_card_image_source(model[:slug])}" alt="#{CGI.escapeHTML(model[:name])} rəsmi model fotosu" width="680" height="510" loading="lazy" decoding="async"/><span>#{CGI.escapeHTML(model[:segment])}</span></a><div class="category-model-copy"><h2>#{CGI.escapeHTML(model[:name])}</h2><p>#{CGI.escapeHTML(model[:type])} · #{CGI.escapeHTML(model[:engine])}</p><strong>#{CGI.escapeHTML(model[:price])}</strong><a href="/model/#{model[:slug]}/">Model haqqında →</a></div></article>
+      <article class="category-model-card"><a class="visual" href="/model/#{model[:slug]}/"><img src="#{category_card_image_source(model[:slug])}" alt="#{CGI.escapeHTML(model[:name])} rəsmi model fotosu" width="680" height="510" loading="lazy" decoding="async"/><span>#{CGI.escapeHTML(model[:segment])}</span></a><div class="category-model-copy"><h2>#{CGI.escapeHTML(model[:name])}</h2><p>#{CGI.escapeHTML(model[:type])} · #{CGI.escapeHTML(model[:engine])}</p>#{status}<strong>#{CGI.escapeHTML(model[:price])}</strong><a href="/model/#{model[:slug]}/">Model haqqında →</a></div></article>
     HTML
   end.join
   faq = config[:faqs].map { |question, answer| "<details><summary>#{question}</summary><p>#{answer}</p></details>" }.join
@@ -204,11 +206,11 @@ all_models = models
 CategoryConfig::SLUGS.each do |slug|
   config = CONFIG.fetch(slug)
   items = all_models.select { |model| model[:type] == config[:type] }
-  expected = { "motosiklet" => 31, "kvadrosikl" => 10, "buggy" => 9 }.fetch(slug)
+  expected = { "motosiklet" => 32, "kvadrosikl" => 10, "buggy" => 9 }.fetch(slug)
   abort "#{slug}: expected #{expected} models, found #{items.size}" unless items.size == expected
   directory = File.join(ROOT, slug)
   FileUtils.mkdir_p(directory)
   File.write(File.join(directory, "index.html"), page_html(slug, config, items), encoding: "UTF-8")
 end
 
-puts "Generated 3 category pages with 50 model cards"
+puts "Generated 3 category pages with #{all_models.size} model cards"

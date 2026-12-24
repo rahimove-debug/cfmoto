@@ -22,13 +22,18 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
   const select = descendants(tree, node => node.tag === 'select')[0];
   const options = descendants(select, node => node.tag === 'option');
   assert.equal(options.length, 49, `${locale} full calculator catalog`);
-  assert.equal(models.length, 50, `${locale} full catalogue`);
+  assert.equal(models.length, 51, `${locale} full catalogue`);
   assert.equal(models.filter(model => model.slug === 'zeeho-ez4').length, 1, `${locale} EZ4 catalogue entry`);
   const c6 = models.find(model => model.slug === 'cforce-c6-pro');
   assert(c6, `${locale} C6 preorder catalogue entry`);
   assert.equal(c6.price, 16900, `${locale} C6 confirmed preorder price`);
   assert.equal(c6.financeEligible, false, `${locale} C6 remains outside unconfirmed finance`);
   assert.equal(options.filter(option => option.props.value === c6.name).length, 0, `${locale} C6 excluded from finance calculator`);
+  const cruiser = models.filter(model => model.slug === '550cl-c');
+  assert.equal(cruiser.length, 1, `${locale} 550CL-C catalogue entry`);
+  assert.equal(cruiser[0].price, 12490, `${locale} 550CL-C retail price`);
+  assert.equal(cruiser[0].financeEligible, false, `${locale} upcoming 550CL-C finance status`);
+  assert(!options.some(option => option.props.value === cruiser[0].name), `${locale} 550CL-C excluded from finance calculator`);
   assert.equal(options.filter(option => option.props.value === 'ZEEHO EZ4').length, 1, `${locale} EZ4 finance option`);
   assert.equal(options.filter(option => option.props.value === '500SR').length, 1);
   assert.equal(models.find(model => model.slug === '150sc').price, 5490, 'User-confirmed 150SC price');
@@ -185,7 +190,7 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
   }
 
   // Every React calculator must match its model, not just the selected examples.
-  for (const model of models.filter(model => !['500sr', 'zeeho-ez4', 'cforce-c6-pro'].includes(model.slug))) {
+  for (const model of models.filter(model => !['500sr', 'zeeho-ez4', 'cforce-c6-pro', '550cl-c'].includes(model.slug))) {
     const file = path.join(dist, locale === 'az' ? 'model' : 'ru/model', model.slug, 'index.html');
     const modelHtml = read(file);
     const financeFile = path.join(assets, files.finance);
@@ -283,4 +288,4 @@ assert(ez4StandaloneFinanceSource.includes('const debt=balance*(1+rateForMonths(
 assert(ez4StandaloneFinanceSource.includes('down.min=bank?"10":"40";'), 'EZ4 mode-specific down payment');
 assert(ez4StandaloneFinanceSource.includes('installmentTotal.textContent=format.format(paid+debt);'), 'EZ4 total includes down payment');
 assert.equal(manifest.bankMaxMonths, 36);
-console.log('Sales audit passed: AZ/RU homepage parity, 50 catalogue models, 49 calculator models, 94 React model-page states, C6 preorder exclusion and EZ4 40%/18-month finance');
+console.log('Sales audit passed: AZ/RU homepage parity, 51 catalogue models, 49 calculator models, 94 React model-page states, C6 preorder exclusion and EZ4 40%/18-month finance');

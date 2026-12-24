@@ -126,6 +126,10 @@ function inspectSchema(value, relative) {
       assert.equal(offer.validFrom, undefined, `${relative}: C6 offer start date must not be invented`);
       assert.equal(offer.priceValidUntil, undefined, `${relative}: C6 offer end date must not be invented`);
     }
+    if (slug === '550cl-c') {
+      assert.equal(String(offer.price), '12490', `${relative}: 550CL-C price`);
+      assert.equal(offer.availability, 'https://schema.org/OutOfStock', `${relative}: 550CL-C availability`);
+    }
     if (slug === 'zeeho-ez4') assert.equal(offer.validFrom, '2026-10-27', `${relative}: EZ4 offer start`);
     if (['675sr-r', '750sr-s'].includes(slug)) assert.equal(offer.priceValidUntil, '2026-12-31', `${relative}: SR campaign expiry`);
     if (['450cl-c', '800mt-x'].includes(slug)) assert.equal(offer.priceValidUntil, undefined, `${relative}: stock-limited campaign has no stated expiry`);
@@ -166,7 +170,7 @@ for (const locale of ['', '/ru']) {
   const categoryPaths = locale ? ['/ru/motocikly/', '/ru/kvadrocikly/', '/ru/buggy/'] : ['/motosiklet/', '/kvadrosikl/', '/buggy/'];
   const linked = new Set(categoryPaths.flatMap(category => tags(read(localFile(category)), 'a')
     .map(link => link.href).filter(href => href?.startsWith(`${locale}/model/`))));
-  assert.equal(linked.size, 50, `${locale || 'az'}: every model must have a full-category link`);
+  assert.equal(linked.size, 51, `${locale || 'az'}: every model must have a full-category link`);
   for (const href of linked) assert(pages.has(origin + href), `Category model route is not canonical: ${href}`);
 }
 console.log(`Published SEO audit passed: ${pages.size} final canonical pages, reciprocal languages, sitemap, assets, ${products} Product offers, ${redirects.size} redirects and full AZ/RU category coverage.`);

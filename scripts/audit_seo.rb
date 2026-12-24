@@ -352,7 +352,7 @@ content_expectations = {
   "servis" => ["Bazar ertəsi istisna olmaqla", "+994 10 241 42 99", "45 AZN", '"@type":"Service"'],
   "zemanet" => ["2 il / 24.000 km", "model və istifadə rejiminə görə", "ümumi məlumat verir"],
   "ehtiyat-hisseleri" => ["orijinal ehtiyat hissələri", "yağlar və aksesuarlar", "mövcudluq telefon sorğusu"],
-  "model-muqayisesi" => ["50 aktual CFMOTO və ZEEHO modelini", "Minimum ilkin ödəniş", '"numberOfItems":50'],
+  "model-muqayisesi" => ["51 aktual CFMOTO və ZEEHO modelini", "Minimum ilkin ödəniş", '"numberOfItems":51'],
   "asqi-kalkulyatoru" => ["data-cfmoto-suspension-calculator", "1000MT-X", "800MT-X", "700MT", "450MT", '"@type":"FAQPage"']
 }
 content_expectations.each do |slug, expected_texts|
@@ -377,7 +377,7 @@ end
 category_expectations = {
   "motosiklet" => {
     title: "Bakıda motosiklet satışı və qiymətləri | CFMOTO",
-    count: 31,
+    count: 32,
     required: ["CFMOTO motosiklet və ZEEHO skuter qiymətləri", "Maliyyələşmə şərtləri", "20%", "40%", "ZEEHO EZ4"]
   },
   "kvadrosikl" => {
@@ -422,7 +422,7 @@ category_expectations.each do |slug, expectation|
     model_500sr_voom_position = category_model_slugs.index("500sr-voom")
     errors << "/motosiklet/ must contain 500SR exactly once" unless category_model_slugs.count("500sr") == 1
     errors << "/motosiklet/ must place 500SR immediately before 500SR VOOM" unless model_500sr_position && model_500sr_voom_position && model_500sr_position + 1 == model_500sr_voom_position
-    errors << "/motosiklet/ must identify 31 current motorcycles" unless category.include?("31 aktual motosiklet")
+    errors << "/motosiklet/ must identify 32 current motorcycles" unless category.include?("32 aktual motosiklet")
     errors << "/motosiklet/ must contain ZEEHO EZ4 exactly once" unless category_model_slugs.count("zeeho-ez4") == 1
   end
   CategoryConfig::SLUGS.each do |linked_slug|
@@ -431,9 +431,9 @@ category_expectations.each do |slug, expectation|
 end
 
 card_images = Dir.glob(File.join(ROOT, "models", "cards", "*.webp"))
-errors << "Expected 50 base, 4 clean, and 1 cache-versioned optimized model card images, found #{card_images.size}" unless card_images.size == 55
+errors << "Expected 51 base, 4 clean, and 1 cache-versioned optimized model card images, found #{card_images.size}" unless card_images.size == 56
 homepage_card_sources = home.scan(%r{src="(/models/cards/[^"]+\.webp)(?:\?v=[A-Za-z0-9._-]+)?"}).flatten
-errors << "Homepage must use all 50 optimized model card images" unless homepage_card_sources.uniq.size == 50
+errors << "Homepage must use all 51 optimized model card images" unless homepage_card_sources.uniq.size == 51
 homepage_card_sources.uniq.each do |source|
   errors << "Homepage card image is missing: #{source}" unless File.file?(File.join(ROOT, source.delete_prefix("/")))
 end

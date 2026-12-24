@@ -28,7 +28,7 @@ module RussianUiTranslations
     "Aksesuarlar" => "Аксессуары",
     "Orijinal" => "Оригинальные",
     "2 il / 24.000 km" => "2 года / 24 000 км",
-    "50 aktual model" => "50 актуальных моделей",
+    "51 aktual model" => "51 актуальная модель",
     ">Off-road<" => ">Внедорожная техника<",
     "PRODUCTS" => "МОДЕЛИ",
     ">En<" => ">Ширина<",

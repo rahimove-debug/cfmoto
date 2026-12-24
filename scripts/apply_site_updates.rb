@@ -104,7 +104,7 @@ INTERNAL_40_MOTORCYCLE_SLUGS = %w[
   700cl-x-sport 700mt 675sr-r 675nk 500sr 500sr-voom 450cl-c-bobber 450cl-c
   450cl-c-amt 450sr-s 450mt 450nk zeeho-ez4
 ].freeze
-STANDALONE_MODEL_SLUGS = %w[500sr zeeho-ez4 cforce-c6-pro].freeze
+STANDALONE_MODEL_SLUGS = %w[500sr zeeho-ez4 cforce-c6-pro 550cl-c].freeze
 
 INSTALLMENT_INTEREST_RATES = {
   6 => 0.08,
@@ -1300,7 +1300,7 @@ checks = {
     html.include?(%(<img class="model-color-image" src="#{source}")) &&
       html.include?(%(<link rel="preload" as="image" href="#{source}"))
   end,
-  "optimized homepage and mega-menu images" => Dir.glob(File.join(ROOT, "models", "cards", "*.webp")).size == 55 && home.scan(%r{class="model-card"}).size == 50 && home.scan(%r{src="(/models/cards/[^"]+\.webp)(?:\?v=[A-Za-z0-9._-]+)?"}).flatten.uniq.size == 50 && home.scan(%r{src="/models/cards/[^"]+\.webp(?:\?v=[A-Za-z0-9._-]+)?"}).size == home.scan(%r{class="model-card"}).size + home.scan(%r{class="mega-model"}).size && home_bundle.include?('e.image.replace(`/models/`,`/models/cards/`)') && read_utf8(File.join(ASSETS, NEW_MENU_BUNDLE)).include?('e.image.replace(`/models/`,`/models/cards/`)'),
+  "optimized homepage and mega-menu images" => Dir.glob(File.join(ROOT, "models", "cards", "*.webp")).size == 56 && home.scan(%r{class="model-card"}).size == 51 && home.scan(%r{src="(/models/cards/[^"]+\.webp)(?:\?v=[A-Za-z0-9._-]+)?"}).flatten.uniq.size == 51 && home.scan(%r{src="/models/cards/[^"]+\.webp(?:\?v=[A-Za-z0-9._-]+)?"}).size == home.scan(%r{class="model-card"}).size + home.scan(%r{class="mega-model"}).size && home_bundle.include?('e.image.replace(`/models/`,`/models/cards/`)') && read_utf8(File.join(ASSETS, NEW_MENU_BUNDLE)).include?('e.image.replace(`/models/`,`/models/cards/`)'),
   "clean model images replace red-label originals" => CLEAN_IMAGE_SLUGS.all? do |slug|
     primary = primary_model_image_source(slug)
     card = card_model_image_source(slug)
@@ -1316,7 +1316,8 @@ checks = {
   # later build stage, while detail pages retain the policy runtime. A repeat
   # build must accept either final entry point, but never duplicate them.
   "single runtime module preload" => html_paths.all? do |path|
-    read_utf8(path).scan(%r{<link rel="modulepreload" href="/assets/(?:#{Regexp.escape(NEW_RUNTIME)}|index-CfmotoHomeNewsV\d+\.js)"[^>]*>}).size == 1
+    count = read_utf8(path).scan(%r{<link rel="modulepreload" href="/assets/(?:#{Regexp.escape(NEW_RUNTIME)}|index-CfmotoHomeNewsV\d+\.js)"[^>]*>}).size
+    count == (path.end_with?("/model/550cl-c/index.html") ? 0 : 1)
   end,
   "static links use native navigation" => read_utf8(File.join(ASSETS, NEW_LINK_BUNDLE)).include?('ref:A,href:C,onClick:c,onMouseEnter:l,onTouchStart:u,...I,children:a'),
   "static links skip RSC prefetch" => read_utf8(File.join(ASSETS, NEW_LINK_BUNDLE)).include?('function re(e){return!1}'),
@@ -1329,7 +1330,7 @@ checks = {
   "home C5 card" => home.include?('href="/model/cforce-c5/"'),
   "home C5 engine class" => home.include?('CFORCE C5</h3><p>Kvadrosikl<!-- --> · <!-- -->500 cc</p>'),
   "home C5 calculator option" => home.include?('value="CFORCE C5"'),
-  "home catalog count" => home.include?("50<!-- --> aktual model") || home.include?("50 aktual model"),
+  "home catalog count" => home.include?("51<!-- --> aktual model") || home.include?("51 aktual model"),
   "EZ4 has explicit 40 percent finance and a standalone calculator" => begin
     ez4 = read_utf8(File.join(ROOT, "model", "zeeho-ez4", "index.html"))
     menu = read_utf8(File.join(ASSETS, NEW_MENU_BUNDLE))

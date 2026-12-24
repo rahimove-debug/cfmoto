@@ -41,7 +41,7 @@ RU_CONTENT_META = {
   },
   "sravnenie-modeley" => {
     title: "Сравнение моделей CFMOTO и ZEEHO | Цены и категории",
-    description: "Сравните 50 моделей CFMOTO и ZEEHO по категории, классу двигателя, цене, первоначальному взносу и максимальному сроку рассрочки.",
+    description: "Сравните 51 модель CFMOTO и ZEEHO по категории, классу двигателя, цене, первоначальному взносу и максимальному сроку рассрочки.",
     heading: "Сравните модели CFMOTO и ZEEHO"
   },
   "kalkulyator-podveski" => {
@@ -211,6 +211,8 @@ def set_russian_metadata!(html, entry, source_html)
     description_brand = title_model.start_with?("ZEEHO ") ? "ZEEHO" : "CFMOTO"
     model_description = if entry[:slug] == "cforce-c6-pro"
       "CFORCE C6 PRO TOURING: предзаказ в Азербайджане за 16 900 AZN и дополнительный аксессуар в подарок. Характеристики и официальные фото."
+    elsif entry[:slug] == "550cl-c"
+      "CFMOTO 550CL-C — круизер с двигателем 526 см³ за 12 490 AZN. Характеристики, три цвета и информация о поступлении."
     else
       "#{model}: официальная модель #{description_brand} в Азербайджане. Характеристики, цена, условия оплаты, фотографии и консультация."
     end
@@ -332,12 +334,16 @@ def normalize_schema!(html, language:, home:)
   abort "Home schema is missing bilingual language data" unless html.include?(expected)
 end
 
-def translate_whatsapp_links!(content)
+def translate_whatsapp_links!(content, model_slug: nil)
   c6_placeholder = "__CFMOTO_C6_RU_WHATSAPP__"
   c6_message = CGI.escape("Здравствуйте! Хочу получить информацию о предзаказе CFORCE C6 PRO за 16 900 AZN и подарочном аксессуаре.")
   content = content.gsub(%r{https://wa\.me/994512332484\?text=[^"`<\\]*CFORCE\+C6\+PRO[^"`<\\]+}, c6_placeholder)
-  generic = CGI.escape("Здравствуйте! Хочу получить информацию о CFMOTO.")
-  content = content.gsub(%r{https://wa\.me/994512332484\?text=[^"`<\\]+}, "https://wa.me/994512332484?text=#{generic}")
+  message = if model_slug == "550cl-c"
+    "Здравствуйте! Подскажите, пожалуйста, когда CFMOTO 550CL-C поступит в продажу."
+  else
+    "Здравствуйте! Хочу получить информацию о CFMOTO."
+  end
+  content = content.gsub(%r{https://wa\.me/994512332484\?text=[^"`<\\]+}, "https://wa.me/994512332484?text=#{CGI.escape(message)}")
   content.gsub(c6_placeholder, "https://wa.me/994512332484?text=#{c6_message}")
 end
 
@@ -409,7 +415,7 @@ page_entries.each do |entry|
   russian.gsub!(%r{<html lang="az">}, '<html lang="ru">')
   russian.gsub!('\\"lang\\":\\"az\\"', '\\"lang\\":\\"ru\\"')
   russian.gsub!("az-AZ", "ru-RU")
-  russian = translate_whatsapp_links!(russian)
+  russian = translate_whatsapp_links!(russian, model_slug: entry[:slug])
   remove_localization!(russian)
   set_russian_metadata!(russian, entry, source_html)
   normalize_schema!(russian, language: "ru", home: entry[:kind] == :home)

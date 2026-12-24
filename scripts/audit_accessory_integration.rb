@@ -138,13 +138,17 @@ offroad_slugs = %w[
 ].freeze
 
 model_pages = Dir.glob(File.join(ROOT, "model", "*", "index.html"))
-errors << "Expected 50 model pages, found #{model_pages.size}" unless model_pages.size == 50
+errors << "Expected 51 model pages, found #{model_pages.size}" unless model_pages.size == 51
 missing_offroad_pages = offroad_slugs.reject { |slug| File.file?(File.join(ROOT, "model", slug, "index.html")) }
 errors << "Missing off-road model pages: #{missing_offroad_pages.join(', ')}" unless missing_offroad_pages.empty?
 
 model_pages.each do |path|
   slug = File.basename(File.dirname(path))
   html = read(path)
+  if slug == "550cl-c"
+    errors << "550cl-c: accessory configurator has no model entry" if html.include?("/aksesuar-konfiquratoru/?model=550cl-c")
+    next
+  end
   if slug == "cforce-c6-pro"
     errors << "cforce-c6-pro: preorder-only model must not link to the configurator" if html.include?("/aksesuar-konfiquratoru/?model=cforce-c6-pro")
     errors << "cforce-c6-pro: preorder campaign copy is missing" unless html.include?("Ön sifariş") && html.include?("aksesuar hədiyyə")

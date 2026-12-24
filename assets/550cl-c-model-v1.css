@@ -1,0 +1,55 @@
+.model-page[data-model="550cl-c"] .product-image-wrap {
+  background: radial-gradient(ellipse at 60% 46%, #f7fbfa, #e0eae7);
+}
+
+.model-page[data-model="550cl-c"] .model-arrival {
+  color: #12615b;
+  font-weight: 750;
+  margin: .45rem 0 0;
+}
+
+.model-page[data-model="550cl-c"] .model-mobile-cta {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.model-page[data-model="550cl-c"] .model-color-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.model-page[data-model="550cl-c"] .model-color-gallery figure {
+  margin: 0;
+  padding: .5rem .5rem 1rem;
+  background: #eef4f3;
+  color: #0b1d1d;
+  text-align: center;
+}
+
+.model-page[data-model="550cl-c"] .model-color-gallery img,
+.model-page[data-model="550cl-c"] .model-road-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.model-page[data-model="550cl-c"] .model-color-gallery figcaption {
+  font-weight: 750;
+}
+
+.model-page[data-model="550cl-c"] .model-road-photo {
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: center 60%;
+  margin-top: 1rem;
+}
+
+@media (max-width: 767px) {
+  .model-page[data-model="550cl-c"] .model-color-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .model-page[data-model="550cl-c"] .model-road-photo {
+    aspect-ratio: 3 / 2;
+  }
+}

@@ -6,6 +6,7 @@ require_relative "russian_technical_translations"
 require_relative "russian_ui_translations"
 require_relative "russian_suspension_translations"
 require_relative "russian_zeeho_translations"
+require_relative "russian_550cl_c_translations"
 
 module RussianConfig
   RU_PREFIX = "/ru"
@@ -119,7 +120,7 @@ module RussianConfig
     "Ön sifariş qiyməti" => "Цена по предзаказу",
     "Ön sifariş et" => "Оформить предзаказ",
     "Ön sifariş" => "Предзаказ",
-    "50 aktual CFMOTO və ZEEHO modelini kateqoriya, mühərrik sinfi, nağd qiymət və yalnız təsdiqlənmiş daxili hissəli ödəniş şərtlərinə görə bir cədvəldə müqayisə edin." => "Сравните 50 актуальных моделей CFMOTO и ZEEHO в одной таблице по категории, классу двигателя, цене и только подтверждённым условиям рассрочки.",
+    "51 aktual CFMOTO və ZEEHO modelini kateqoriya, mühərrik sinfi, nağd qiymət və yalnız təsdiqlənmiş daxili hissəli ödəniş şərtlərinə görə bir cədvəldə müqayisə edin." => "Сравните 51 актуальную модель CFMOTO и ZEEHO в одной таблице по категории, классу двигателя, цене и только подтверждённым условиям рассрочки.",
     "Maliyyələşməsi təsdiqlənmiş kvadrosikl modellərində daxili hissəli ödəniş üçün minimum ilkin ödəniş 50%, maksimal müddət 12 aydır. Ön sifariş modelləri daxil olmaqla, hər model üzrə yekun maliyyələşmə şərtləri satış mütəxəssisi tərəfindən ayrıca təsdiqlənir." => "Для моделей квадроциклов с подтверждённым финансированием минимальный первоначальный взнос по рассрочке составляет 50%, максимальный срок — 12 месяцев. Итоговые условия финансирования по каждой модели, включая модели по предзаказу, отдельно подтверждает специалист по продажам.",
     "Maliyyələşməsi təsdiqlənmiş modellərdə daxili hissəli ödəniş üçün minimum ilkin ödəniş 50%, maksimal müddət 12 aydır. Ön sifariş modellərinin şərtləri ayrıca dəqiqləşdirilir." => "Для моделей с подтверждённым финансированием минимальный первоначальный взнос по рассрочке составляет 50%, максимальный срок — 12 месяцев. Условия для моделей по предзаказу уточняются отдельно.",
     "Yeni CFMOTO 500SR: 500 cc sıralı dörd silindr, 58 kW güc, 49 Nm fırlanma anı, 187 kq çəki və müasir yarış texnologiyaları." => "Новый CFMOTO 500SR: рядный четырёхцилиндровый двигатель 500 см³, мощность 58 кВт, крутящий момент 49 Нм, масса 187 кг и современные гоночные технологии.",
@@ -824,6 +825,7 @@ module RussianConfig
       .merge(RussianUiTranslations::MAP)
       .merge(RussianSuspensionTranslations::MAP)
       .merge(RussianZeehoTranslations::MAP)
+      .merge(Russian550ClCTranslations::MAP)
       .sort_by { |source, _target| -source.length }
       .each do |source, target|
       translated.gsub!(source, target)

@@ -3,11 +3,11 @@
   "pages": [
     {
       "path": "/",
-      "lastmod": "2026-12-18"
+      "lastmod": "2026-12-24"
     },
     {
       "path": "/ru/",
-      "lastmod": "2026-12-18"
+      "lastmod": "2026-12-24"
     },
     {
       "path": "/model/1000mt-x/",
@@ -152,6 +152,14 @@
     {
       "path": "/ru/model/500sr/",
       "lastmod": "2026-12-18"
+    },
+    {
+      "path": "/model/550cl-c/",
+      "lastmod": "2026-12-24"
+    },
+    {
+      "path": "/ru/model/550cl-c/",
+      "lastmod": "2026-12-24"
     },
     {
       "path": "/model/675nk/",
@@ -443,11 +451,11 @@
     },
     {
       "path": "/model-muqayisesi/",
-      "lastmod": "2026-11-13"
+      "lastmod": "2026-12-24"
     },
     {
       "path": "/ru/sravnenie-modeley/",
-      "lastmod": "2026-11-13"
+      "lastmod": "2026-12-24"
     },
     {
       "path": "/asqi-kalkulyatoru/",
@@ -459,11 +467,11 @@
     },
     {
       "path": "/motosiklet/",
-      "lastmod": "2026-12-18"
+      "lastmod": "2026-12-24"
     },
     {
       "path": "/ru/motocikly/",
-      "lastmod": "2026-12-18"
+      "lastmod": "2026-12-24"
     },
     {
       "path": "/kvadrosikl/",
