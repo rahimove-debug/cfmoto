@@ -13,7 +13,11 @@ require "json"
 ROOT = File.expand_path(ARGV.fetch(0, ".."), __dir__)
 MODEL_NAME = "CFLITE 250NK"
 ENTRY_PRICE = 4_790
-EFI_ABS_PRICE = 5_390
+# User-confirmed EFI + ABS price: 5,490 AZN (24 December 2026, previously 5,390).
+EFI_ABS_PRICE = 5_490
+# Price of the legacy 250NK entry in the imported snapshot; it becomes the
+# Standart entry price wherever the import still carries it.
+LEGACY_PRICE = 5_390
 STYLE_URL = "/assets/cflite-250nk-v1.css"
 ASSET_REPLACEMENTS = {
   "/models/250nk.webp" => "/models/cflite-250nk-zephyr-blue-v1.webp",
@@ -83,7 +87,7 @@ def variant_node(language)
         "children" => [
           element("div", { "className" => "cflite-variant-head", "children" => [element("strong", { "children" => "EFI + ABS" }), element("span", { "children" => "ABS" })] }),
           element("p", { "children" => efi_copy }),
-          element("strong", { "className" => "cflite-variant-price", "children" => "5,390 AZN" })
+          element("strong", { "className" => "cflite-variant-price", "children" => "5,490 AZN" })
         ]
       }, "efi-abs"),
       element("article", {
@@ -100,9 +104,9 @@ end
 
 def variant_html(language)
   if language == :ru
-    '<div class="cflite-variants" aria-label="Доступные версии"><article class="cflite-variant is-efi"><div class="cflite-variant-head"><strong>EFI + ABS</strong><span>ABS</span></div><p>Электронный впрыск · ABS</p><strong class="cflite-variant-price">5,390 AZN</strong></article><article class="cflite-variant is-carb"><div class="cflite-variant-head"><strong>Стандарт</strong><span>Выгодная цена</span></div><p>Для ежедневной езды по городу</p><strong class="cflite-variant-price">4,790 AZN</strong></article></div>'
+    '<div class="cflite-variants" aria-label="Доступные версии"><article class="cflite-variant is-efi"><div class="cflite-variant-head"><strong>EFI + ABS</strong><span>ABS</span></div><p>Электронный впрыск · ABS</p><strong class="cflite-variant-price">5,490 AZN</strong></article><article class="cflite-variant is-carb"><div class="cflite-variant-head"><strong>Стандарт</strong><span>Выгодная цена</span></div><p>Для ежедневной езды по городу</p><strong class="cflite-variant-price">4,790 AZN</strong></article></div>'
   else
-    '<div class="cflite-variants" aria-label="Mövcud versiyalar"><article class="cflite-variant is-efi"><div class="cflite-variant-head"><strong>EFI + ABS</strong><span>ABS</span></div><p>Elektron yanacaq püskürtməsi · ABS</p><strong class="cflite-variant-price">5,390 AZN</strong></article><article class="cflite-variant is-carb"><div class="cflite-variant-head"><strong>Standart</strong><span>Sərfəli qiymət</span></div><p>Gündəlik şəhər sürüşü üçün</p><strong class="cflite-variant-price">4,790 AZN</strong></article></div>'
+    '<div class="cflite-variants" aria-label="Mövcud versiyalar"><article class="cflite-variant is-efi"><div class="cflite-variant-head"><strong>EFI + ABS</strong><span>ABS</span></div><p>Elektron yanacaq püskürtməsi · ABS</p><strong class="cflite-variant-price">5,490 AZN</strong></article><article class="cflite-variant is-carb"><div class="cflite-variant-head"><strong>Standart</strong><span>Sərfəli qiymət</span></div><p>Gündəlik şəhər sürüşü üçün</p><strong class="cflite-variant-price">4,790 AZN</strong></article></div>'
   end
 end
 
@@ -188,7 +192,7 @@ def transform_detail_strings(value, language)
     end
     value
   else
-    value == EFI_ABS_PRICE ? ENTRY_PRICE : value
+    value == LEGACY_PRICE ? ENTRY_PRICE : value
   end
 end
 
@@ -203,7 +207,7 @@ def insert_variant_node!(value, language)
         if price_index
           price = children[price_index]
           price[3]["className"] = "product-price cflite-price-range"
-          price[3]["aria-label"] = language == :ru ? "Цена CFLITE 250NK: от 4,790 до 5,390 AZN" : "CFLITE 250NK qiyməti: 4,790–5,390 AZN"
+          price[3]["aria-label"] = language == :ru ? "Цена CFLITE 250NK: от 4,790 до 5,490 AZN" : "CFLITE 250NK qiyməti: 4,790–5,490 AZN"
           price[3]["children"] = [
             element("small", { "children" => language == :ru ? "Начальная цена" : "Başlanğıc nağd qiymət" }),
             element("strong", { "children" => language == :ru ? "от 4,790 AZN" : "4,790 AZN-dən" })
@@ -264,7 +268,7 @@ def update_product_schema!(html, language)
     schema["description"] = language == :ru ? RU_SUMMARY : AZ_SUMMARY
     schema["offers"]["price"] = ENTRY_PRICE if schema["offers"].is_a?(Hash)
     schema["additionalProperty"] = [
-      { "@type" => "PropertyValue", "name" => "EFI + ABS", "value" => "5,390 AZN" },
+      { "@type" => "PropertyValue", "name" => "EFI + ABS", "value" => "5,490 AZN" },
       { "@type" => "PropertyValue", "name" => language == :ru ? "Стандарт" : "Standart", "value" => "4,790 AZN" }
     ]
     %(<script type="application/ld+json">#{JSON.generate(schema)}</script>)
@@ -293,14 +297,14 @@ def transform_detail_page!(html, language)
     html = html.gsub("<span>Режимы движения</span><strong>Sport / Eco</strong>", "<span>Тормозная система</span><strong>ABS (только в версии EFI + ABS)</strong>")
     html = html.gsub("<span>Əyləc sistemi</span><strong>ABS (yalnız EFI + ABS versiyasında)</strong>", "<span>Тормозная система</span><strong>ABS (только в версии EFI + ABS)</strong>")
     html = html.gsub(/<div class="product-price(?: cflite-price-range)?"[^>]*>.*?<\/div>(?:<div class="cflite-variants".*?<\/article><\/div>)?/m,
-      '<div class="product-price cflite-price-range" aria-label="Цена CFLITE 250NK: от 4,790 до 5,390 AZN"><small>Начальная цена</small><strong>от 4,790 AZN</strong></div>' + variant_html(language))
+      '<div class="product-price cflite-price-range" aria-label="Цена CFLITE 250NK: от 4,790 до 5,490 AZN"><small>Начальная цена</small><strong>от 4,790 AZN</strong></div>' + variant_html(language))
   else
     html = html.gsub("Şəhərin ritmini idarə et.", "Şəhər üçün iki seçim.")
     html = html.gsub("CFLITE 250NK çevik şəhər idarəetməsi və enerjili yol xarakteri üçün hazırlanmış naked modelidir.", summary)
     html = html.gsub("<span>Yanacaq sistemi</span><strong>EFI</strong>", "<span>Yanacaq sistemi</span><strong>EFI + ABS versiyasında EFI, Standart versiyada karburator</strong>")
     html = html.gsub("<span>Sürüş rejimləri</span><strong>Sport / Eco</strong>", "<span>Əyləc sistemi</span><strong>ABS (yalnız EFI + ABS versiyasında)</strong>")
     html = html.gsub(/<div class="product-price(?: cflite-price-range)?"[^>]*>.*?<\/div>(?:<div class="cflite-variants".*?<\/article><\/div>)?/m,
-      '<div class="product-price cflite-price-range" aria-label="CFLITE 250NK qiyməti: 4,790–5,390 AZN"><small>Başlanğıc nağd qiymət</small><strong>4,790 AZN-dən</strong></div>' + variant_html(language))
+      '<div class="product-price cflite-price-range" aria-label="CFLITE 250NK qiyməti: 4,790–5,490 AZN"><small>Başlanğıc nağd qiymət</small><strong>4,790 AZN-dən</strong></div>' + variant_html(language))
   end
 
   html = html.sub(%r{(<div class="model-finance-intro">.*?</h2><p>).*?(</p>)}m) do
@@ -357,9 +361,9 @@ detail_paths.each do |language, path|
   next unless File.file?(path)
   html = File.read(path, encoding: "UTF-8")
   abort "#{language}: legacy 250NK name remains" if html.match?(/(?<!CFLITE )(?<!CFLITE%20)250NK/)
-  abort "#{language}: EFI + ABS price missing" unless html.include?("EFI + ABS") && html.include?("5,390 AZN")
+  abort "#{language}: EFI + ABS price missing" unless html.include?("EFI + ABS") && html.include?("5,490 AZN")
   abort "#{language}: Standart price missing" unless html.include?(language == :ru ? "Стандарт" : "Standart") && html.include?("4,790 AZN")
   abort "#{language}: CFLITE stylesheet missing" unless html.include?(STYLE_URL)
 end
 
-puts "CFLITE 250NK applied: EFI + ABS 5,390 AZN; Standart 4,790 AZN (#{updated_files} files updated)"
+puts "CFLITE 250NK applied: EFI + ABS 5,490 AZN; Standart 4,790 AZN (#{updated_files} files updated)"

@@ -15,7 +15,7 @@ pages = {
 pages.each do |locale, path|
   html = File.read(path, encoding: "UTF-8")
   errors << "#{locale}: product name missing" unless html.include?("CFLITE 250NK")
-  errors << "#{locale}: EFI + ABS variant missing" unless html.include?("EFI + ABS") && html.include?("5,390 AZN")
+  errors << "#{locale}: EFI + ABS variant missing" unless html.include?("EFI + ABS") && html.include?("5,490 AZN")
   standard_name = locale == "RU" ? "Стандарт" : "Standart"
   errors << "#{locale}: Standart variant missing" unless html.include?("<strong>#{standard_name}</strong>") && html.include?("4,790 AZN")
   errors << "#{locale}: no-ABS marketing wording returned" if html.match?(/\bCarb\b|ABS-siz|[Бб]ез ABS/)
@@ -42,7 +42,7 @@ pages.each do |locale, path|
   finance_row = rsc_rows.find { |row| row.include?('"className":"model-finance-section section"') }
   finance_children = finance_row ? JSON.parse(finance_row.split(":", 2).last).dig(3, "children") : []
   finance = finance_children.map { |child| child[3] }.compact.find { |props| props["variants"] }
-  expected_prices = [["carb", 4_790], ["efi-abs", 5_390]]
+  expected_prices = [["carb", 4_790], ["efi-abs", 5_490]]
   unless finance && finance["variants"].map { |variant| variant.values_at("id", "price") } == expected_prices
     errors << "#{locale}: hydrated finance prices do not match the official variant prices"
   end
@@ -53,7 +53,7 @@ pages.each do |locale, path|
     errors << "#{locale}: Product name is wrong" unless schema["name"] == "CFLITE 250NK"
     errors << "#{locale}: entry Offer price is wrong" unless schema.dig("offers", "price").to_i == 4_790
     properties = schema.fetch("additionalProperty", []).to_h { |entry| [entry["name"], entry["value"]] }
-    errors << "#{locale}: structured EFI price missing" unless properties["EFI + ABS"] == "5,390 AZN"
+    errors << "#{locale}: structured EFI price missing" unless properties["EFI + ABS"] == "5,490 AZN"
     errors << "#{locale}: structured Standart price missing" unless properties[standard_name] == "4,790 AZN"
   rescue JSON::ParserError, TypeError => error
     errors << "#{locale}: Product schema invalid (#{error.message})"

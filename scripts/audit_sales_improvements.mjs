@@ -195,12 +195,12 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
       const carbLabel = locale === 'az' ? 'Standart' : 'Стандарт';
       assert.deepEqual(props.variants, [
         { id: 'carb', label: carbLabel, price: 4790 },
-        { id: 'efi-abs', label: 'EFI + ABS', price: 5390 },
+        { id: 'efi-abs', label: 'EFI + ABS', price: 5490 },
       ], `${locale} CFLITE 250NK finance prices from page data`);
       const cases = [
         { states: ['internal', 12, 20, 0], label: carbLabel, cash: '4,790', down: '958', monthly: '367', total: '5,365' },
-        { states: ['internal', 12, 20, 1], label: 'EFI + ABS', cash: '5,390', down: '1,078', monthly: '413', total: '6,037' },
-        { states: ['bank', 36, 10, 1], label: 'EFI + ABS', cash: '5,390', down: '539', monthly: '166', total: '6,506' },
+        { states: ['internal', 12, 20, 1], label: 'EFI + ABS', cash: '5,490', down: '1,098', monthly: '421', total: '6,149' },
+        { states: ['bank', 36, 10, 1], label: 'EFI + ABS', cash: '5,490', down: '549', monthly: '169', total: '6,626' },
       ];
       for (const example of cases) {
         const calculator = componentModule(financeFile, {}, example.states).default(props);
