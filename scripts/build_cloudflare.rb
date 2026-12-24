@@ -47,6 +47,9 @@ abort "450CL-C campaign update failed" unless system(RbConfig.ruby, campaign_450
 confirmed_model_prices = File.join(__dir__, "apply_confirmed_model_prices.rb")
 abort "Confirmed model price update failed" unless system(RbConfig.ruby, confirmed_model_prices)
 
+nk450_price = File.join(__dir__, "apply_450nk_price.rb")
+abort "450NK price update failed" unless system(RbConfig.ruby, nk450_price)
+
 dual_prices = File.join(__dir__, "apply_250dual_prices.rb")
 abort "250DUAL catalogue pricing failed" unless system(RbConfig.ruby, dual_prices, "--catalog")
 
