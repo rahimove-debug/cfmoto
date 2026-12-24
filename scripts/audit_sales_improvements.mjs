@@ -35,7 +35,7 @@ for (const [locale, files] of Object.entries(manifest.locales)) {
   assert.equal(options.filter(option => option.props.value === c6.name).length, 0, `${locale} C6 excluded from finance calculator`);
   const cruiser = models.filter(model => model.slug === '550cl-c');
   assert.equal(cruiser.length, 1, `${locale} 550CL-C catalogue entry`);
-  assert.equal(cruiser[0].price, 12490, `${locale} 550CL-C retail price`);
+  assert.equal(cruiser[0].price, 12590, `${locale} 550CL-C retail price`);
   assert.equal(cruiser[0].financeEligible, false, `${locale} upcoming 550CL-C finance status`);
   assert(!options.some(option => option.props.value === cruiser[0].name), `${locale} 550CL-C excluded from finance calculator`);
   assert.equal(options.filter(option => option.props.value === 'ZEEHO EZ4').length, 1, `${locale} EZ4 finance option`);

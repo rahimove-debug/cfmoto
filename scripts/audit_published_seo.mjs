@@ -127,7 +127,7 @@ function inspectSchema(value, relative) {
       assert.equal(offer.priceValidUntil, undefined, `${relative}: C6 offer end date must not be invented`);
     }
     if (slug === '550cl-c') {
-      assert.equal(String(offer.price), '12490', `${relative}: 550CL-C price`);
+      assert.equal(String(offer.price), '12590', `${relative}: 550CL-C price`);
       assert.equal(offer.availability, 'https://schema.org/OutOfStock', `${relative}: 550CL-C availability`);
     }
     if (slug === 'zeeho-ez4') assert.equal(offer.validFrom, '2026-10-27', `${relative}: EZ4 offer start`);
