@@ -50,8 +50,8 @@ for (const file of htmlFiles) {
     const section = html.match(/<section class="home-used" id="ikinci-el"[^>]*>.*?<\/section>/s)?.[0];
     assert.equal(Boolean(section), Boolean(featured.length), relative + ' used inventory visibility');
     if (section) {
-      const position = html.indexOf(section);
-      assert(position > html.indexOf('<section class="category-hero"') && position < html.indexOf('id="modeller"'));
+      const models = html.match(/<section class="model-section section" id="modeller"[^>]*>.*?<\/section>/s)?.[0];
+      assert(models && html.includes(models + section), `${relative}: used listings follow the new-model section`);
       assert(header.includes('href="#ikinci-el"') && section.includes('href="' + usedPath + '"'));
       const units = [...section.matchAll(/<a class="home-used-bike"[^>]*>.*?<\/a>/gs)].map(m => m[0]);
       assert.deepEqual(units.map(a => tags(a, 'a')[0].href), featured.map(b => usedPath + '#' + b.slug));

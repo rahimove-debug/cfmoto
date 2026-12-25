@@ -406,9 +406,9 @@ for (const [language, copy] of Object.entries(locales)) {
   page = page.replace(notePattern, `(0,c.jsxs)(\`p\`,{className:\`catalog-note\`,children:[C.length,p===\`${copy.all}\`?\`${copy.catalogNote}\`:\`${copy.categoryNote}\`]}),(0,c.jsxs)(\`nav\`,{className:\`catalog-links\`,\"aria-label\":\`${copy.catalogLabel}\`,children:[${links}]})`);
   const used = usedMotorcycles[language];
   const showcase = usedHome(language, usedInventory, readSize);
-  const modelSection = '(0,c.jsxs)(`section`,{className:`model-section section`,';
   if (showcase) {
-    page = replace(page, modelSection, showcase + ',' + modelSection, language + ' used listings below the hero');
+    const categories = '(0,c.jsxs)(`section`,{className:`categories section`,id:`kateqoriyalar`,';
+    page = replace(page, categories, showcase + ',' + categories, language + ' used listings after the new models');
     const menuItems = 'l.map(([e,n])=>';
     const jump = `(0,c.jsx)("a",{className:"home-used-jump",href:"#ikinci-el",onClick:()=>t(!1),children:${JSON.stringify(used.short)}})`;
     page = replace(page, menuItems, jump + ',' + menuItems, language + ' used section navigation');

@@ -60,9 +60,14 @@ function usedSection(react, copy, cards) {
     jsx('div', { className:'home-used-grid', children:cards.map(card =>
       jsxs('a', { className:'home-used-bike', href:copy.path + '#' + card.slug, children:[
         jsx('img', { src:card.src, width:card.width, height:card.height, alt:'', loading:'lazy', decoding:'async', fetchPriority:'low' }),
-        jsx('h3', { children:card.title }),
-        card.spec && jsx('span', { className:'home-used-spec', children:card.spec }),
-        jsxs('strong', { children:[card.price, arrow] }),
+        jsxs('div', { className:'home-used-copy', children:[
+          jsx('h3', { children:card.title }),
+          (card.year || card.distance) && jsxs('span', { className:'home-used-spec', children:[
+            card.year && jsx('span', { children:card.year }),
+            card.distance && jsx('span', { children:card.distance }),
+          ]}),
+          jsx('strong', { children:card.price }),
+        ]}),
       ]}, card.slug)
     )}),
   ]});
@@ -75,9 +80,9 @@ export function usedHome(locale, units, readSize) {
   const cards = units.filter(b => b.photos?.length).slice(0, 4).map(b => {
     const src = b.cardPhoto || b.photos[0];
     const [width, height] = readSize(src);
-    const km = b.km == null ? '' : number(b.km) + (ru ? ' км' : ' km');
+    const distance = b.km == null ? '' : number(b.km) + (ru ? ' км' : ' km');
     return { slug:b.slug, title:b.model.replace(/^CFMOTO /, ''), src, width, height,
-      spec:[b.year, km].filter(Boolean).join(' · '), price:b.price ? number(b.price) + ' AZN' : t.price };
+      year:b.year, distance, price:b.price ? number(b.price) + ' AZN' : t.price };
   });
   return cards.length ? '(' + usedSection.toString() + ')(c,' + JSON.stringify(copy) + ',' + JSON.stringify(cards) + ')' : '';
 }
