@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { usedMotorcycles } from './used_motorcycles.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -104,7 +105,10 @@ export function applyMobileCatalog(html, name, dist) {
       .replace(/<h1>(.*?)<\/h1>/s, (_, heading) =>
         `<h1><span class="catalog-desktop-title">${heading}</span><span class="catalog-mobile-title">${title}</span></h1>`)
       .replace(intro, `<p class="catalog-mobile-strap">${labels.intro}</p><p class="catalog-wide-intro">${intro.slice(3)}`);
-    return open + updated + close;
+    const used = usedMotorcycles[locale];
+    const link = kind === 'motorcycle'
+      ? `<a class="used-entry" href="${used.path}">${used.name} <span aria-hidden="true">↗</span></a>` : '';
+    return open + updated + link + close;
   });
   assert(introDetails, `${name}: catalog hero missing`);
 

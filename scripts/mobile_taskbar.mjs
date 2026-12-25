@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { usedMotorcycles } from './used_motorcycles.mjs';
 import { salesPhone, salesWhatsApp } from './mobile_layout.mjs';
 import { render } from './sales_render.mjs';
 
@@ -48,13 +49,16 @@ const staticTaskbar = /^(?:(?:motosiklet|kvadrosikl|buggy|kredit|servis|ru\/(?:m
 export function applyMobileTaskbar(html, name) {
   const locale = name.startsWith('ru/') ? 'ru' : 'az';
   const isConfigurator = configurator.test(name);
-  if (!isConfigurator && !model.test(name) && !staticTaskbar.test(name) && !/^(?:ru\/)?index\.html$/.test(name)) return html;
+  const used = usedMotorcycles[locale];
+  const isUsed = '/' + name === used.path + 'index.html';
+  if (!isConfigurator && !isUsed && !model.test(name) && !staticTaskbar.test(name) && !/^(?:ru\/)?index\.html$/.test(name)) return html;
 
-  if (isConfigurator || staticTaskbar.test(name)) {
+  if (isConfigurator || isUsed || staticTaskbar.test(name)) {
     const anchor = isConfigurator ? '</main><!--/$-->' : '</body>';
     assert(html.includes(anchor), `${name}: missing bottom bar anchor`);
     const bar = render(taskbar(locale, false));
     html = html.replace(anchor, isConfigurator ? anchor + bar : bar + anchor);
+    if (isUsed) html = html.replaceAll(salesWhatsApp(locale), salesWhatsApp(locale, used.request + ' ' + used.details));
   }
 
   // The configurator owns a static site header around its React app. Give the

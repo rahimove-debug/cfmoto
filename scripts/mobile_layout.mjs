@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { usedMotorcycles } from './used_motorcycles.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,8 +9,8 @@ import path from 'node:path';
 const instagram = '<a href="https://www.instagram.com/cfmoto_azerbaijan/" target="_blank" rel="noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a>';
 
 export const salesPhone = 'tel:+994125709766';
-export function salesWhatsApp(locale) {
-  const message = locale === 'ru' ? 'Здравствуйте! Меня интересует модель CFMOTO.' : 'Salam, CFMOTO modeli ilə maraqlanıram.';
+export function salesWhatsApp(locale, message) {
+  message ??= locale === 'ru' ? 'Здравствуйте! Меня интересует модель CFMOTO.' : 'Salam, CFMOTO modeli ilə maraqlanıram.';
   return 'https://wa.me/994512332484?text=' + encodeURIComponent(message);
 }
 
@@ -43,6 +44,11 @@ export function staticMobileContacts(html, locale) {
       const href = locale === 'ru' ? '/ru/kalkulyator-podveski/' : '/asqi-kalkulyatoru/';
       links = links.replace(/(<a\b[^>]*href="[^"]*kredit[^"]*"[^>]*>.*?<\/a>)/, '$1<a href="' + href + '" data-suspension-entry="true">' + copy.suspension + '</a>');
     }
+    const used = usedMotorcycles[locale];
+    const entry = `<a href="${used.path}">${used.name}<span aria-hidden="true">↗</span></a>`;
+    // Standard category/news pages and the four hand-authored model headers.
+    links = links.replace(/(<div class="unified-products-panel"><a [^>]*>.*?<\/a>)/s, '$1' + entry)
+      .replace(/(<aside class="mega-categories"[^>]*>.*?<\/button>)(?=<a )/s, '$1' + entry);
     return open + links + block('menu', copy.menu) + close;
   });
   const footer = block('footer', copy.footer) + '</footer>';

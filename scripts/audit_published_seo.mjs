@@ -15,6 +15,8 @@ const attributes = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*[
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gi'))].map(match => attributes(match[0]));
 const publicFiles = walk(dist);
 const htmlFiles = publicFiles.filter(file => file.endsWith('/index.html'));
+const usedUnits = JSON.parse(read(path.join(root, 'scripts/used_motorcycles.json')));
+const usedRoutes = ['/ikinci-el-motosikletler/', '/ru/motocikly-s-probegom/'];
 const pages = new Map();
 const schemas = [];
 const localFile = url => {
@@ -36,6 +38,40 @@ for (const file of htmlFiles) {
   assert.equal((html.match(/<h1\b/gi) || []).length, 1, `${relative}: one primary heading`);
   const metadata = tags(html, 'meta');
   const content = key => metadata.find(meta => (meta.name || meta.property) === key)?.content;
+  const ru = relative.startsWith('ru/');
+  const usedPath = usedRoutes[ru ? 1 : 0];
+  const header = html.match(/<header [^>]*class="site-header[^"]*"[^>]*>.*?<\/header>/s)?.[0] || '';
+  assert.equal(tags(header, 'a').filter(a => a.href === usedPath).length, 1, `${relative}: used motorcycle menu entry`);
+  if (/^(?:(?:ru\/)?|motosiklet\/|ru\/motocikly\/)index\.html$/.test(relative)) {
+    assert(tags(html, 'a').some(a => a.class === 'used-entry' && a.href === usedPath), `${relative}: visible used catalogue entry`);
+  }
+  if (expected === origin + usedPath) {
+    assert.equal(content('og:url'), expected);
+    assert.equal(content('og:title'), title);
+    assert(html.includes('data-keep-search=""') && html.includes(`href="${usedRoutes[ru ? 0 : 1]}"`));
+    assert(html.includes('"@type":"CollectionPage"') && !html.includes('"@type":"Offer"'));
+    assert.equal((html.match(/<article [^>]*class="used-unit/g) || []).length, usedUnits.length);
+    const cards = [...html.matchAll(/<article id="([\w-]+)" class="used-unit[^"]*">.*?<\/article>/gs)];
+    for (const bike of usedUnits) {
+      const card = cards.find(match => match[1] === bike.slug)?.[0];
+      assert(card && html.includes(`href="#${bike.slug}"`), `${relative}: used listing ${bike.slug}`);
+      assert.deepEqual(tags(card, 'img').map(photo => photo.src), bike.photos || []);
+      const chat = tags(card, 'a').find(a => a['data-contact-area'] === 'sales');
+      const prefill = new URL(chat.href).searchParams.get('text').replaceAll(' ', '');
+      assert(prefill.includes(expected + '#' + bike.slug) && prefill.includes(bike.model));
+      for (const value of [bike.year, bike.km, bike.price]) if (value != null) {
+        assert(card.replaceAll(' ', '').includes('>' + value) && prefill.includes(String(value)), bike.slug);
+      }
+    }
+    const prompt = html.match(/<div class="used-controls".*?<\/div>/s)?.[0];
+    assert(prompt?.includes('data-model') && prompt.includes('data-budget'));
+    const link = tags(prompt, 'a')[0];
+    const url = new URL(link.href);
+    assert.equal(url.origin + url.pathname, 'https://wa.me/994512332484');
+    assert.equal(link['data-contact-area'], 'sales');
+    assert(url.searchParams.get('text').includes(ru ? 'с пробегом' : 'İkinci əl'));
+    assert.equal(tags(html, 'a').filter(a => a.href === link.href).length, 4, 'All four general contacts use the same prefill');
+  }
   if (relative === 'ru/index.html') {
     for (const key of ['og:image:alt', 'twitter:image:alt']) {
       assert(content(key)?.includes('Мотоцикл'), `${relative}: Russian social image text missing`);

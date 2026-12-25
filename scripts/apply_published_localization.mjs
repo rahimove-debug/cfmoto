@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { usedMotorcycles, usedPage } from './used_motorcycles.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +10,7 @@ import {
 } from './configurator_ru_copy.mjs';
 import { mediaAt, publishedImageUrls } from './site_media.mjs';
 import { russianProductDescription, russianProductName } from './catalog_ru_copy.mjs';
-import { contactProps, mobileCopy } from './mobile_layout.mjs';
+import { contactProps, mobileCopy, salesPhone, salesWhatsApp } from './mobile_layout.mjs';
 import { taskbarComponent } from './mobile_taskbar.mjs';
 import { configuratorHeader, siteHeaderBlock, siteLanguageSwitcher } from './mobile_header.mjs';
 
@@ -244,7 +245,25 @@ for (const name of fs.readdirSync(path.join(root, 'ru'), { recursive: true })) {
   write(filename, russianSiteLinks(read(filename)));
 }
 
+// Reuse each localized category shell after site links have been translated.
+const units = JSON.parse(fs.readFileSync(new URL('./used_motorcycles.json', import.meta.url), 'utf8'));
+const usedAz = usedMotorcycles.az.path;
+const usedRu = usedMotorcycles.ru.path;
+for (const [locale, used] of Object.entries(usedMotorcycles)) {
+  const shell = read(pageFile(used.catalog));
+  const alternate = locale === 'az' ? usedRu : usedAz;
+  const rendered = usedPage(shell, locale, units, origin, salesPhone, message => salesWhatsApp(locale, message));
+  const controls = siteLanguageSwitcher(locale, alternate, true);
+  const page = setAlternates(rendered, used.path, usedAz, usedRu)
+    .replace(/<script\b[^>]*src="\/assets\/language-switcher-v4[^"]*\.js"[^>]*><\/script>/, controls);
+  assert(page.includes(`href="${alternate}"`), `${locale}: used language switch missing`);
+  write(pageFile(used.path), page);
+}
+
 let sitemap = read('sitemap.xml');
+const usedNodes = [usedAz, usedRu].map(route =>
+  `<url><loc>${origin}${route}</loc>${alternates(usedAz, usedRu, true)}</url>`).join('\n  ');
+sitemap = sitemap.replace('</urlset>', `  ${usedNodes}\n</urlset>`);
 for (const [az, ru] of languages) {
   const loc = `<loc>${origin}${az}</loc>`;
   let found = false;

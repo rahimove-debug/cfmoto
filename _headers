@@ -11,6 +11,9 @@
 /model/*
   Cache-Control: public, max-age=0, must-revalidate
 
+/ikinci-el-motosikletler/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 /motosiklet*
   Cache-Control: public, max-age=0, must-revalidate
 

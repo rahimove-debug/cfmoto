@@ -3,11 +3,11 @@
   "pages": [
     {
       "path": "/",
-      "lastmod": "2026-12-24"
+      "lastmod": "2026-12-25"
     },
     {
       "path": "/ru/",
-      "lastmod": "2026-12-24"
+      "lastmod": "2026-12-25"
     },
     {
       "path": "/model/1000mt-x/",
@@ -467,11 +467,11 @@
     },
     {
       "path": "/motosiklet/",
-      "lastmod": "2026-12-24"
+      "lastmod": "2026-12-25"
     },
     {
       "path": "/ru/motocikly/",
-      "lastmod": "2026-12-24"
+      "lastmod": "2026-12-25"
     },
     {
       "path": "/kvadrosikl/",
@@ -577,6 +577,16 @@
     {
       "path": "/ru/novosti/cfmoto-azerbaycan-eicma-2026/",
       "lastmod": "2026-12-18",
+      "published_only": true
+    },
+    {
+      "path": "/ikinci-el-motosikletler/",
+      "lastmod": "2026-12-25",
+      "published_only": true
+    },
+    {
+      "path": "/ru/motocikly-s-probegom/",
+      "lastmod": "2026-12-25",
       "published_only": true
     }
   ]

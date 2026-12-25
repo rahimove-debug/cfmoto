@@ -48,3 +48,23 @@
   .model-calc-summary { grid-template-columns: 1fr; }
   .model-calculator .model-finance-note, .calculator .calc-note { font-size: 13px; }
 }
+
+/* Keep the pre-owned inventory separate from the new-model filters. */
+.model-navigation { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 24px; margin-bottom:34px; }
+.model-navigation .filter-row { margin:0; }
+.model-navigation .used-entry, .content-hero .used-entry {
+  display:inline-flex; align-items:center; justify-content:space-between; gap:22px;
+  min-height:46px; padding:0 18px; border-radius:24px; font-size:15px; font-weight:500;
+  background:#0e2228; color:white;
+}
+.used-entry > span { color:#00efd1; font-size:20px; }
+.content-hero .used-entry { margin-top:20px; border:1px solid #709197; background:transparent; }
+.content-hero:has(.used-entry) .catalog-wide-intro { max-width:760px; margin:22px 0 0; color:#e1eaeb; font-size:clamp(17px,2vw,21px); }
+.model-navigation .used-entry:hover, .content-hero .used-entry:hover { background:#07535b; }
+@media (max-width:767px) {
+  #modeller .model-navigation { display:grid; grid-template-columns:minmax(0,1fr); gap:2px; margin:0 0 12px; }
+  #modeller.model-section .model-navigation .filter-row { min-width:0; margin-bottom:0; }
+  .model-navigation .used-entry { min-height:44px; padding:0 8px; font-size:14px; color:#005963; background:white; border-bottom:1px solid #d4dfe0; border-radius:0; }
+  .model-navigation .used-entry span { color:#00707c; }
+  .content-hero .used-entry { margin-top:12px; min-height:44px; font-size:14px; }
+}

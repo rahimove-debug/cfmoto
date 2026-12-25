@@ -37,6 +37,20 @@ Events Manager avtomatik qaydası 2047920172500023 `.site-header` mətnini
 valyuta kimi oxuyur. Bu qayda Meta daxilində düzəldilməlidir; sayt build-i
 Pixel-i və mövcud hadisələri söndürmür.
 
+### İkinci əl motosikletlər
+
+`/ikinci-el-motosikletler/` və `/ru/motocikly-s-probegom/` səhifələri üçün
+`scripts/used_motorcycles.json` faylına hər motosiklet üçün bir qeyd əlavə edin.
+`slug` hər motosiklet üçün unikal olmalıdır. `model` marka və modelin tam adıdır.
+Təsdiqlənən məlumatları `color`, `year`, `km`, `price` (AZN ilə satış qiyməti),
+`photos` (`/gallery/used/` qovluğunda həmin motosikletin fotolarının yolları)
+və `notes` (`az`, `ru`) sahələrinə yazın. Qiymət göstərilməyəndə alıcı
+WhatsApp vasitəsilə qiyməti soruşa bilir. Satılan motosikletin qeydini silin.
+Siyahı boş olanda yalnız model və büdcə üzrə sorğu göstərilir.
+
+Hər iki səhifənin yenilənmə tarixini `scripts/sitemap_lastmod.json` faylında
+dəyişin. Qiymətlər və stok Prospect ilə avtomatik sinxronlaşdırılmır.
+
 ### Konfiqurator optimallaşdırılması
 
 `scripts/apply_configurator_improvements.mjs` son mərhələdə yerli qiymət və

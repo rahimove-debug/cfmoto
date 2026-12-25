@@ -2,6 +2,7 @@
 // This final, deterministic step updates the public HTML and its client modules
 // together, then gives the module graph new URLs for returning visitors.
 import fs from 'node:fs';
+import { usedMotorcycles } from './used_motorcycles.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -52,6 +53,10 @@ for (const name of Object.keys(originalModules).filter(name => name.startsWith('
   menu = menu.replace(/(\.[a-z]+)\)\(\x60h3\x60,\{children:e\.name\}\)/, '$1)(`strong`,{className:`mega-model-name`,children:e.name})');
   menu = menu.replace(/(\(0,(\w+)\.jsxs\)\(\x60span\x60,\{children:\[)e\.segment/, (_, prefix, jsx) =>
     prefix + englishTerms + '.includes(e.segment)?' + jsx + '.jsx(`span`,{lang:`en`,children:e.segment}):e.segment');
+  const used = usedMotorcycles[name.includes('Russian') ? 'ru' : 'az'];
+  const catalogAction = '(0,u.jsxs)(r,{href:a===';
+  const usedAction = `(0,u.jsxs)("a",{href:${JSON.stringify(used.path)},onClick:_,children:[${JSON.stringify(used.name)},(0,u.jsx)("span",{"aria-hidden":"true",children:"↗"})]})`;
+  menu = replace(menu, catalogAction, usedAction + ',' + catalogAction, name + ' used motorcycle link');
   write(path.join(assets, name), menu);
 }
 
@@ -397,6 +402,12 @@ for (const [language, copy] of Object.entries(locales)) {
   assert(notePattern.test(page), `${language} catalog note not found`);
   const links = copy.categories.map(([label, href]) => `(0,c.jsx)(\`a\`,{className:\`button ghost\`,href:\`${href}\`,children:\`${label} →\`})`).join(',');
   page = page.replace(notePattern, `(0,c.jsxs)(\`p\`,{className:\`catalog-note\`,children:[C.length,p===\`${copy.all}\`?\`${copy.catalogNote}\`:\`${copy.categoryNote}\`]}),(0,c.jsxs)(\`nav\`,{className:\`catalog-links\`,\"aria-label\":\`${copy.catalogLabel}\`,children:[${links}]})`);
+  const used = usedMotorcycles[language];
+  const tabs = '(0,c.jsx)(`div`,{className:`filter-row`,';
+  const grid = '(0,c.jsx)(`div`,{className:`model-grid`,';
+  const usedLink = `(0,c.jsxs)("a",{className:"used-entry",href:${JSON.stringify(used.path)},children:[${JSON.stringify(used.name)},(0,c.jsx)("span",{"aria-hidden":"true",children:"↗"})]})`;
+  page = replace(page, tabs, '(0,c.jsxs)("div",{className:"model-navigation",children:[' + tabs, language + ' model navigation');
+  page = replace(page, grid, usedLink + ']}),' + grid, language + ' used link beside filters');
   page = applyHomeRail(page, assets, language, links);
   const modelBadge = 'e.badge&&(0,c.jsx)(`span`,{className:`badge`,children:e.badge})';
   const featuredLaunch = `e.slug===${JSON.stringify(newModelSlug)}`;
