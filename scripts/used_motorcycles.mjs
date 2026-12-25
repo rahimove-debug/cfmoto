@@ -67,6 +67,7 @@ function usedSection(react, copy, cards) {
             card.distance && jsx('span', { children:card.distance }),
           ]}),
           jsx('strong', { children:card.price }),
+          card.warranty && jsx('span', { className:'home-used-spec', children:card.warranty }),
         ]}),
       ]}, card.slug)
     )}),
@@ -82,19 +83,21 @@ export function usedHome(locale, units, readSize) {
     const [width, height] = readSize(src);
     const distance = b.km == null ? '' : number(b.km) + (ru ? ' км' : ' km');
     return { slug:b.slug, title:b.model.replace(/^CFMOTO /, ''), src, width, height,
-      year:b.year, distance, price:b.price ? number(b.price) + ' AZN' : t.price };
+      year:b.year, distance, price:b.price ? number(b.price) + ' AZN' : t.price, warranty:b.warranty?.[locale] };
   });
   return cards.length ? '(' + usedSection.toString() + ')(c,' + JSON.stringify(copy) + ',' + JSON.stringify(cards) + ')' : '';
 }
 
 function listing(bike, i, locale, whatsapp, url) {
   const t = usedMotorcycles[locale];
-  const { slug, model, color, year, km, price, photos = [], notes } = bike;
+  const { slug, model, color, year, km, price, photos = [], notes, warranty } = bike;
   assert(typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && typeof model === 'string' && model.trim(), 'Invalid used motorcycle');
   assert(year == null || (Number.isInteger(year) && year > 1900 && year <= new Date().getFullYear() + 1), slug);
   assert(km == null || (Number.isInteger(km) && km >= 0), slug);
   assert(price == null || (Number.isInteger(price) && price > 0), slug);
   assert(!notes || (notes.az && notes.ru), 'Used-bike notes need both languages');
+  assert(!warranty || ['az', 'ru'].every(lang => typeof warranty[lang] === 'string' && warranty[lang].trim()),
+    'Used-bike warranty needs both languages');
   assert(Array.isArray(photos) && photos.every(p => /^\/gallery\/used\/[\w-]+\.(webp|jpg|jpeg|png)$/.test(p)), slug);
   const paint = typeof color === 'string' ? color : color?.[locale];
   assert(!color || (typeof paint === 'string' && paint.trim()), slug + ' color');
@@ -112,7 +115,7 @@ function listing(bike, i, locale, whatsapp, url) {
   const cta = price ? t.action : t.price + ' · WhatsApp';
   return `<article id="${slug}" class="used-unit${gallery ? ' with-photos' : ''}">
     ${gallery ? `<div class="used-photos" role="group" aria-label="${t.gallery}">${gallery}</div>` : ''}
-    <div class="used-copy"><span class="used-key">${t.short}</span><h2>${escape(model)}</h2>
+    <div class="used-copy"><span class="used-key">${t.short}${warranty ? ' · ' + escape(warranty[locale]) : ''}</span><h2>${escape(model)}</h2>
       ${specs ? `<dl>${specs}</dl>` : ''}${notes ? `<p>${escape(notes[locale])}</p>` : ''}
     </div>
     <div class="used-offer">${price ? `<strong>${number(price)} AZN</strong>` : ''}

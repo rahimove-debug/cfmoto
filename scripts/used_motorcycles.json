@@ -4,7 +4,11 @@
     "model": "CFMOTO 675SR-R",
     "year": 2025,
     "km": 6360,
-    "price": 14200,
+    "price": 11900,
+    "warranty": {
+      "az": "1 il zəmanət",
+      "ru": "Гарантия 1 год"
+    },
     "color": {
       "az": "Boz",
       "ru": "Серый"
