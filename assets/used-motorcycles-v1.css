@@ -127,3 +127,9 @@ body:has(.used-viewer[open]) { overflow:hidden; }
   .used-offer .used-button { width:100%; }
   .used-directory a { font-size:13px; padding:0 3px; }
 }
+.used-viewer [data-original] { display:inline-flex; align-items:center; min-height:44px; margin-left:auto; color:#4df1db; white-space:nowrap; font-size:14px; }
+.used-viewer [data-original]:hover { text-decoration:underline; }
+@media (max-width:410px) {
+  .used-viewer > div:not(.used-frame) { gap:7px; }
+  .used-viewer span, .used-viewer [data-original] { font-size:13px; }
+}

@@ -48,8 +48,14 @@ və `notes` (`az`, `ru`) sahələrinə yazın. Qiymət göstərilməyəndə alı
 WhatsApp vasitəsilə qiyməti soruşa bilir. Satılan motosikletin qeydini silin.
 Siyahı boş olanda yalnız model və büdcə üzrə sorğu göstərilir.
 
-Hər iki səhifənin yenilənmə tarixini `scripts/sitemap_lastmod.json` faylında
-dəyişin. Qiymətlər və stok Prospect ilə avtomatik sinxronlaşdırılmır.
+Ana səhifələrdə ilk dörd fotolu elan göstərilir. Kart üçün 4:3 formatlı kiçik
+foto varsa, yolunu `cardPhoto` sahəsinə yazın. Qalereyada işıq və rəng
+düzəlişi olan fotolardan istifadə edildikdə, `originals` siyahısında
+orijinal faylların yollarını `photos` ilə eyni ardıcıllıqla saxlayın.
+Yürüş göstəricisi olan fotoları dəyişməyin.
+
+Elanın dəyişdiyi səhifələrin yenilənmə tarixini `scripts/sitemap_lastmod.json`
+faylında dəyişin. Qiymətlər və stok Prospect və Turbo.az ilə avtomatik sinxronlaşdırılmır.
 
 ### Konfiqurator optimallaşdırılması
 

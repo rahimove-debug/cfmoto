@@ -42,8 +42,27 @@ for (const file of htmlFiles) {
   const usedPath = usedRoutes[ru ? 1 : 0];
   const header = html.match(/<header [^>]*class="site-header[^"]*"[^>]*>.*?<\/header>/s)?.[0] || '';
   assert.equal(tags(header, 'a').filter(a => a.href === usedPath).length, 1, `${relative}: used motorcycle menu entry`);
-  if (/^(?:(?:ru\/)?|motosiklet\/|ru\/motocikly\/)index\.html$/.test(relative)) {
+  if (/^(?:motosiklet|ru\/motocikly)\/index\.html$/.test(relative)) {
     assert(tags(html, 'a').some(a => a.class === 'used-entry' && a.href === usedPath), `${relative}: visible used catalogue entry`);
+  }
+  if (relative === 'index.html' || relative === 'ru/index.html') {
+    const featured = usedUnits.filter(b => b.photos?.length).slice(0, 4);
+    const section = html.match(/<section class="home-used" id="ikinci-el"[^>]*>.*?<\/section>/s)?.[0];
+    assert.equal(Boolean(section), Boolean(featured.length), relative + ' used inventory visibility');
+    if (section) {
+      const position = html.indexOf(section);
+      assert(position > html.indexOf('<section class="category-hero"') && position < html.indexOf('id="modeller"'));
+      assert(header.includes('href="#ikinci-el"') && section.includes('href="' + usedPath + '"'));
+      const units = [...section.matchAll(/<a class="home-used-bike"[^>]*>.*?<\/a>/gs)].map(m => m[0]);
+      assert.deepEqual(units.map(a => tags(a, 'a')[0].href), featured.map(b => usedPath + '#' + b.slug));
+      for (const [i, bike] of featured.entries()) {
+        assert.equal(tags(units[i], 'img')[0].src, bike.cardPhoto || bike.photos[0]);
+        assert(units[i].includes(bike.model.replace(/^CFMOTO /, '')));
+        for (const v of [bike.year, bike.km, bike.price]) {
+          if (v != null) assert(units[i].replaceAll(' ', '').includes(String(v)), bike.slug);
+        }
+      }
+    }
   }
   if (expected === origin + usedPath) {
     assert.equal(content('og:url'), expected);
@@ -56,6 +75,9 @@ for (const file of htmlFiles) {
       const card = cards.find(match => match[1] === bike.slug)?.[0];
       assert(card && html.includes(`href="#${bike.slug}"`), `${relative}: used listing ${bike.slug}`);
       assert.deepEqual(tags(card, 'img').map(photo => photo.src), bike.photos || []);
+      const originals = tags(card, 'a').map(a => a.href).filter(href => href.startsWith('/gallery/used/'));
+      assert.deepEqual(originals, bike.originals || bike.photos || []);
+      assert(originals.every(url => fs.existsSync(localFile(url))));
       const chat = tags(card, 'a').find(a => a['data-contact-area'] === 'sales');
       const prefill = new URL(chat.href).searchParams.get('text').replaceAll(' ', '');
       assert(prefill.includes(expected + '#' + bike.slug) && prefill.includes(bike.model));

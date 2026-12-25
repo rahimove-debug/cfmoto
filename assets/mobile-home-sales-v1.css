@@ -218,3 +218,87 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* The individual used motorcycles precede the new-model catalogue on both layouts. */
+.home-new-title { display:none; }
+.home-header .main-nav > .home-used-jump { color:#35efda; font-weight:600; white-space:nowrap; }
+.home-used {
+  background:#f1f5f5; color:#0b1e22;
+  padding:clamp(32px,3vw,54px) var(--safe) clamp(32px,3.4vw,60px);
+}
+.home-used-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 22px; }
+.home-used-head h2, .home-new-title { min-width:0; text-wrap:balance; margin:0; font-size:clamp(32px,3.3vw,58px); font-weight:650; letter-spacing:-.042em; line-height:1.08; }
+.home-used .used-entry {
+  display:inline-flex; flex:none; align-items:center; gap:12px; min-height:44px;
+  color:#005c65; font-size:16px; font-weight:600; white-space:nowrap;
+}
+.home-used .used-entry span { color:inherit; }
+.home-used .used-entry:hover { text-decoration:underline; text-underline-offset:4px; }
+.home-used-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(14px,1.5vw,26px); }
+.home-used-bike { display:flex; flex-direction:column; min-width:0; color:inherit; }
+.home-used-bike img { width:100%; height:auto; aspect-ratio:4/3; object-fit:contain; background:#e2e6e6; border-radius:4px; }
+.home-used-bike h3 { margin:14px 0 0; font-size:clamp(18px,1.61vw,28px); font-weight:620; line-height:1.17; letter-spacing:-.023em; }
+.home-used-spec { margin:5px 0 9px; font-size:15px; color:#47595d; line-height:1.35; }
+.home-used-bike strong {
+  display:flex; justify-content:space-between; align-items:center; margin-top:auto;
+  font-size:clamp(18px,1.47vw,26px); line-height:1.25; font-weight:650; color:#006370;
+}
+.home-used-bike strong span { font-size:1em; }
+.home-used-bike:hover h3 { color:#006370; text-decoration:underline; text-underline-offset:3px; }
+.home-used a:focus-visible { outline:3px solid #007b88; outline-offset:4px; }
+@media (min-width:861px) {
+  main:has(.home-used) .category-hero { height:clamp(590px,100svh - 236px,980px); min-height:0; }
+  main:has(.home-used) .category-hero-content { padding-top:100px; padding-bottom:118px; }
+  main:has(.home-used) .category-hero-eyebrow { margin-bottom:16px; }
+  main:has(.home-used) .category-hero-content > p:not(.category-hero-eyebrow) { margin:18px 0 20px; }
+  main:has(.home-used) .category-hero-featured { margin-top:20px; }
+  main:has(.home-used) .category-hero-panel:not(.category-hero-moto) .category-hero-title { font-size:clamp(44px,4.7vw,min(80px,6.3svh)); }
+  .home-header:has(.home-used-jump) .main-nav { gap:clamp(10px,1.36vw,25px); white-space:nowrap; }
+}
+@media (min-width:1181px) and (max-width:1399px) {
+  .home-header:has(.home-used-jump) { padding-inline:5vw; }
+  .home-header:has(.home-used-jump) .main-nav { font-size:13px; gap:1.08vw; }
+}
+@media (min-width:861px) and (max-width:1180px) {
+  .home-header:has(.home-used-jump) { padding-inline:clamp(14px,2.1vw,26px); gap:12px; }
+  .home-header:has(.home-used-jump) .main-nav { font-size:clamp(11px,1.06vw,13px); gap:clamp(7px,.93vw,12px); }
+  .home-header:has(.home-used-jump) .brand b { display:none; }
+}
+@media (min-width:861px) and (max-width:1050px) {
+  main:has(.home-used) .category-hero-actions .button { font-size:13px; padding-inline:14px; }
+  main:has(.home-used) .category-hero-featured { column-gap:12px; }
+}
+@media (min-width:768px) and (max-width:1100px) {
+  main:has(.home-used) footer > div { flex-wrap:wrap; gap:12px 20px; }
+}
+@media (max-width:860px) {
+  .home-header .main-nav > .home-used-jump { color:#006572; }
+}
+@media (max-width:900px) {
+  .home-used { padding-inline:20px; }
+  .home-used-grid { gap:16px 12px; }
+  .home-used-bike h3 { font-size:17px; }
+  .home-used-spec { font-size:14px; }
+}
+@media (max-width:767px) {
+  .home-used { padding:14px 18px 22px; }
+  .home-used-head { margin:0 0 10px; gap:8px; }
+  .home-used-head h2, .home-new-title { font-size:clamp(22px,5.9vw,32px); }
+  .home-used .used-entry { gap:5px; font-size:13px; }
+  .home-used .used-entry span { font-size:17px; }
+  .home-used-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 12px; }
+  .home-used-bike h3 { margin-top:8px; font-size:clamp(15px,4.2vw,21px); }
+  .home-used-spec { margin:3px 0; font-size:13px; }
+  .home-used-bike strong { font-size:clamp(15px,4.2vw,20px); }
+  .home-new-title { display:block; padding:24px 0 14px; }
+  main:has(.home-used) .home-mobile-intro { padding:15px 18px; }
+  main:has(.home-used) .home-mobile-title { font-size:clamp(24px,7.2vw,37px); margin-top:5px; }
+  main:has(.home-used) .home-mobile-intro p { margin-top:7px; font-size:14px; line-height:1.35; }
+}
+@media (max-width:374px) {
+  .home-used { padding-inline:12px; }
+  main:has(.home-used) .showroom-copy { min-width:0; overflow-wrap:anywhere; }
+  .home-used-grid { column-gap:9px; }
+  .home-used-bike h3 { font-size:14px; }
+  .home-used-spec { font-size:12px; }
+}

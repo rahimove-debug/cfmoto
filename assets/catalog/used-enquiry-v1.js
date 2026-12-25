@@ -41,6 +41,7 @@
     const image = new Image();
     image.src = photo.src;
     image.alt = photo.alt;
+    viewer.querySelector('[data-original]').href = images[index].href;
     frame.replaceChildren(image);
     const model = images[index].closest('article').querySelector('h2').textContent;
     caption.textContent = model + ' · ' + (index + 1) + ' / ' + images.length;

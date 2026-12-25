@@ -2,13 +2,13 @@
 // This final, deterministic step updates the public HTML and its client modules
 // together, then gives the module graph new URLs for returning visitors.
 import fs from 'node:fs';
-import { usedMotorcycles } from './used_motorcycles.mjs';
+import { usedMotorcycles, usedHome } from './used_motorcycles.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { componentModule, homeModule, readModelFinanceVariants, render } from './sales_render.mjs';
 import { campaignFinance, campaignHome } from './november_sr_campaign.mjs';
-import { patchClientImages, publishedImageUrls, writeClientMedia } from './site_media.mjs';
+import { mediaAt, patchClientImages, publishedImageUrls, writeClientMedia } from './site_media.mjs';
 import { contactProps, mobileCopy, newsWords } from './mobile_layout.mjs';
 import { addMobileModelHero, addStandaloneMobileModelHero } from './model_mobile.mjs';
 import { taskbarComponent } from './mobile_taskbar.mjs';
@@ -32,6 +32,8 @@ const replace = (source, from, to, label) => {
 };
 const walk = folder => fs.readdirSync(folder, { withFileTypes: true }).flatMap(item => item.isDirectory() ? walk(path.join(folder, item.name)) : path.join(folder, item.name));
 const originalModules = Object.fromEntries(fs.readdirSync(assets).filter(name => name.endsWith('.js')).map(name => [name, read(path.join(assets, name))]));
+const usedInventory = JSON.parse(read(path.join(root, 'scripts/used_motorcycles.json')));
+const readSize = mediaAt(dist);
 const englishTerms = JSON.stringify(['Sport Racing', 'Utility ATV', 'Cruiser', 'CFMOTO Azerbaijan']);
 const catalogue = componentModule(path.join(assets, 'ProductMegaMenu-CfmotoHomeNewsV6.js')).n;
 const launchModel = catalogue.find(model => model.slug === newModelSlug);
@@ -403,11 +405,17 @@ for (const [language, copy] of Object.entries(locales)) {
   const links = copy.categories.map(([label, href]) => `(0,c.jsx)(\`a\`,{className:\`button ghost\`,href:\`${href}\`,children:\`${label} →\`})`).join(',');
   page = page.replace(notePattern, `(0,c.jsxs)(\`p\`,{className:\`catalog-note\`,children:[C.length,p===\`${copy.all}\`?\`${copy.catalogNote}\`:\`${copy.categoryNote}\`]}),(0,c.jsxs)(\`nav\`,{className:\`catalog-links\`,\"aria-label\":\`${copy.catalogLabel}\`,children:[${links}]})`);
   const used = usedMotorcycles[language];
-  const tabs = '(0,c.jsx)(`div`,{className:`filter-row`,';
-  const grid = '(0,c.jsx)(`div`,{className:`model-grid`,';
-  const usedLink = `(0,c.jsxs)("a",{className:"used-entry",href:${JSON.stringify(used.path)},children:[${JSON.stringify(used.name)},(0,c.jsx)("span",{"aria-hidden":"true",children:"↗"})]})`;
-  page = replace(page, tabs, '(0,c.jsxs)("div",{className:"model-navigation",children:[' + tabs, language + ' model navigation');
-  page = replace(page, grid, usedLink + ']}),' + grid, language + ' used link beside filters');
+  const showcase = usedHome(language, usedInventory, readSize);
+  const modelSection = '(0,c.jsxs)(`section`,{className:`model-section section`,';
+  if (showcase) {
+    page = replace(page, modelSection, showcase + ',' + modelSection, language + ' used listings below the hero');
+    const menuItems = 'l.map(([e,n])=>';
+    const jump = `(0,c.jsx)("a",{className:"home-used-jump",href:"#ikinci-el",onClick:()=>t(!1),children:${JSON.stringify(used.short)}})`;
+    page = replace(page, menuItems, jump + ',' + menuItems, language + ' used section navigation');
+    const sectionHead = 'className:`model-section section`,id:`modeller`,children:[';
+    page = replace(page, sectionHead, sectionHead + '(0,c.jsx)("h2",{className:"home-new-title",children:' +
+      JSON.stringify(language === 'ru' ? 'Новые модели' : 'Yeni modellər') + '}),', language + ' mobile new models heading');
+  }
   page = applyHomeRail(page, assets, language, links);
   const modelBadge = 'e.badge&&(0,c.jsx)(`span`,{className:`badge`,children:e.badge})';
   const featuredLaunch = `e.slug===${JSON.stringify(newModelSlug)}`;

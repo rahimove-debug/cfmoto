@@ -47,6 +47,41 @@ const directoryLabel = model => escape(model.replace(/^CFMOTO /, ''))
 const number = value => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const contact = 'data-contact-area="sales" target="_blank" rel="noreferrer"';
 
+// Serialize only presentation fields. Use the same records as the full
+// listing page, so a sold bike also disappears from both homepages.
+function usedSection(react, copy, cards) {
+  const { jsx, jsxs } = react;
+  const arrow = jsx('span', { 'aria-hidden':'true', children:'↗' });
+  return jsxs('section', { className:'home-used', id:'ikinci-el', 'aria-labelledby':'used-title', children:[
+    jsxs('div', { className:'home-used-head', children:[
+      jsx('h2', { id:'used-title', children:copy.name }),
+      jsxs('a', { className:'used-entry', href:copy.path, children:[copy.all, arrow] }),
+    ]}),
+    jsx('div', { className:'home-used-grid', children:cards.map(card =>
+      jsxs('a', { className:'home-used-bike', href:copy.path + '#' + card.slug, children:[
+        jsx('img', { src:card.src, width:card.width, height:card.height, alt:'', loading:'lazy', decoding:'async', fetchPriority:'low' }),
+        jsx('h3', { children:card.title }),
+        card.spec && jsx('span', { className:'home-used-spec', children:card.spec }),
+        jsxs('strong', { children:[card.price, arrow] }),
+      ]}, card.slug)
+    )}),
+  ]});
+}
+
+export function usedHome(locale, units, readSize) {
+  const t = usedMotorcycles[locale];
+  const ru = locale === 'ru';
+  const copy = { name:t.name, path:t.path, all:ru ? 'Все объявления' : 'Bütün elanlar' };
+  const cards = units.filter(b => b.photos?.length).slice(0, 4).map(b => {
+    const src = b.cardPhoto || b.photos[0];
+    const [width, height] = readSize(src);
+    const km = b.km == null ? '' : number(b.km) + (ru ? ' км' : ' km');
+    return { slug:b.slug, title:b.model.replace(/^CFMOTO /, ''), src, width, height,
+      spec:[b.year, km].filter(Boolean).join(' · '), price:b.price ? number(b.price) + ' AZN' : t.price };
+  });
+  return cards.length ? '(' + usedSection.toString() + ')(c,' + JSON.stringify(copy) + ',' + JSON.stringify(cards) + ')' : '';
+}
+
 function listing(bike, i, locale, whatsapp, url) {
   const t = usedMotorcycles[locale];
   const { slug, model, color, year, km, price, photos = [], notes } = bike;
@@ -62,8 +97,10 @@ function listing(bike, i, locale, whatsapp, url) {
   const info = [[t.year, year], [t.km, distance], [t.color, paint]];
   const specs = info.filter(([, v]) => v != null).map(([k, v]) =>
     `<div><dt>${k}</dt><dd>${escape(v)}</dd></div>`).join('');
+  const originals = bike.originals || photos;
+  assert(originals.length === photos.length && originals.every(p => /^\/gallery\/used\/[\w-]+\.(webp|jpg|jpeg|png)$/.test(p)), slug);
   const gallery = photos.map((src, k) =>
-    `<a href="${src}" target="_blank" rel="noreferrer"><img src="${src}" alt="${escape(model)} · ${k + 1}" loading="${i || k ? 'lazy' : 'eager'}" decoding="async"/></a>`).join('');
+    `<a href="${originals[k]}" target="_blank" rel="noreferrer"><img src="${src}" alt="${escape(model)} · ${k + 1}" loading="${i || k ? 'lazy' : 'eager'}" decoding="async"/></a>`).join('');
   const attributes = [year, distance, price && number(price) + ' AZN'].filter(Boolean).join(', ');
   const name = attributes ? `${model} (${attributes})` : model;
   const message = t.enquiry(name) + '\n' + url + '#' + slug;
@@ -85,7 +122,7 @@ export function usedPage(template, locale, bikes, origin, phone, whatsapp) {
   const hero = '/gallery/675sr-r-3.webp';
   assert.equal(new Set(bikes.map(b => b.slug)).size, bikes.length, 'Duplicate used unit');
   const viewer = `<dialog class="used-viewer" aria-label="${t.gallery}">
-    <div><span role="status"></span><button type="button" data-close aria-label="${t.close}" autofocus>×</button></div>
+    <div><span role="status"></span><a data-original target="_blank" rel="noreferrer">${locale === 'az' ? 'Orijinal' : 'Оригинал'} ↗</a><button type="button" data-close aria-label="${t.close}" autofocus>×</button></div>
     <div class="used-frame"></div>
     <div><button type="button" data-turn="-1" aria-label="${t.previous}">←</button>
     <button type="button" data-turn="1" aria-label="${t.next}">→</button></div>
@@ -135,8 +172,8 @@ export function usedPage(template, locale, bikes, origin, phone, whatsapp) {
         key.endsWith('image') ? origin + hero : key.endsWith('alt') ? t.name : url) + '"')
     .replace(/<script type="application\/ld\+json">.*?<\/script>/s,
       () => `<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>`)
-    .replace('/assets/category.css', '/assets/used-motorcycles-v1.css')
-    .replace('</head>', '<script defer src="/assets/catalog/used-enquiry-v1.js"></script></head>');
+    .replace('/assets/category.css', '/assets/used-motorcycles-v1.css?v=2')
+    .replace('</head>', '<script defer src="/assets/catalog/used-enquiry-v1.js?v=2"></script></head>');
   assert(html.includes('class="used-page') && html.includes('/assets/used-motorcycles-v1.css') && html.includes('"CollectionPage"'));
   return html;
 }

@@ -10,12 +10,19 @@
       "ru": "Серый"
     },
     "photos": [
+      "/gallery/used/675sr-r-2025-1-v2.webp",
+      "/gallery/used/675sr-r-2025-2-v2.webp",
+      "/gallery/used/675sr-r-2025-3-v2.webp",
+      "/gallery/used/675sr-r-2025-4.jpg"
+    ],
+    "source": "https://turbo.az/autos/10805718-cfmoto-675-sr-r",
+    "cardPhoto": "/gallery/used/675sr-r-2025-card-v2.webp",
+    "originals": [
       "/gallery/used/675sr-r-2025-1.jpg",
       "/gallery/used/675sr-r-2025-2.jpg",
       "/gallery/used/675sr-r-2025-3.jpg",
       "/gallery/used/675sr-r-2025-4.jpg"
-    ],
-    "source": "https://turbo.az/autos/10805718-cfmoto-675-sr-r"
+    ]
   },
   {
     "slug": "450cl-c-2025",
@@ -28,12 +35,19 @@
       "ru": "Чёрный"
     },
     "photos": [
+      "/gallery/used/450cl-c-2025-1-v2.webp",
+      "/gallery/used/450cl-c-2025-2-v2.webp",
+      "/gallery/used/450cl-c-2025-3-v2.webp",
+      "/gallery/used/450cl-c-2025-4.jpg"
+    ],
+    "source": "https://turbo.az/autos/10846202-cfmoto-450-cl-c",
+    "cardPhoto": "/gallery/used/450cl-c-2025-card-v2.webp",
+    "originals": [
       "/gallery/used/450cl-c-2025-1.jpg",
       "/gallery/used/450cl-c-2025-2.jpg",
       "/gallery/used/450cl-c-2025-3.jpg",
       "/gallery/used/450cl-c-2025-4.jpg"
-    ],
-    "source": "https://turbo.az/autos/10846202-cfmoto-450-cl-c"
+    ]
   },
   {
     "slug": "800nk-advanced-2024",
@@ -46,12 +60,19 @@
       "ru": "Чёрный"
     },
     "photos": [
+      "/gallery/used/800nk-advanced-2024-1-v2.webp",
+      "/gallery/used/800nk-advanced-2024-2-v2.webp",
+      "/gallery/used/800nk-advanced-2024-3-v2.webp",
+      "/gallery/used/800nk-advanced-2024-4.jpg"
+    ],
+    "source": "https://turbo.az/autos/10805696-cfmoto-800-nk-advanced",
+    "cardPhoto": "/gallery/used/800nk-advanced-2024-card-v2.webp",
+    "originals": [
       "/gallery/used/800nk-advanced-2024-1.jpg",
       "/gallery/used/800nk-advanced-2024-2.jpg",
       "/gallery/used/800nk-advanced-2024-3.jpg",
       "/gallery/used/800nk-advanced-2024-4.jpg"
-    ],
-    "source": "https://turbo.az/autos/10805696-cfmoto-800-nk-advanced"
+    ]
   },
   {
     "slug": "800mt-touring-2022",
@@ -64,11 +85,18 @@
       "ru": "Синий"
     },
     "photos": [
+      "/gallery/used/800mt-touring-2022-1-v2.webp",
+      "/gallery/used/800mt-touring-2022-2-v2.webp",
+      "/gallery/used/800mt-touring-2022-3-v2.webp",
+      "/gallery/used/800mt-touring-2022-4.jpg"
+    ],
+    "source": "https://turbo.az/autos/10518309-cfmoto-800-mt-touring",
+    "cardPhoto": "/gallery/used/800mt-touring-2022-card-v2.webp",
+    "originals": [
       "/gallery/used/800mt-touring-2022-1.jpg",
       "/gallery/used/800mt-touring-2022-2.jpg",
       "/gallery/used/800mt-touring-2022-3.jpg",
       "/gallery/used/800mt-touring-2022-4.jpg"
-    ],
-    "source": "https://turbo.az/autos/10518309-cfmoto-800-mt-touring"
+    ]
   }
 ]
