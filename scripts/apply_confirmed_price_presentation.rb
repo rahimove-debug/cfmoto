@@ -17,10 +17,10 @@ CAMPAIGNS = {
   "450cl-c" => {
     model: "450CL-C",
     list_price: "11,100 AZN",
-    campaign_price: "9,990 AZN",
+    campaign_price: "10,600 AZN",
     copy: {
-      az: {label: "Nağd kampaniya qiyməti", saving: "1,110 AZN endirim · Qara və boz · 2 ədəd · Stok bitənədək", accessible: "450CL-C: əvvəlki qiymət 11,100 AZN, nağd kampaniya qiyməti 9,990 AZN. Endirim 1,110 AZN."},
-      ru: {label: "Акционная цена наличными", saving: "Скидка 1,110 AZN · Чёрный и серый · 2 шт. · До окончания запасов", accessible: "450CL-C: прежняя цена 11,100 AZN, акционная цена наличными 9,990 AZN. Скидка 1,110 AZN."}
+      az: {label: "Nağd kampaniya qiyməti", saving: "500 AZN endirim · Seçilmiş stok · 31 yanvar 2027-dək", accessible: "450CL-C: əvvəlki qiymət 11,100 AZN, nağd kampaniya qiyməti 10,600 AZN. Endirim 500 AZN."},
+      ru: {label: "Акционная цена наличными", saving: "Скидка 500 AZN · На выбранные единицы в наличии · до 31 января 2027 г.", accessible: "450CL-C: прежняя цена 11,100 AZN, акционная цена наличными 10,600 AZN. Скидка 500 AZN."}
     }
   },
   "z10-4" => {
@@ -264,7 +264,7 @@ html_paths.each do |path|
   [
     ["Z10-4", "49,900 AZN", "47,900 AZN"],
     ["800MT-X", "19,900 AZN", "17,900 AZN"],
-    ["450CL-C", "11,100 AZN", "9,990 AZN"],
+    ["450CL-C", "11,100 AZN", "10,600 AZN"],
     ["450CL-C BOBBER", "12,400 AZN", "10,900 AZN"]
   ].each do |model, list_price, campaign_price|
     old_menu = %(<h3>#{model}</h3><p>#{campaign_price}<!-- --> <b>↗︎</b></p>)
@@ -322,12 +322,12 @@ end
 
 {
   File.join(ROOT, "index.html") => [
-    '<div class="model-price"><small>Qiymət</small><strong>9,990 AZN</strong></div>',
-    '<div class="model-price is-campaign"><small>Kampaniya qiyməti</small><del>11,100 AZN</del><strong>9,990 AZN</strong><span class="campaign-saving">1,110 AZN qənaət</span></div>'
+    '<div class="model-price"><small>Qiymət</small><strong>10,600 AZN</strong></div>',
+    '<div class="model-price is-campaign"><small>Kampaniya qiyməti</small><del>11,100 AZN</del><strong>10,600 AZN</strong><span class="campaign-saving">500 AZN qənaət</span></div>'
   ],
   File.join(ROOT, "ru", "index.html") => [
-    '<div class="model-price"><small>Цена</small><strong>9,990 AZN</strong></div>',
-    '<div class="model-price is-campaign"><small>Акционная цена</small><del>11,100 AZN</del><strong>9,990 AZN</strong><span class="campaign-saving">Экономия 1,110 AZN</span></div>'
+    '<div class="model-price"><small>Цена</small><strong>10,600 AZN</strong></div>',
+    '<div class="model-price is-campaign"><small>Акционная цена</small><del>11,100 AZN</del><strong>10,600 AZN</strong><span class="campaign-saving">Экономия 500 AZN</span></div>'
   ]
 }.each do |path, (before, after)|
   html = read_utf8(path)
@@ -417,20 +417,20 @@ end
 # 450CL-C: limited-stock cash campaign on the category and comparison pages.
 {
   File.join(ROOT, "motosiklet", "index.html") => [
-    '<h2>450CL-C</h2><p>Motosiklet · 450 cc</p><strong>9,990 AZN</strong>',
-    '<h2>450CL-C</h2><p>Motosiklet · 450 cc</p><div class="category-campaign-price" aria-label="450CL-C: siyahı qiyməti 11,100 AZN, kampaniya qiyməti 9,990 AZN, qənaət 1,110 AZN"><small>Kampaniya</small><del>11,100 AZN</del><strong>9,990 AZN</strong></div>'
+    '<h2>450CL-C</h2><p>Motosiklet · 450 cc</p><strong>10,600 AZN</strong>',
+    '<h2>450CL-C</h2><p>Motosiklet · 450 cc</p><div class="category-campaign-price" aria-label="450CL-C: siyahı qiyməti 11,100 AZN, kampaniya qiyməti 10,600 AZN, qənaət 500 AZN"><small>Kampaniya</small><del>11,100 AZN</del><strong>10,600 AZN</strong></div>'
   ],
   File.join(ROOT, "ru", "motocikly", "index.html") => [
-    '<h2>450CL-C</h2><p>Мотоцикл · 450 см³</p><strong>9,990 AZN</strong>',
-    '<h2>450CL-C</h2><p>Мотоцикл · 450 см³</p><div class="category-campaign-price" aria-label="450CL-C: цена по прайс-листу 11,100 AZN, акционная цена 9,990 AZN, экономия 1,110 AZN"><small>Акция</small><del>11,100 AZN</del><strong>9,990 AZN</strong></div>'
+    '<h2>450CL-C</h2><p>Мотоцикл · 450 см³</p><strong>10,600 AZN</strong>',
+    '<h2>450CL-C</h2><p>Мотоцикл · 450 см³</p><div class="category-campaign-price" aria-label="450CL-C: цена по прайс-листу 11,100 AZN, акционная цена 10,600 AZN, экономия 500 AZN"><small>Акция</small><del>11,100 AZN</del><strong>10,600 AZN</strong></div>'
   ],
   File.join(ROOT, "model-muqayisesi", "index.html") => [
-    '<th scope="row"><a href="/model/450cl-c/">450CL-C</a></th><td>Motosiklet · Cruiser · 450 cc</td><td>9,990 AZN</td>',
-    '<th scope="row"><a href="/model/450cl-c/">450CL-C</a></th><td>Motosiklet · Cruiser · 450 cc</td><td class="campaign-table-price"><small>Kampaniya</small><del>11,100 AZN</del><strong>9,990 AZN</strong></td>'
+    '<th scope="row"><a href="/model/450cl-c/">450CL-C</a></th><td>Motosiklet · Cruiser · 450 cc</td><td>10,600 AZN</td>',
+    '<th scope="row"><a href="/model/450cl-c/">450CL-C</a></th><td>Motosiklet · Cruiser · 450 cc</td><td class="campaign-table-price"><small>Kampaniya</small><del>11,100 AZN</del><strong>10,600 AZN</strong></td>'
   ],
   File.join(ROOT, "ru", "sravnenie-modeley", "index.html") => [
-    '<th scope="row"><a href="/ru/model/450cl-c/">450CL-C</a></th><td>Мотоцикл · Круизер · 450 см³</td><td>9,990 AZN</td>',
-    '<th scope="row"><a href="/ru/model/450cl-c/">450CL-C</a></th><td>Мотоцикл · Круизер · 450 см³</td><td class="campaign-table-price"><small>Акция</small><del>11,100 AZN</del><strong>9,990 AZN</strong></td>'
+    '<th scope="row"><a href="/ru/model/450cl-c/">450CL-C</a></th><td>Мотоцикл · Круизер · 450 см³</td><td>10,600 AZN</td>',
+    '<th scope="row"><a href="/ru/model/450cl-c/">450CL-C</a></th><td>Мотоцикл · Круизер · 450 см³</td><td class="campaign-table-price"><small>Акция</small><del>11,100 AZN</del><strong>10,600 AZN</strong></td>'
   ]
 }.each do |path, (before, after)|
   html = read_utf8(path)
@@ -442,15 +442,15 @@ end
 {
   File.join(ROOT, "model", "450cl-c", "index.html") => {
     campaign: "450cl-c", language: :az,
-    before: '<div class="product-price"><small>Nağd satış qiyməti</small><strong>9,990 AZN</strong></div>',
-    title: "CFMOTO 450CL-C — 1,110 AZN endirim, nağd qiymət 9,990 AZN",
-    description: "CFMOTO 450CL-C: 11,100 AZN əvəzinə 9,990 AZN nağd kampaniya qiyməti. Mövcud 2 ədəd üçün, stok bitənədək. Əlaqə: 012 570 97 66."
+    before: '<div class="product-price"><small>Nağd satış qiyməti</small><strong>10,600 AZN</strong></div>',
+    title: "CFMOTO 450CL-C — 500 AZN endirim, nağd qiymət 10,600 AZN",
+    description: "CFMOTO 450CL-C: 11,100 AZN əvəzinə 10,600 AZN nağd kampaniya qiyməti. 31 yanvar 2027-dək seçilmiş stok üçün. Əlaqə: 012 570 97 66."
   },
   File.join(ROOT, "ru", "model", "450cl-c", "index.html") => {
     campaign: "450cl-c", language: :ru,
-    before: '<div class="product-price"><small>Цена при оплате наличными</small><strong>9,990 AZN</strong></div>',
-    title: "CFMOTO 450CL-C — скидка 1,110 AZN, цена наличными 9,990 AZN",
-    description: "CFMOTO 450CL-C: акционная цена наличными 9,990 AZN вместо 11,100 AZN. В наличии 2 шт., до окончания запасов. Телефон: 012 570 97 66."
+    before: '<div class="product-price"><small>Цена при оплате наличными</small><strong>10,600 AZN</strong></div>',
+    title: "CFMOTO 450CL-C — скидка 500 AZN, цена наличными 10,600 AZN",
+    description: "CFMOTO 450CL-C: акционная цена наличными 10,600 AZN вместо 11,100 AZN. До 31 января 2027 г. на выбранные единицы в наличии. Телефон: 012 570 97 66."
   },
   File.join(ROOT, "model", "800mt-x", "index.html") => {
     campaign: "800mt-x", language: :az,

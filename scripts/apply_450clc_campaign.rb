@@ -6,7 +6,8 @@ require "json"
 # unrelated product that happens to cost 11,100 AZN, and the separate 450CL-C AMT
 # and 450CL-C BOBBER models, must remain untouched.
 #
-# Approved 16 December 2026 for the units in stock only. When they are sold,
+# Updated 26 December 2026 for the selected units through 31 January 2027.
+# When the campaign ends or selected stock is exhausted,
 # remove this script from build_cloudflare.rb together with the "450cl-c"
 # entries in apply_confirmed_price_presentation.rb and the audit.
 
@@ -24,9 +25,9 @@ OLD_PRICE = /11,100|(?<!\d)11100(?!\d)/
 def replace_price_tokens(value)
   case value
   when String
-    value.gsub("11,100", "9,990").gsub(/(?<!\d)11100(?!\d)/, "9990")
+    value.gsub("11,100", "10,600").gsub(/(?<!\d)11100(?!\d)/, "10600")
   when Integer
-    value == 11_100 ? 9_990 : value
+    value == 11_100 ? 10_600 : value
   else
     value
   end
@@ -51,7 +52,7 @@ def replace_deep!(value)
     value.each do |key, child|
       # Final-state campaign markup keeps the public list price inside its
       # accessibility label. The approved presentation pass owns that label,
-      # so a repeat build must not rewrite 11,100 there as 9,990.
+      # so a repeat build must not rewrite 11,100 there as 10,600.
       next if key == "listPrice" || key == "aria-label"
       if child.is_a?(String) || child.is_a?(Integer)
         changed = replace_price_tokens(child)
@@ -164,9 +165,10 @@ def transform_450clc_detail!(html)
 
     price = schema.dig("offers", "price")
     if price.to_s == "11100"
-      schema["offers"]["price"] = price.is_a?(String) ? "9990" : 9_990
+      schema["offers"]["price"] = price.is_a?(String) ? "10600" : 10_600
       replacements += 1
     end
+    schema["offers"]["priceValidUntil"] = "2027-01-31"
     %(<script type="application/ld+json">#{JSON.generate(schema)}</script>)
   end
 
@@ -231,7 +233,7 @@ PUBLIC_TEXT_PATHS.each do |path|
       # An imported record can contain multiple list prices. JavaScript takes
       # the last one, so replace the whole price pair in this catalog record.
       changed = record.gsub(/,listPrice:\d+|,campaign:![01]/, "")
-        .sub(/\bprice:\d+/, "price:9990,listPrice:11100,campaign:!0")
+        .sub(/\bprice:\d+/, "price:10600,listPrice:11100,campaign:!0")
       replacements += record.scan(OLD_PRICE).size if changed != record
       changed
     end
@@ -255,8 +257,8 @@ probe, rendered_remaining = transform_rendered_450clc!(model_page.dup)
 probe, detail_remaining = transform_450clc_detail!(probe)
 _probe, rsc_remaining = transform_rsc_450clc!(probe)
 abort "450CL-C model page still contains a scoped old price" unless rendered_remaining + detail_remaining + rsc_remaining == 0
-abort "450CL-C model page was not updated" unless model_page.include?("9,990") && model_page.include?("9990")
+abort "450CL-C model page was not updated" unless model_page.include?("10,600") && model_page.include?("10600")
 
 menu_bundles = Dir.glob(File.join(ROOT, "assets", "ProductMegaMenu-*.js"))
-abort "450CL-C catalogue price missing" unless menu_bundles.any? { |path| File.read(path, encoding: "UTF-8").match?(/slug:`450cl-c`[^{}]*price:9990/) }
-puts "450CL-C cash campaign applied: 11,100 → 9,990 AZN (#{updated_prices} scoped values in #{updated_files} files)"
+abort "450CL-C catalogue price missing" unless menu_bundles.any? { |path| File.read(path, encoding: "UTF-8").match?(/slug:`450cl-c`[^{}]*price:10600/) }
+puts "450CL-C cash campaign applied: 11,100 → 10,600 AZN (#{updated_prices} scoped values in #{updated_files} files)"

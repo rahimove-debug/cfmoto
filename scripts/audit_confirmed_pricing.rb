@@ -305,17 +305,17 @@ end
 end
 
 {
-  "AZ 450CL-C" => ["model", "Nağd kampaniya qiyməti", "1,110 AZN endirim · Qara və boz · 2 ədəd · Stok bitənədək"],
-  "RU 450CL-C" => [File.join("ru", "model"), "Акционная цена наличными", "Скидка 1,110 AZN · Чёрный и серый · 2 шт. · До окончания запасов"]
+  "AZ 450CL-C" => ["model", "Nağd kampaniya qiyməti", "500 AZN endirim · Seçilmiş stok · 31 yanvar 2027-dək"],
+  "RU 450CL-C" => [File.join("ru", "model"), "Акционная цена наличными", "Скидка 500 AZN · На выбранные единицы в наличии · до 31 января 2027 г."]
 }.each do |label, (prefix, campaign_label, saving)|
   html = read_utf8(File.join(ROOT, prefix, "450cl-c", "index.html"))
   block = html[%r{<div class="product-price is-campaign"[^>]*>.*?</div>}m].to_s
-  [campaign_label, "<del>11,100 AZN</del>", "<strong>9,990 AZN</strong>", saving].each do |copy|
+  [campaign_label, "<del>11,100 AZN</del>", "<strong>10,600 AZN</strong>", saving].each do |copy|
     errors << "#{label} campaign block is missing #{copy}" unless block.include?(copy)
   end
   errors << "#{label} static/RSC campaign blocks are not both present" unless html.scan("product-price is-campaign").size >= 2
-  errors << "#{label} calculator is wrong" unless html.include?('\\"price\\":9990') && html.include?("3,996<!-- --> AZN")
-  errors << "#{label} Product Offer must be present once at 9,990" unless product_offer_prices(html, "450CL-C") == ["9990"]
+  errors << "#{label} calculator is wrong" unless html.include?('\\"price\\":10600') && html.include?("4,240<!-- --> AZN")
+  errors << "#{label} Product Offer must be present once at 10,600" unless product_offer_prices(html, "450CL-C") == ["10600"]
   amt = read_utf8(File.join(ROOT, prefix, "450cl-c-amt", "index.html"))
   errors << "#{label} campaign leaked into 450CL-C AMT" unless product_offer_prices(amt, "450CL-C AMT") == ["11600"]
 end
@@ -323,7 +323,7 @@ end
 %w[motosiklet/index.html ru/motocikly/index.html model-muqayisesi/index.html ru/sravnenie-modeley/index.html].each do |file|
   html = read_utf8(File.join(ROOT, file))
   fragment = html.scan(%r{<(article|tr)\b[^>]*>(.*?)</\1>}m).map(&:last).find { |part| part.match?(%r{href="/(?:ru/)?model/450cl-c/"}) }
-  errors << "#{file} is missing 450CL-C list/campaign pricing" unless fragment&.include?("<del>11,100 AZN</del>") && fragment&.include?("9,990 AZN")
+  errors << "#{file} is missing 450CL-C list/campaign pricing" unless fragment&.include?("<del>11,100 AZN</del>") && fragment&.include?("10,600 AZN")
 end
 
 news_path = File.join(ROOT, "xeberler", "z10-z10-4-turbo-performans-azerbaycanda", "index.html")
@@ -347,7 +347,7 @@ end
   "U10 XL PRO" => "45900",
   "CFORCE C5" => "13900",
   "Z10-4" => "47900",
-  "450CL-C" => "9990",
+  "450CL-C" => "10600",
   "450CL-C BOBBER" => "10900"
 }.each do |name, expected|
   products = schemas.select { |node| node["@type"] == "Product" && node["name"] == name }
@@ -386,7 +386,7 @@ if File.file?(sales_manifest)
     errors << "#{language} client catalog lost U10 XL PRO price" unless menu.match?(/slug:`u10-xl-pro`[^{}]*price:45900/)
     errors << "#{language} client catalog lost Z10-4 list/campaign fields" unless menu.include?('price:47900,listPrice:49900,campaign:!0')
     errors << "#{language} client catalog lost BOBBER list/campaign fields" unless menu.include?('price:10900,listPrice:12400,campaign:!0,image:`/models/450cl-c-bobber.webp`')
-    errors << "#{language} client catalog lost 450CL-C list/campaign fields" unless menu.match?(/slug:`450cl-c`[^{}]*price:9990,listPrice:11100,campaign:!0/)
+    errors << "#{language} client catalog lost 450CL-C list/campaign fields" unless menu.match?(/slug:`450cl-c`[^{}]*price:10600,listPrice:11100,campaign:!0/)
     errors << "#{language} client catalog lost C5 GEN4 badge" unless menu.match?(/slug:`cforce-c5`[^{}]*badge:`GEN⁴`/)
   end
 end
@@ -398,7 +398,7 @@ if bundle_name
   errors << "Configurator lost 675NK price" unless bundle.include?('"id":"675nk"') && bundle.include?('"basePriceAzn":13290')
   errors << "Configurator lost U10 XL PRO price" unless bundle.include?('"id":"u10-xl-pro"') && bundle.include?('"basePriceAzn":45900')
   errors << "Configurator Z10-4 must use campaign price" unless bundle.include?('"id":"z10-4"') && bundle.include?('"basePriceAzn":47900')
-  errors << "Configurator 450CL-C must use campaign price" unless bundle.match?(/"id":"450clc"[^{}]*"basePriceAzn":9990/)
+  errors << "Configurator 450CL-C must use campaign price" unless bundle.match?(/"id":"450clc"[^{}]*"basePriceAzn":10600/)
   errors << "Configurator BOBBER must use campaign price" unless bundle.match?(/"id":"450cl-c-bobber"[^{}]*"basePriceAzn":10900/)
 else
   errors << "Configurator improved bundle not referenced"
@@ -409,4 +409,4 @@ if errors.any?
   abort "Confirmed pricing audit failed with #{errors.size} error(s)"
 end
 
-puts "Confirmed pricing audit passed: 675NK 13,290; U10 XL PRO 45,900; C5 13,900 + GEN⁴; Z10-4 49,900 / 47,900 campaign; 450CL-C 11,100 / 9,990 and BOBBER 12,400 / 10,900 campaigns across AZ/RU, calculators, schema and configurator"
+puts "Confirmed pricing audit passed: 675NK 13,290; U10 XL PRO 45,900; C5 13,900 + GEN⁴; Z10-4 49,900 / 47,900 campaign; 450CL-C 11,100 / 10,600 and BOBBER 12,400 / 10,900 campaigns across AZ/RU, calculators, schema and configurator"

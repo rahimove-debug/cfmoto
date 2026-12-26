@@ -190,7 +190,8 @@ function inspectSchema(value, relative) {
     }
     if (slug === 'zeeho-ez4') assert.equal(offer.validFrom, '2026-10-27', `${relative}: EZ4 offer start`);
     if (['675sr-r', '750sr-s'].includes(slug)) assert.equal(offer.priceValidUntil, '2026-12-31', `${relative}: SR campaign expiry`);
-    if (['450cl-c', '800mt-x'].includes(slug)) assert.equal(offer.priceValidUntil, undefined, `${relative}: stock-limited campaign has no stated expiry`);
+    if (slug === '450cl-c') assert.equal(offer.priceValidUntil, '2027-01-31', `${relative}: 450CL-C campaign expiry`);
+    if (slug === '800mt-x') assert.equal(offer.priceValidUntil, undefined, `${relative}: stock-limited campaign has no stated expiry`);
     for (const [key, previousDefault] of [['validFrom', '2026-09-09'], ['priceValidUntil', '2027-09-01']]) {
       const date = offer[key];
       if (date === undefined) continue;
